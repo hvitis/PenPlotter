@@ -1,0 +1,26 @@
+part_id,category,lifecycle_tag,item_name,specification,qty,unit,est_unit_pln,est_total_pln,polish_search_query,recommended_vendors
+HW-01,Frame,CORE_UNCHANGING,2020 V-Slot Aluminum Extrusion (X/Bridge),600 mm precision cut silver anodized,3,pcs,19.00,57.00,"profil aluminiowy 2020 V-Slot 600mm",V-Slot Polska / Allegro
+HW-02,Frame,CORE_UNCHANGING,2020 V-Slot Aluminum Extrusion (Y A3),500 mm precision cut silver anodized,2,pcs,16.00,32.00,"profil aluminiowy 2020 V-Slot 500mm",V-Slot Polska / Allegro
+HW-03,Motion,CORE_UNCHANGING,POM Delrin V-Wheel Kit,23.9mm OD with 2x 625ZZ bearings & shim,9,pcs,6.50,58.50,"kółko V-Slot POM 625ZZ OpenBuilds",V-Slot Polska / Botland / Allegro
+HW-04,Motion,CORE_UNCHANGING,Eccentric Spacer M5,6mm height 5mm bore 7.14mm hex OD,3,pcs,4.00,12.00,"tuleja mimośrodowa 6mm V-Slot M5",V-Slot Polska / Allegro
+HW-05,Motion,CORE_UNCHANGING,Aluminum Spacer M5,6mm height 5mm ID 8mm OD,6,pcs,2.00,12.00,"tuleja dystansowa aluminiowa 6mm M5 V-Slot",V-Slot Polska / Allegro
+HW-06,Belt Drive,CORE_UNCHANGING,GT2 6mm Timing Belt (A2-ready roll),2mm pitch fiberglass reinforced 8m continuous,8,m,4.50,36.00,"pasek GT2 6mm zbrojony włóknem szklanym",Botland / Allegro / V-Slot Polska
+HW-07,Belt Drive,CORE_UNCHANGING,GT2 20T Drive Pulley,20 teeth 5mm bore for 6mm belt,2,pcs,7.00,14.00,"koło zębate GT2 20T 5mm pasek 6mm",Botland / Allegro
+HW-08,Belt Drive,CORE_UNCHANGING,GT2 Smooth Idler Pulley,5mm bore for 6mm belt flanged bearing,6,pcs,5.50,33.00,"rolka gładka GT2 5mm pasek 6mm",Botland / Allegro
+HW-09,Belt Drive,CORE_UNCHANGING,GT2 20T Toothed Idler Pulley,20 teeth 5mm bore for 6mm belt,4,pcs,6.50,26.00,"rolka zębata GT2 20T 5mm pasek 6mm",Botland / Allegro
+HW-10,Actuators,CORE_UNCHANGING,NEMA 17 Stepper Motor,17HS4401 1.5A 42x42x40mm 24mm shaft + cable,2,pcs,36.00,72.00,"silnik krokowy NEMA 17 17HS4401",Botland / Allegro
+HW-11,Electronics,CORE_UNCHANGING,MKS DLC32 v2.1 Controller Board,ESP32-WROOM-32D GRBL/FluidNC USB+Wi-Fi,1,pcs,79.00,79.00,"MKS DLC32 v2.1 ESP32 GRBL",Allegro / Botland
+HW-12,Electronics,CORE_UNCHANGING,TMC2209 v2.0 Stepper Driver,SilentStepStick with heatsink 0.11 ohm Rsense,2,pcs,16.00,32.00,"sterownik silnika krokowego TMC2209",Botland / Allegro
+HW-13,Z-Axis,CORE_UNCHANGING,MG90S Metal-Gear Micro Servo,180 deg 2.2 kg-cm 5V PWM,1,pcs,15.00,15.00,"serwo MG90S metalowe tryby",Botland / Allegro
+HW-14,Z-Axis,CORE_UNCHANGING,Hardened Steel Linear Shaft,6mm dia x 80mm length (h6/g6),2,pcs,5.50,11.00,"wałek liniowy hartowany 6mm 80mm",Allegro / EBMiA
+HW-15,Z-Axis,CORE_UNCHANGING,LM6UU Linear Ball Bearing,6x12x19mm chrome steel,2,pcs,4.50,9.00,"łożysko liniowe LM6UU 6x12x19",Botland / Allegro / EBMiA
+HW-16,Electronics,CORE_UNCHANGING,KW11 Homing Microswitch,Miniature lever SPDT NC + 2-pin cable,2,pcs,3.00,6.00,"mikrowyłącznik krańcowy KW11 dźwignia",Botland / Allegro
+HW-17,Power (PL),CORE_UNCHANGING,12V 5A (60W) CE AC/DC Adapter,230-240V AC 50Hz CEE 7/16 Europlug 5.5x2.1mm,1,pcs,39.00,39.00,"zasilacz impulsowy 12V 5A 60W wtyk 5.5/2.1",Botland / Allegro
+HW-18,Fasteners,CORE_UNCHANGING,M5 Screws & Hammer T-Nuts Kit,ISO 7380/DIN 912 M5x10/16/25/35mm + 2020 T-nuts,1,kit,26.00,26.00,"nakrętki młoteczkowe M5 2020 zestaw śrub",V-Slot Polska / Allegro
+HW-19,Fasteners,CORE_UNCHANGING,M3 & M2.5 Assortment Kit,DIN 912 socket bolts + DIN 934 hex nuts,1,kit,18.00,18.00,"zestaw śrub M3 M2.5 nakrętki DIN 912",Botland / Allegro
+HW-20,Toolhead,CORE_UNCHANGING,Neodymium Disc Magnets 6x3mm,N35/N52 nickel plated kinematic coupler,20,pcs,0.90,18.00,"magnes neodymowy 6x3mm N52",Allegro
+HW-21,Surface/Misc,CORE_UNCHANGING,Rubber Feet + Zip-Ties + Dupont Leads,Self-adhesive pads 20x3mm + 100mm ties + cables,1,kit,12.00,12.00,"nóżki gumowe samoprzylepne opaski przewody",Allegro / Botland
+PR-01,3D Filament,PRINTED_BAMBU_A1,PETG 1.75mm Filament (consumed portion),Bambu Lab PETG Basic (~580g across 3 A1 plates),0.58,kg,55.00,31.90,"filament PETG 1.75mm 1kg Bambu Lab",Bambu Store EU / Botland / Allegro
+UP-01,A2 Expansion,OPTIONAL_V2_UPGRADE,2020 V-Slot Extrusion (A2 Y-Rails),800 mm cut replacing 500 mm rails,2,pcs,25.00,50.00,"profil aluminiowy 2020 V-Slot 800mm",V-Slot Polska / Allegro
+UP-02,Multi-Pen,OPTIONAL_V2_UPGRADE,Extra Neodymium Magnets 6x3mm,For 4-pen front dock bank + 4 collar pucks,12,pcs,0.90,10.80,"magnes neodymowy 6x3mm N52",Allegro
+UP-03,Multi-Pen,OPTIONAL_V2_UPGRADE,Extra M5 T-Nuts & M3 Screws,Mounting 3 additional dock slots to front rail,1,kit,10.00,10.00,"nakrętka młoteczkowa M5 2020",V-Slot Polska / Allegro

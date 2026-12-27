@@ -1,0 +1,102 @@
+board: MKS-DLC32 v2.1
+name: A1-Plot CoreXY (A2 v2 Upgrade)
+meta: 600x800mm 2020 V-Slot | 440x620mm travel | MG90S Z-Servo | FluidNC v3.x
+
+kinematics:
+  CoreXY: {}
+
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+stepping:
+  engine: I2S_STATIC
+  idle_ms: 250
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: i2so.0:high
+
+  x:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 12000.000
+    acceleration_mm_per_sec2: 1500.000
+    max_travel_mm: 440.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 400.000
+      seek_mm_per_min: 2000.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.36:low
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: i2so.1
+        direction_pin: i2so.2:high
+
+  y:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 12000.000
+    acceleration_mm_per_sec2: 1500.000
+    max_travel_mm: 620.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 400.000
+      seek_mm_per_min: 2000.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.35:low
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: i2so.5
+        direction_pin: i2so.6:high
+
+  z:
+    steps_per_mm: 100.000
+    max_rate_mm_per_min: 3000.000
+    acceleration_mm_per_sec2: 500.000
+    max_travel_mm: 14.000
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 12.000
+      feed_mm_per_min: 600.000
+      seek_mm_per_min: 1500.000
+      settle_ms: 200
+    motor0:
+      rc_servo:
+        output_pin: gpio.22
+        pwm_hz: 50
+        min_pulse_us: 1000
+        max_pulse_us: 1950
+
+start:
+  must_home: true
+  deactivate_parking: false
+  check_limits: true
+
+# v2 4-pen magnetic dock coordinates on front 600mm 2020 rail (adjust after test pick)
+macros:
+  startup_line0: G21 G90 G0 Z10
+  macro0: G0 Z12 & G0 X115 Y12 & G1 Z0 F1200 & G1 Y0 F900 & G0 Z12
+  macro1: G0 Z12 & G0 X185 Y12 & G1 Z0 F1200 & G1 Y0 F900 & G0 Z12
+  macro2: G0 Z12 & G0 X255 Y12 & G1 Z0 F1200 & G1 Y0 F900 & G0 Z12
+  macro3: G0 Z12 & G0 X325 Y12 & G1 Z0 F1200 & G1 Y0 F900 & G0 Z12

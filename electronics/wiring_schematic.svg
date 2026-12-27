@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="820" fill="#0f172a"/>
+  <rect width="1280" height="820" fill="url(#grid)"/>
+
+  <!-- Title Banner -->
+  <rect x="24" y="20" width="1232" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="48" y="49" fill="#f8fafc" font-size="22" font-weight="700">A1-Plot CoreXY — Electrical Wiring Schematic &amp; Pinout (240V Polish Grid)</text>
+  <text x="48" y="72" fill="#94a3b8" font-size="13">Controller: MKS DLC32 v2.1 (ESP32, FluidNC GRBL 1.1) | Safe Extra-Low Voltage (&lt;= 12V DC user wiring) | Rev 1.0 POC</text>
+
+  <!-- ================= LEFT: 240V POLISH MAINS -> 12V 5A SEALED BRICK ================= -->
+  <g transform="translate(36, 128)">
+    <rect width="262" height="236" rx="10" fill="#111827" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="6,4"/>
+    <text x="16" y="26" fill="#fca5a5" font-size="12" font-weight="700">230-240V AC MAINS (SEALED)</text>
+
+    <!-- Polish Wall Socket -->
+    <rect x="18" y="46" width="226" height="68" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+    <text x="32" y="71" fill="#f1f5f9" font-size="14" font-weight="700">Polish Wall Outlet (CEE 7/16)</text>
+    <text x="32" y="92" fill="#94a3b8" font-size="12">230-240V AC / 50 Hz Europlug</text>
+
+    <!-- Sealed AC/DC Brick -->
+    <path d="M 131 114 L 131 138" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red)"/>
+    <rect x="18" y="140" width="226" height="78" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="32" y="166" fill="#f8fafc" font-size="14" font-weight="700">Sealed CE AC/DC Brick</text>
+    <text x="32" y="186" fill="#cbd5e1" font-size="12">Input: 100-240V AC 50/60 Hz</text>
+    <text x="32" y="204" fill="#4ade80" font-size="12" font-weight="600">Output: 12V DC / 5A (60W) 5.5x2.1</text>
+  </g>
+
+  <!-- Host Computer / Wi-Fi Control -->
+  <g transform="translate(36, 404)">
+    <rect width="262" height="148" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="16" y="26" fill="#7dd3fc" font-size="12" font-weight="700">GRBL G-CODE HOST</text>
+    <rect x="18" y="42" width="226" height="86" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+    <text x="32" y="68" fill="#f8fafc" font-size="14" font-weight="700">PC / Mac / Browser WebUI</text>
+    <text x="32" y="90" fill="#cbd5e1" font-size="12">Inkscape -&gt; vpype-gcode -&gt; UGS</text>
+    <text x="32" y="110" fill="#38bdf8" font-size="12">USB (115200 baud) or Wi-Fi</text>
+  </g>
+
+  <!-- Safety Callout -->
+  <g transform="translate(36, 588)">
+    <rect width="262" height="140" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.2"/>
+    <text x="16" y="28" fill="#bfdbfe" font-size="12" font-weight="700">SAFETY &amp; TMC2209 SETTINGS</text>
+    <text x="16" y="52" fill="#e2e8f0" font-size="11.5">- NO exposed 240V wiring anywhere</text>
+    <text x="16" y="72" fill="#e2e8f0" font-size="11.5">- Barrel polarity: Center (+12V)</text>
+    <text x="16" y="92" fill="#e2e8f0" font-size="11.5">- TMC2209 jumpers: MS1=ON MS2=ON</text>
+    <text x="16" y="112" fill="#e2e8f0" font-size="11.5">- 1/16 microstep, Vref = 0.85 V DC</text>
+    <text x="16" y="130" fill="#93c5fd" font-size="11">  (~0.95 A RMS, cool NEMA 17 coils)</text>
+  </g>
+
+  <!-- ================= CENTER: MKS DLC32 v2.1 CONTROLLER ================= -->
+  <g transform="translate(380, 128)">
+    <rect width="460" height="600" rx="12" fill="#0b3b24" stroke="#22c55e" stroke-width="2.2"/>
+    <text x="24" y="34" fill="#bbf7d0" font-size="18" font-weight="700">MKS DLC32 v2.1 (ESP32 Mainboard)</text>
+    <text x="24" y="56" fill="#86efac" font-size="12">Firmware: FluidNC v3.x | Kinematics: CoreXY | I2SO Engine (74HC595)</text>
+
+    <!-- DC IN Jack -->
+    <rect x="18" y="82" width="160" height="64" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="30" y="106" fill="#fca5a5" font-size="12" font-weight="700">DC 12V-24V IN</text>
+    <text x="30" y="126" fill="#e2e8f0" font-size="11.5">(+) Center Pin  |  (-) GND</text>
+
+    <!-- USB / ESP32 -->
+    <rect x="18" y="168" width="160" height="68" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+    <text x="30" y="194" fill="#7dd3fc" font-size="12" font-weight="700">USB-C / CH340 + Wi-Fi</text>
+    <text x="30" y="214" fill="#cbd5e1" font-size="11.5">ESP32-WROOM-32D (240 MHz)</text>
+
+    <!-- Stepper Driver Sockets -->
+    <!-- X Socket -->
+    <rect x="208" y="82" width="234" height="96" rx="6" fill="#18181b" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="222" y="106" fill="#38bdf8" font-size="13" font-weight="700">X SOCKET: TMC2209 (1/16)</text>
+    <text x="222" y="126" fill="#cbd5e1" font-size="11">STEP: i2so.1  DIR: i2so.2  EN: i2so.0</text>
+    <text x="222" y="144" fill="#cbd5e1" font-size="11">Vref = 0.85 V  |  80.0 steps/mm</text>
+    <text x="222" y="164" fill="#93c5fd" font-size="11" font-weight="600">Header J-X: [ 2B | 2A | 1A | 1B ]</text>
+
+    <!-- Y Socket -->
+    <rect x="208" y="198" width="234" height="96" rx="6" fill="#18181b" stroke="#c084fc" stroke-width="1.6"/>
+    <text x="222" y="222" fill="#d8b4fe" font-size="13" font-weight="700">Y SOCKET: TMC2209 (1/16)</text>
+    <text x="222" y="242" fill="#cbd5e1" font-size="11">STEP: i2so.5  DIR: i2so.6  EN: i2so.0</text>
+    <text x="222" y="260" fill="#cbd5e1" font-size="11">Vref = 0.85 V  |  80.0 steps/mm</text>
+    <text x="222" y="280" fill="#e9d5ff" font-size="11" font-weight="600">Header J-Y: [ 2B | 2A | 1A | 1B ]</text>
+
+    <!-- Z Socket SPARE -->
+    <rect x="208" y="314" width="234" height="72" rx="6" fill="#1f2937" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4"/>
+    <text x="222" y="338" fill="#cbd5e1" font-size="12.5" font-weight="700">Z SOCKET: [SPARE / EMPTY]</text>
+    <text x="222" y="357" fill="#94a3b8" font-size="11">i2so.3 (STEP) / i2so.4 (DIR)</text>
+    <text x="222" y="374" fill="#fbbf24" font-size="10.5">Reserved for v3 Rotary Nib / Turret</text>
+
+    <!-- Servo / Probe Header -->
+    <rect x="208" y="408" width="234" height="76" rx="6" fill="#18181b" stroke="#f59e0b" stroke-width="1.6"/>
+    <text x="222" y="432" fill="#fcd34d" font-size="13" font-weight="700">PROBE / SERVO HEADER (Z)</text>
+    <text x="222" y="452" fill="#e2e8f0" font-size="11.5">Pin S: GPIO22 (50Hz PWM rc_servo)</text>
+    <text x="222" y="470" fill="#cbd5e1" font-size="11.5">Pin +: +5V  |  Pin -: GND</text>
+
+    <!-- Endstop Headers -->
+    <rect x="208" y="502" width="234" height="78" rx="6" fill="#18181b" stroke="#22c55e" stroke-width="1.5"/>
+    <text x="222" y="526" fill="#86efac" font-size="13" font-weight="700">ENDSTOP HEADERS (NC)</text>
+    <text x="222" y="546" fill="#e2e8f0" font-size="11.5">X-LIMIT: GPIO36 (SIG) + GND (COM)</text>
+    <text x="222" y="566" fill="#e2e8f0" font-size="11.5">Y-LIMIT: GPIO35 (SIG) + GND (COM)</text>
+
+    <!-- I2S / Internal Bus Note -->
+    <rect x="18" y="262" width="160" height="122" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.1"/>
+    <text x="30" y="286" fill="#a7f3d0" font-size="11.5" font-weight="700">INTERNAL I2SO BUS</text>
+    <text x="30" y="308" fill="#d1fae5" font-size="11">BCK : GPIO16</text>
+    <text x="30" y="328" fill="#d1fae5" font-size="11">DATA: GPIO21</text>
+    <text x="30" y="348" fill="#d1fae5" font-size="11">WS  : GPIO17</text>
+    <text x="30" y="370" fill="#6ee7b7" font-size="10.5">Shared EN: i2so.0:high</text>
+
+    <!-- Spare GPIO Note -->
+    <rect x="18" y="408" width="160" height="172" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.1"/>
+    <text x="30" y="432" fill="#e2e8f0" font-size="11.5" font-weight="700">EXPANSION NOTES</text>
+    <text x="30" y="454" fill="#94a3b8" font-size="10.8">- Do NOT install TMC</text>
+    <text x="30" y="470" fill="#94a3b8" font-size="10.8">  drivers upside down!</text>
+    <text x="30" y="490" fill="#94a3b8" font-size="10.8">  EN pin faces top-left.</text>
+    <text x="30" y="514" fill="#94a3b8" font-size="10.8">- Keep stepper wires</text>
+    <text x="30" y="530" fill="#94a3b8" font-size="10.8">  away from endstops.</text>
+    <text x="30" y="554" fill="#94a3b8" font-size="10.8">- Add heatsinks onto</text>
+    <text x="30" y="570" fill="#94a3b8" font-size="10.8">  both TMC2209 chips.</text>
+  </g>
+
+  <!-- ================= RIGHT: ACTUATORS & HOMING SWITCHES ================= -->
+  <!-- Motor A -->
+  <g transform="translate(938, 134)">
+    <rect width="306" height="96" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+    <text x="18" y="28" fill="#7dd3fc" font-size="14" font-weight="700">CoreXY Motor A (Rear-Left)</text>
+    <text x="18" y="49" fill="#f1f5f9" font-size="12">NEMA 17 (17HS4401) — Lower Belt Z=62</text>
+    <text x="18" y="70" fill="#cbd5e1" font-size="11.5">Coil 1: 1A-1B | Coil 2: 2A-2B (4-pin JST-XH)</text>
+    <text x="18" y="86" fill="#93c5fd" font-size="10.5">Verify coil pairs with continuity meter!</text>
+  </g>
+
+  <!-- Motor B -->
+  <g transform="translate(938, 250)">
+    <rect width="306" height="96" rx="10" fill="#1e293b" stroke="#c084fc" stroke-width="1.8"/>
+    <text x="18" y="28" fill="#d8b4fe" font-size="14" font-weight="700">CoreXY Motor B (Rear-Right)</text>
+    <text x="18" y="49" fill="#f1f5f9" font-size="12">NEMA 17 (17HS4401) — Upper Belt Z=70</text>
+    <text x="18" y="70" fill="#cbd5e1" font-size="11.5">Coil 1: 1A-1B | Coil 2: 2A-2B (4-pin JST-XH)</text>
+    <text x="18" y="86" fill="#e9d5ff" font-size="10.5">Swap X/Y direction in FluidNC YAML if needed</text>
+  </g>
+
+  <!-- v3 Reserved Box -->
+  <g transform="translate(938, 366)">
+    <rect width="306" height="66" rx="10" fill="#111827" stroke="#64748b" stroke-width="1.3" stroke-dasharray="5,4"/>
+    <text x="18" y="27" fill="#cbd5e1" font-size="12.5" font-weight="700">Optional v3 Upgrade Path</text>
+    <text x="18" y="48" fill="#94a3b8" font-size="11.5">3rd TMC2209 -&gt; Motorized Brush Angle / Turret</text>
+  </g>
+
+  <!-- MG90S Servo -->
+  <g transform="translate(938, 456)">
+    <rect width="306" height="106" rx="10" fill="#1e293b" stroke="#f59e0b" stroke-width="1.8"/>
+    <text x="18" y="28" fill="#fcd34d" font-size="14" font-weight="700">MG90S Metal-Gear Micro Servo</text>
+    <text x="18" y="49" fill="#f1f5f9" font-size="12">Z-Axis Cam Lifter (0..12 mm, Gravity Float)</text>
+    <text x="18" y="70" fill="#fdba74" font-size="11.5">Orange: PWM Signal (GPIO22, 1000-1950 us)</text>
+    <text x="18" y="88" fill="#fca5a5" font-size="11.5">Red: +5V DC  |  Brown: GND</text>
+  </g>
+
+  <!-- Homing Switches -->
+  <g transform="translate(938, 586)">
+    <rect width="306" height="132" rx="10" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+    <text x="18" y="28" fill="#86efac" font-size="14" font-weight="700">X &amp; Y Homing Microswitches</text>
+    <text x="18" y="50" fill="#f1f5f9" font-size="12">2x KW11 Lever Switch (Normally-Closed)</text>
+    <text x="18" y="74" fill="#cbd5e1" font-size="11.5">X-Min: COM -&gt; GND, NC -&gt; GPIO36</text>
+    <text x="18" y="94" fill="#cbd5e1" font-size="11.5">Y-Min: COM -&gt; GND, NC -&gt; GPIO35</text>
+    <text x="18" y="116" fill="#4ade80" font-size="10.5">NC wiring = fail-safe if wire unplugs!</text>
+  </g>
+
+  <!-- ================= CONNECTING HARNESSES ================= -->
+  <!-- 12V DC Power -->
+  <path d="M 280 295 L 336 295 L 336 242 L 396 242" fill="none" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arrow-red)"/>
+  <text x="303" y="232" fill="#fca5a5" font-size="11" font-weight="700">12V DC 5A</text>
+
+  <!-- USB / Wi-Fi Link -->
+  <path d="M 280 478 L 336 478 L 336 330 L 396 330" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow-blue)"/>
+  <text x="303" y="497" fill="#7dd3fc" font-size="10.5" font-weight="600">USB / Wi-Fi</text>
+
+  <!-- X Motor Harness -->
+  <path d="M 822 258 L 934 182" fill="none" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrow-blue)"/>
+  <text x="842" y="205" fill="#7dd3fc" font-size="10.5" font-weight="600">4-wire</text>
+
+  <!-- Y Motor Harness -->
+  <path d="M 822 374 L 934 298" fill="none" stroke="#c084fc" stroke-width="2.8" marker-end="url(#arrow-blue)"/>
+  <text x="845" y="325" fill="#d8b4fe" font-size="10.5" font-weight="600">4-wire</text>
+
+  <!-- Servo Harness -->
+  <path d="M 822 574 L 934 509" fill="none" stroke="#f59e0b" stroke-width="2.8" marker-end="url(#arrow-amber)"/>
+  <text x="845" y="532" fill="#fcd34d" font-size="10.5" font-weight="600">3-wire</text>
+
+  <!-- Endstop Harness -->
+  <path d="M 822 670 L 934 652" fill="none" stroke="#22c55e" stroke-width="2.6" marker-end="url(#arrow-green)"/>
+  <text x="845" y="648" fill="#86efac" font-size="10.5" font-weight="600">2x2-wire</text>
+
+  <!-- Footer -->
+  <rect x="24" y="756" width="1232" height="44" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1"/>
+  <text x="46" y="783" fill="#94a3b8" font-size="12">Always disconnect the 12V DC barrel plug before inserting/removing TMC2209 drivers or attaching NEMA 17 cables. Ref: electronics/pinout_reference.md</text>
+</svg>

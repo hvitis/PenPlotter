@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A1-Plot CoreXY — DIY Bambu Lab A1 Pen Plotter (GitHub Pages)</title>
+  <meta name="description" content="Complete open-hardware DIY CoreXY pen plotter printable on Bambu Lab A1 (A3 core, A2 &amp; multi-pen ready, GRBL FluidNC, 240V Polish grid).">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">A1</span>
+        <span>A1-Plot CoreXY<span class="brand-sub">v1.0 POC · A3 → A2 · GRBL</span></span>
+      </a>
+
+      <nav class="nav-pages" aria-label="Primary navigation">
+        <a class="nav-tab active" href="index.html">Overview (All-in-One)</a>
+        <a class="nav-tab" href="instructions.html">Instructions ▸</a>
+      </nav>
+
+      <nav class="nav-jumps" aria-label="Page sections">
+        <a href="#gallery">Renders</a>
+        <a href="#specs">Specs</a>
+        <a href="#stls">STLs</a>
+        <a href="#bom">Polish BOM</a>
+        <a href="#electronics">Wiring</a>
+        <a href="#firmware">Firmware</a>
+        <a href="#upgrades">v2</a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="progress-pill" href="instructions.html" title="Your interactive checklist progress stored in localStorage">
+          <span id="nav-progress-text">0/0 (0%)</span>
+          <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="overview-root">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="card hero-copy">
+        <div>
+          <span class="kicker">Open-Hardware DIY Surface Plotter · Bambu Lab A1 Edition</span>
+          <h1>A1-Plot CoreXY</h1>
+          <p class="lead">
+            Precision <strong>2-Axis CoreXY + decoupled gravity-float Z-lifter</strong> surface pen plotter designed to print support-free on a <strong>Bambu Lab A1 (256³ mm)</strong>, powered safely from the <strong>230–240V Polish grid</strong> via a sealed 12V 5A brick, speaking standard <strong>GRBL 1.1 (FluidNC)</strong> G-code.
+          </p>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-label">v1 Travel (A3 → A2)</div>
+            <div class="stat-val">440 × 320 mm</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Step Resolution</div>
+            <div class="stat-val">0.0125 mm/step</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Core Retail Cost (PL)</div>
+            <div class="stat-val">617.50 PLN</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Bambu Lab A1 Print</div>
+            <div class="stat-val">3 Plates · ~580 g</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn btn-primary" href="instructions.html">Open Step-by-Step Instructions →</a>
+          <a class="btn" href="#bom">Polish Shopping List</a>
+          <a class="btn" href="#stls">Download STLs (21)</a>
+          <a class="btn" href="docs/USER_MANUAL.md">USER_MANUAL.md</a>
+        </div>
+      </div>
+
+      <div class="card viewer-card">
+        <div class="viewer-toolbar">
+          <div class="btn-row">
+            <button id="v3d-iso" class="btn btn-sm active" type="button">Iso</button>
+            <button id="v3d-top" class="btn btn-sm" type="button">Top Belts</button>
+            <button id="v3d-head" class="btn btn-sm" type="button">Z-Head</button>
+          </div>
+          <div class="btn-row">
+            <button id="v3d-cfg" class="btn btn-sm" type="button">v1: A3 (600×500)</button>
+            <button id="v3d-angle" class="btn btn-sm" type="button">Pen: 90° Collet</button>
+            <button id="v3d-anim" class="btn btn-sm active" type="button">Pause</button>
+          </div>
+        </div>
+        <div class="viewer-canvas-wrap">
+          <canvas id="hero-cad-canvas"></canvas>
+          <div class="viewer-hud">
+            <span id="v3d-hud-mode">v1 POC · A3 (600×500 mm)</span>
+            <span id="v3d-hud-coords">X:220.0 Y:160.0 Z:DOWN</span>
+          </div>
+        </div>
+        <div class="viewer-legend">
+          <span><span class="dot" style="background:#f97316"></span>Bambu A1 PETG</span>
+          <span><span class="dot" style="background:#94a3b8"></span>2020 V-Slot &amp; 6 mm Steel</span>
+          <span><span class="dot" style="background:#38bdf8"></span>Belt A (Z=62)</span>
+          <span><span class="dot" style="background:#c084fc"></span>Belt B (Z=70)</span>
+          <span><span class="dot" style="background:#22c55e"></span>MKS DLC32</span>
+          <span style="margin-left:auto;">Drag to orbit · Scroll to zoom</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPENSCAD RENDERS -->
+    <section class="section" id="gallery">
+      <div class="section-header">
+        <div>
+          <span class="kicker">Parametric OpenSCAD 2026.10 Manifold Renders</span>
+          <h2>Proof-of-Concept CAD Gallery</h2>
+        </div>
+        <span class="muted" style="font-size:0.84rem;">Click any render to zoom full screen</span>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- SPECS & IMMUTABLE CORE -->
+    <section class="section" id="specs">
+      <div class="section-header">
+        <div>
+          <span class="kicker">Engineering Verification · tests/verify_poc.py Passing</span>
+          <h2>Specifications &amp; Immutable Core Architecture</h2>
+        </div>
+        <span class="badge badge-ok">21/21 STLs Watertight 2-Manifold · 0 Errors</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Immutable Bought Core</h3>
+          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">
+            2020 V-Slot extrusions, 9× POM V-wheels, 2× NEMA 17, MKS DLC32 v2.1 (FluidNC GRBL), 2× TMC2209 (3rd Z socket free for v3!), MG90S servo, 2× 6×80 mm shafts + LM6UU, and CE 12V 5A brick never change between v1 and v2.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Iteratable Bambu A1 Parts</h3>
+          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">
+            Every plastic piece fits flat on the 256 × 256 mm bed with <strong>zero supports</strong>. Reprint and tune the involute Z-cam, 90° self-centering V-prism collet (6–20 mm pens), 55°/45° calligraphy mount, or magnetic dock slots anytime.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Verified Clearances &amp; Stiffness</h3>
+          <ul class="file-group-list">
+            <li><span>600 mm X-bridge deflection (2.5 N)</span><strong>0.0189 mm</strong></li>
+            <li><span>CoreXY Belt A / B vertical gap</span><strong>2.0000 mm</strong></li>
+            <li><span>Lower Belt A above X-bridge</span><strong>3.0000 mm</strong></li>
+            <li><span>Elevated front rail paper slot</span><strong>14.0000 mm</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- STLS & PRINT PLATES -->
+    <section class="section" id="stls">
+      <div class="section-header">
+        <div>
+          <span class="kicker">Bambu Lab A1 · PETG 0.20 mm · 4 Walls · 25% Gyroid · 0 Supports</span>
+          <h2>3D-Printable Plates &amp; 18 Individual STLs</h2>
+        </div>
+        <span class="badge badge-print" id="stl-count">0/18 printed</span>
+      </div>
+
+      <div class="grid-3" id="plates-grid" style="margin-bottom:18px;"></div>
+
+      <div class="card" style="padding:14px;">
+        <div class="filter-bar">
+          <strong style="font-size:0.9rem;">All 18 Individual Parts (synced to your Instructions checklist)</strong>
+          <input class="search-input" id="stl-search" type="search" placeholder="Search STL or plate..." style="min-width:220px;">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px;">Done</th>
+                <th>STL File &amp; Description</th>
+                <th>Plate</th>
+                <th class="num">Size (mm)</th>
+                <th class="num">Volume</th>
+                <th>Files</th>
+              </tr>
+            </thead>
+            <tbody id="stl-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- POLISH BOM -->
+    <section class="section" id="bom">
+      <div class="section-header">
+        <div>
+          <span class="kicker">2026 Polish Retail · V-Slot Polska · Botland · EBMiA · Allegro</span>
+          <h2>Interactive Bill of Materials (Poland)</h2>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="bom/bom.csv" download>↓ bom.csv</a>
+          <a class="btn btn-sm" href="bom/BOM_Poland.md">BOM_Poland.md</a>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-bottom:14px;">
+        <strong>A2 Belt Tip:</strong> The BOM already includes <strong>8 m of continuous GT2 6 mm belt</strong> — enough for both the v1 A3 frame (600×500 mm) and a future A2 expansion (600×800 mm) without ordering belt twice.
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <div class="filter-bar">
+          <div class="btn-row">
+            <button class="chip active" type="button" data-bom-filter="ALL">All (25)</button>
+            <button class="chip" type="button" data-bom-filter="CORE_UNCHANGING">Core Unchanging</button>
+            <button class="chip" type="button" data-bom-filter="PRINTED_BAMBU_A1">PETG Filament</button>
+            <button class="chip" type="button" data-bom-filter="OPTIONAL_V2_UPGRADE">Optional v2</button>
+          </div>
+          <input class="search-input" id="bom-search" type="search" placeholder="Search part or Polish query..." style="min-width:220px;">
+        </div>
+
+        <div id="bom-summary-bar" style="display:flex;flex-wrap:wrap;gap:14px;padding:9px 12px;margin-bottom:10px;border-radius:var(--radius-sm);background:var(--card-2);border:1px solid var(--border);font-size:0.82rem;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px;">Got</th>
+                <th>ID</th>
+                <th>Item &amp; Specification</th>
+                <th>Lifecycle</th>
+                <th class="num">Qty</th>
+                <th class="num">Total (PLN)</th>
+                <th>Search</th>
+              </tr>
+            </thead>
+            <tbody id="bom-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ELECTRONICS & SCHEMATIC -->
+    <section class="section" id="electronics">
+      <div class="section-header">
+        <div>
+          <span class="kicker">230–240V AC Polish Outlet → Sealed 12V 5A DC Brick → MKS DLC32 v2.1</span>
+          <h2>Wiring Schematic &amp; Pinout Reference</h2>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="electronics/wiring_schematic.svg" download>↓ wiring_schematic.svg</a>
+          <a class="btn btn-sm" href="electronics/pinout_reference.md">pinout_reference.md</a>
+        </div>
+      </div>
+
+      <div class="schematic-box" style="margin-bottom:16px;">
+        <img src="electronics/wiring_schematic.svg" alt="MKS DLC32 v2.1 Electrical Wiring Schematic" data-zoomable>
+      </div>
+
+      <div class="card" style="padding:14px;">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Function</th>
+                <th>FluidNC Pin</th>
+                <th>Board Connector</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody id="pinout-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIRMWARE & G-CODE -->
+    <section class="section" id="firmware">
+      <div class="section-header">
+        <div>
+          <span class="kicker">FluidNC v3.x · GRBL 1.1 Protocol · USB &amp; Wi-Fi</span>
+          <h2>Firmware Configurations &amp; Verification G-Code</h2>
+        </div>
+        <span class="badge badge-ok">0.0000 mm Closed-Loop Drift Verified</span>
+      </div>
+
+      <div class="card">
+        <div class="tabs" id="fw-tabs"></div>
+        <div class="filter-bar" style="margin-bottom:8px;">
+          <span id="fw-desc" class="muted" style="font-size:0.84rem;"></span>
+          <div class="btn-row">
+            <button class="btn btn-sm" type="button" id="fw-copy">Copy Code</button>
+            <a class="btn btn-primary btn-sm" id="fw-download" href="firmware/fluidnc_config_a3.yaml" download>↓ Download File</a>
+          </div>
+        </div>
+        <pre><code id="fw-code"></code></pre>
+      </div>
+    </section>
+
+    <!-- V2 UPGRADES & REPO MAP -->
+    <section class="section" id="upgrades">
+      <div class="section-header">
+        <div>
+          <span class="kicker">Zero Core Parts Replaced</span>
+          <h2>v2 Upgrade Path &amp; Repository Index</h2>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <span class="badge badge-v2" style="margin-bottom:8px;">A3 → A2 Expansion</span>
+          <h3>420 × 594 mm Portrait Area</h3>
+          <p class="muted" style="font-size:0.85rem;margin:6px 0 0;">
+            Because A3 Landscape and A2 Portrait share the exact <strong>420 mm width</strong>, swap only the 2× Y-side 2020 rails (500 → 800 mm, ~50 PLN), re-lace the included 8 m belt, and load <span class="inline-code">fluidnc_config_a2_upgrade.yaml</span>.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge badge-v2" style="margin-bottom:8px;">Passive Multi-Pen</span>
+          <h3>4-Color M6 Magnetic Dock</h3>
+          <p class="muted" style="font-size:0.85rem;margin:6px 0 0;">
+            Print 3× more <span class="inline-code">v2_pen_dock_slot_poc.stl</span> + <span class="inline-code">v2_pen_collar_puck.stl</span> along the elevated front 2020 rail and trigger park/pick <span class="inline-code">macro0..macro3</span> moves with zero extra servos.
+          </p>
+        </div>
+        <div class="card">
+          <span class="badge badge-v2" style="margin-bottom:8px;">Toolhead Diversity</span>
+          <h3>6–20 mm Pens &amp; 45°/55°/90°</h3>
+          <p class="muted" style="font-size:0.85rem;margin:6px 0 0;">
+            Snap between the 90° V-prism collet and the 55°/45° calligraphy cradle (15° azimuth detent ticks) on the same magnetic V-dovetail. The spare <strong>Z driver socket</strong> awaits future v3 motorized rotation.
+          </p>
+        </div>
+      </div>
+
+      <div class="cta-banner">
+        <div>
+          <span class="kicker">Interactive Workbench Mode</span>
+          <h2>Ready to build? Launch the 12-page Step-by-Step Carousel</h2>
+          <p class="muted" style="margin:6px 0 0;font-size:0.9rem;">
+            Click through with Left/Right arrows, tick shopping &amp; print checkboxes synced with this page, run live squaring/belt/Vref calculators, and keep notes — all saved in your browser's <span class="inline-code">localStorage</span>.
+          </p>
+        </div>
+        <a class="btn btn-primary" href="instructions.html">Start Instructions Carousel →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>A1-Plot CoreXY</strong> · Open-Hardware DIY Plotter Documentation (GitHub Pages Static Site)</span>
+    <span>Source files: <a href="cad/params.scad">params.scad</a> · <a href="cad/assembly.scad">assembly.scad</a> · <a href="cad/build_cad.sh">build_cad.sh</a> · <a href="tests/verify_poc.py">verify_poc.py</a></span>
+  </footer>
+
+  <script src="assets/plotter-data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

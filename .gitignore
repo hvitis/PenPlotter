@@ -1,0 +1,26 @@
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Python caches & local virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Temporary CAD / slicer artifacts
+*.tmp
+*.bak
+*.csg
+*.scad.bak
+*.gcode.bak
+
+# Keep compiled STLs, rendered PNGs, schematics, BOM, firmware, docs, and tests tracked
+!cad/stl/*.stl
+!docs/images/*.png
+!electronics/*.svg
