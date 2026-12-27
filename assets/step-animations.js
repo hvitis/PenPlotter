@@ -252,7 +252,13 @@
         ctx.beginPath(); ctx.arc(q.sx, q.sy, 2.6, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
         ctx.fillStyle = "rgba(255,255,255,0.94)"; ctx.strokeStyle = col; ctx.lineWidth = 0.85;
-        ctx.beginPath(); ctx.roundRect(bx, ry - 8.5, tw, 17, 3); ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(bx, ry - 8.5, tw, 17, 3);
+        } else {
+          ctx.rect(bx, ry - 8.5, tw, 17);
+        }
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = INK; ctx.textBaseline = "middle";
         ctx.fillText(text, bx + 6, ry);
         ctx.restore();
@@ -477,7 +483,12 @@
         </div>`;
 
       const canvas = container.querySelector("#plate-3mf-canvas");
+      if (container._ro) { container._ro.disconnect(); container._ro = null; }
       drawPlateCanvas(canvas, p);
+      if (canvas && typeof ResizeObserver === "function") {
+        container._ro = new ResizeObserver(() => drawPlateCanvas(canvas, mf.plates[activePlateIdx]));
+        container._ro.observe(canvas);
+      }
 
       container.querySelectorAll("[data-plate-pick]").forEach((b) => b.addEventListener("click", () => {
         activePlateIdx = parseInt(b.getAttribute("data-plate-pick"), 10);
@@ -514,7 +525,10 @@
       if (!canvas) return;
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      if (!rect.width || !rect.height) {
+        if (canvas.isConnected) requestAnimationFrame(() => drawPlateCanvas(canvas, p));
+        return;
+      }
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
       const ctx = canvas.getContext("2d");
@@ -603,8 +617,18 @@
           }
         };
       } else {
-        // 3D Isometric view of the exact packed plate & part heights!
-        const eng = createEngine(canvas, { yaw: -0.58, pitch: 0.66, zoom: 1.02, focus: [128, 128, 18] });
+        // 3D Isometric view of the exact packed plate & part heights (drag to orbit, wheel to zoom)!
+        canvas.onmousemove = null;
+        if (!canvas._isoEng) {
+          canvas._isoEng = createEngine(canvas, { yaw: -0.58, pitch: 0.66, zoom: 1.02, focus: [128, 128, 18] });
+          canvas.addEventListener("pointermove", () => {
+            if (canvas._isoEng && canvas._isoEng.cam.dragging) drawPlateCanvas(canvas, mf.plates[activePlateIdx]);
+          });
+          canvas.addEventListener("wheel", () => {
+            if (canvas._isoEng) drawPlateCanvas(canvas, mf.plates[activePlateIdx]);
+          }, { passive: true });
+        }
+        const eng = canvas._isoEng;
         const sz = eng.sizeCanvas();
         if (!sz) return;
         eng.drawDeskGrid(0, 256, 0, 256, 32, sz.w, sz.h, 0);

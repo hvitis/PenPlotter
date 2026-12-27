@@ -544,6 +544,158 @@ def check_static_site() -> list[str]:
             errors.append(f"JS syntax error in {js_rel}: {res.stderr.strip()}")
     print(f"  [{'OK' if js_ok else 'FAIL'}] node --check passed on plotter-data.js, step-animations.js & app.js")
 
+    # Headless Node VM runtime DOM + 12-slide animation smoke test (catches ReferenceError/NaN bugs)
+    runtime_js = r"""
+const fs = require("fs");
+const vm = require("vm");
+const root = process.argv[1];
+
+function makeElem(tag, id = "", attrs = {}) {
+  const el = {
+    tagName: tag.toUpperCase(),
+    id,
+    className: "",
+    innerHTML: "",
+    textContent: "",
+    value: attrs.value || "80",
+    checked: false,
+    disabled: false,
+    dataset: Object.assign({}, attrs.dataset || {}),
+    style: {},
+    offsetTop: 100,
+    isConnected: true,
+    files: [],
+    _draws: 0,
+    _attrs: Object.assign({}, attrs),
+    classList: {
+      _s: new Set(),
+      add(...c) { c.forEach((x) => x && this._s.add(x)); },
+      remove(...c) { c.forEach((x) => this._s.delete(x)); },
+      toggle(c, f) {
+        if (f === undefined) { this._s.has(c) ? this._s.delete(c) : this._s.add(c); }
+        else { f ? this._s.add(c) : this._s.delete(c); }
+      },
+      contains(c) { return this._s.has(c); }
+    },
+    _listeners: {},
+    addEventListener(ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); },
+    setAttribute(k, v) { this._attrs[k] = v; },
+    getAttribute(k) { return this._attrs[k] !== undefined ? this._attrs[k] : null; },
+    closest() { return null; },
+    matches() { return false; },
+    querySelector(sel) { return makeElem("canvas", sel); },
+    querySelectorAll() { return []; },
+    appendChild() {},
+    remove() {},
+    select() {},
+    click() {},
+    setPointerCapture() {},
+    getBoundingClientRect() { return { width: 820, height: 410, left: 0, top: 0 }; },
+    getContext() {
+      return new Proxy({}, {
+        get(_, prop) {
+          if (prop === "measureText") return (s) => ({ width: String(s).length * 6 });
+          return (...args) => {
+            el._draws += 1;
+            for (const a of args) {
+              if (typeof a === "number" && !Number.isFinite(a)) {
+                throw new Error(`Non-finite canvas arg in ${el.id}.${String(prop)}: ${args}`);
+              }
+            }
+          };
+        }
+      });
+    }
+  };
+  return el;
+}
+
+function runSuite(pageIds, isInstr, lang) {
+  const elems = new Map();
+  pageIds.forEach((id) => elems.set(id, makeElem(id.includes("canvas") ? "canvas" : "div", id)));
+  const langPl = makeElem("button", "", { "data-lang": "pl" });
+  const langEn = makeElem("button", "", { "data-lang": "en" });
+  const rafQ = [];
+  const ctx = {
+    console, Math, JSON, Number, String, Array, Object, Set, Map, RegExp, Date, parseInt, parseFloat, isNaN,
+    Blob: class {}, URL: { createObjectURL: () => "blob:1", revokeObjectURL() {} },
+    structuredClone, URLSearchParams, devicePixelRatio: 2,
+    location: { search: `?lang=${lang}`, hash: isInstr ? "#step-1" : "" },
+    scrollTo() {}, setTimeout: () => 1, clearTimeout() {}, confirm: () => true,
+    _listeners: {},
+    addEventListener(ev, fn) { (ctx._listeners[ev] = ctx._listeners[ev] || []).push(fn); },
+    requestAnimationFrame: (fn) => { if (rafQ.length < 60) rafQ.push(fn); return rafQ.length; },
+    navigator: { language: lang === "pl" ? "pl-PL" : "en-US", clipboard: { writeText: () => Promise.resolve() } },
+    history: { replaceState() {} },
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); } },
+    document: {
+      documentElement: { lang },
+      body: makeElem("body"),
+      _listeners: {},
+      addEventListener(ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); },
+      createElement(t) { return makeElem(t); },
+      getElementById(id) {
+        if (elems.has(id)) return elems.get(id);
+        if (elems.has("carousel-stage") && elems.get("carousel-stage").innerHTML.includes(`id="${id}"`)) {
+          const e = makeElem(id.includes("canvas") ? "canvas" : "div", id);
+          elems.set(id, e);
+          return e;
+        }
+        return null;
+      },
+      querySelector(sel) { return makeElem("div", sel); },
+      querySelectorAll(sel) { return sel === "[data-lang]" ? [langPl, langEn] : []; },
+      execCommand() {}
+    }
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  for (const rel of ["assets/plotter-data.js", "assets/step-animations.js", "assets/app.js"]) {
+    const code = fs.readFileSync(root + "/" + rel, "utf8");
+    vm.runInContext(code, ctx, { filename: rel });
+  }
+  (ctx.document._listeners["DOMContentLoaded"] || []).forEach((fn) => fn());
+
+  if (!isInstr) {
+    for (let t = 0; t < 15 && rafQ.length; t++) rafQ.shift()();
+    const hero = elems.get("hero-cad-canvas");
+    if (!hero || hero._draws <= 0) throw new Error(`hero-cad-canvas drew 0 calls (${lang})`);
+  } else {
+    const dots = elems.get("stepper-dots");
+    if (!dots || !dots.innerHTML.trim()) throw new Error(`stepper-dots is empty (${lang})`);
+    for (let i = 0; i < 12; i++) {
+      if (i > 0) {
+        for (const k of ["s3d-play", "s3d-replay", "step3d-canvas"]) elems.delete(k);
+        (elems.get("carousel-next")._listeners["click"] || []).forEach((fn) => fn());
+      }
+      const play = ctx.document.getElementById("s3d-play");
+      const replay = ctx.document.getElementById("s3d-replay");
+      if (play && play._listeners["click"]) play._listeners["click"].forEach((fn) => fn());
+      if (replay && replay._listeners["click"]) replay._listeners["click"].forEach((fn) => fn());
+      for (let t = 0; t < 15 && rafQ.length; t++) rafQ.shift()();
+      const cv = elems.get("step3d-canvas");
+      if (!cv || cv._draws <= 0) throw new Error(`step3d-canvas drew 0 calls on slide ${i + 1} (${lang})`);
+    }
+    (langPl._listeners["click"] || []).forEach((fn) => fn());
+    (langEn._listeners["click"] || []).forEach((fn) => fn());
+    for (let t = 0; t < 10 && rafQ.length; t++) rafQ.shift()();
+  }
+}
+
+const ovIds = ["overview-root","hero-cad-canvas","gallery-grid","overview-3mf-preview","stl-table-body","stl-search","stl-count","bom-table-body","bom-search","bom-summary-bar","pinout-table-body","fw-tabs","fw-code","fw-desc","fw-download","overview-v2-section","nav-progress-text","nav-progress-fill","hero-print-stat"];
+const inIds = ["instructions-root","stepper-dots","carousel-stage","overall-bar-fill","overall-progress-text","carousel-prev","carousel-next","nav-progress-text","nav-progress-fill"];
+for (const lang of ["en", "pl"]) {
+  runSuite(ovIds, false, lang);
+  runSuite(inIds, true, lang);
+}
+console.log("RUNTIME_OK");
+"""
+    rt_res = subprocess.run(["node", "-e", runtime_js, str(ROOT)], capture_output=True, text=True, timeout=15)
+    rt_ok = rt_res.returncode == 0 and "RUNTIME_OK" in rt_res.stdout
+    if not rt_ok:
+        errors.append(f"Runtime DOM/animation smoke test failed: {(rt_res.stderr or rt_res.stdout).strip()}")
+    print(f"  [{'OK' if rt_ok else 'FAIL'}] Runtime VM DOM + 12-slide EN/PL 3D animation smoke test")
+
     # Validate local href/src references in HTML pages (root and _site)
     attr_re = re.compile(r'(?:href|src)="([^"]+)"')
     html_refs = 0

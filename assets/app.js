@@ -8,6 +8,9 @@
   if (!DATA) return;
 
   const STORAGE_KEY = "a1_plot_corexy_state_v2";
+  const cloneState = typeof structuredClone === "function"
+    ? (x) => structuredClone(x)
+    : (x) => JSON.parse(JSON.stringify(x));
 
   function detectDefaultLang() {
     const qp = new URLSearchParams(window.location.search).get("lang");
@@ -40,7 +43,7 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("a1_plot_corexy_state_v1");
-      if (!raw) return structuredClone(DEFAULT_STATE);
+      if (!raw) return cloneState(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
       const qp = new URLSearchParams(window.location.search).get("lang");
       return {
@@ -52,7 +55,7 @@
         calc: Object.assign({}, DEFAULT_STATE.calc, parsed.calc || {}),
       };
     } catch (_) {
-      return structuredClone(DEFAULT_STATE);
+      return cloneState(DEFAULT_STATE);
     }
   }
 
@@ -451,7 +454,7 @@
       const pl = isPl();
       if (overallFill) overallFill.style.width = p.pct + "%";
       if (overallText) overallText.textContent = pl ? `${p.done} z ${p.total} zadań gotowe (${p.pct}%)` : `${p.done} of ${p.total} tasks completed (${p.pct}%)`;
-      updateGlobalNavProgress();
+      updateNavProgress();
       if (!dotsEl) return;
       dotsEl.innerHTML = DATA.slides.map((sl, idx) => {
         const ids = slideCheckIds(sl);
@@ -691,6 +694,15 @@
       if (e.key === "ArrowLeft") goSlide(state.currentSlide - 1);
       if (e.key === "ArrowRight") goSlide(state.currentSlide + 1);
     });
+    window.addEventListener("hashchange", () => {
+      const m = /^#step-(\d+)$/.exec(window.location.hash || "");
+      if (m) {
+        const n = parseInt(m[1], 10) - 1;
+        if (n >= 0 && n < DATA.slides.length && n !== state.currentSlide) {
+          goSlide(n);
+        }
+      }
+    });
     document.getElementById("btn-next-incomplete")?.addEventListener("click", () => {
       const target = DATA.slides.findIndex((sl) => slideCheckIds(sl).some((id) => !state.checked[id]));
       if (target >= 0) goSlide(target);
@@ -717,7 +729,7 @@
     document.getElementById("btn-reset-progress")?.addEventListener("click", () => {
       if (!confirm(isPl() ? "Zresetować wszystkie zaznaczenia i notatki?" : "Reset all checkboxes, calculators, and notes?")) return;
       const langKeep = state.lang;
-      state = structuredClone(DEFAULT_STATE); state.lang = langKeep;
+      state = cloneState(DEFAULT_STATE); state.lang = langKeep;
       saveState(); renderSlide();
     });
 
