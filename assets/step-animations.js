@@ -268,7 +268,7 @@
     return { ctx, cam, sizeCanvas, project, drawDeskGrid, addBox, addCyl, addCylX, addLine, addWire, flush };
   }
 
-  // Reusable architectural frame helper
+  // Reusable architectural frame helper (v1 Gantry)
   function drawBaseFrame(eng, polys, isA2, alphaRail = 1.0, alphaCorner = 1.0) {
     const fD = isA2 ? 800 : 500;
     const fY = -(fD / 2 + 10), rY = fD / 2 + 10;
@@ -281,6 +281,169 @@
       eng.addBox(polys, s * 280, fY, 34, 56, 52, 68, BLUE, alphaCorner);
     });
     return { fD, fY, rY };
+  }
+
+  // Reusable AxiDraw A2 Cantilever base helper (900mm 4040 + pedestals + center foot + 800mm MGN12H)
+  function drawAxiDrawBase(eng, polys, alphaBeam = 1.0, alphaPed = 1.0, showRail = true) {
+    // 4040 V-Slot rear beam (Y = 290, Z = 6..46, centered at Z = 26)
+    eng.addBox(polys, 0, 290, 26, 900, 40, 40, SLATE, alphaBeam);
+    if (showRail) {
+      eng.addBox(polys, 0, 280, 50, 800, 12, 8, SLATE_DARK, alphaBeam);
+    }
+    // Left & Right anti-tip motor pedestals + NEMA 17 bays
+    [-1, 1].forEach((s) => {
+      eng.addBox(polys, s * 432, 294, 6, 62, 146, 12, BLUE, alphaPed);
+      eng.addBox(polys, s * 432, 310, 31, 56, 94, 40, BLUE, alphaPed);
+      eng.addBox(polys, s * 432, 333, 26, 40, 40, 38, DARK_HW, alphaPed);
+      eng.addCyl(polys, s * 432, 333, 46, 67, 7.0, "#e2e8f0", 10, alphaPed);
+    });
+    // Mid-span center anti-sag foot
+    eng.addBox(polys, 0, 292, 5, 44, 136, 10, BLUE, alphaPed);
+    eng.addBox(polys, 0, 290, 20, 40, 54, 32, BLUE, alphaPed);
+  }
+
+  // Reusable single-plane (Z=60) zero-crossing AxiDraw CoreXY belt renderer
+  function drawAxiDrawBelt(eng, lines, hx, armFrontY, armRearY, col = BLUE_DARK, frac = 1.0) {
+    const segs = [
+      [[hx - 18, armFrontY - 4, 60], [hx - 18, 320, 60]],
+      [[hx - 24, 326.5, 60], [-432, 326.5, 60]],
+      [[-432, 339.5, 60], [hx - 24, 339.5, 60]],
+      [[hx - 18, 346, 60], [hx - 18, armRearY + 18, 60]],
+      [[hx - 12, armRearY + 24, 60], [hx + 12, armRearY + 24, 60]],
+      [[hx + 18, armRearY + 18, 60], [hx + 18, 346, 60]],
+      [[hx + 24, 339.5, 60], [432, 339.5, 60]],
+      [[432, 326.5, 60], [hx + 24, 326.5, 60]],
+      [[hx + 18, 320, 60], [hx + 18, armFrontY - 4, 60]],
+    ];
+    const n = Math.floor(segs.length * clamp01(frac));
+    for (let i = 0; i < n; i++) {
+      eng.addLine(lines, segs[i][0], segs[i][1], col, 2.3);
+    }
+  }
+
+  // =========================================================================
+  // 1B. HERO ARCHITECTURAL 3D PREVIEW — A2-AXIDRAW COREXY CANTILEVER
+  // =========================================================================
+  function initHeroAxiDrawA2(langGetter, ctrlGetter) {
+    const canvas = document.getElementById("hero-cad-canvas");
+    if (!canvas) return;
+    const eng = createEngine(canvas, { yaw: -0.60, pitch: 0.58, zoom: 0.48, focus: [0, 80, 42] });
+    const vs = { isAngled: false, playing: true, t: 0.7, follow: null };
+
+    const bIso = document.getElementById("v3d-iso");
+    const bTop = document.getElementById("v3d-top");
+    const bCar = document.getElementById("v3d-car");
+    const bHead = document.getElementById("v3d-head");
+    const bAng = document.getElementById("v3d-angle");
+    const bAnim = document.getElementById("v3d-anim");
+    const hMode = document.getElementById("v3d-hud-mode");
+    const hCoords = document.getElementById("v3d-hud-coords");
+
+    function setView(m) {
+      [bIso, bTop, bCar, bHead].forEach((b) => b && b.classList.remove("active"));
+      vs.follow = null;
+      if (m === "top") { bTop && bTop.classList.add("active"); eng.cam.yaw = 0; eng.cam.pitch = 1.53; eng.cam.zoom = 0.42; eng.cam.focus = [0, 100, 30]; }
+      else if (m === "car") { bCar && bCar.classList.add("active"); eng.cam.yaw = -0.52; eng.cam.pitch = 0.48; eng.cam.zoom = 1.35; vs.follow = "car"; }
+      else if (m === "head") { bHead && bHead.classList.add("active"); eng.cam.yaw = -0.50; eng.cam.pitch = 0.40; eng.cam.zoom = 1.65; vs.follow = "head"; }
+      else { bIso && bIso.classList.add("active"); eng.cam.yaw = -0.60; eng.cam.pitch = 0.58; eng.cam.zoom = 0.48; eng.cam.focus = [0, 80, 42]; }
+    }
+    bIso && bIso.addEventListener("click", () => setView("iso"));
+    bTop && bTop.addEventListener("click", () => setView("top"));
+    bCar && bCar.addEventListener("click", () => setView("car"));
+    bHead && bHead.addEventListener("click", () => setView("head"));
+    bAng && bAng.addEventListener("click", () => {
+      vs.isAngled = !vs.isAngled;
+      const pl = langGetter() === "pl";
+      bAng.textContent = vs.isAngled ? (pl ? "Pisak: 55° skośny" : "Pen: 55° Angled") : (pl ? "Pisak: 90° pion" : "Pen: 90° Collet");
+      bAng.classList.toggle("active", vs.isAngled);
+    });
+    bAnim && bAnim.addEventListener("click", () => {
+      vs.playing = !vs.playing;
+      const pl = langGetter() === "pl";
+      bAnim.textContent = vs.playing ? (pl ? "Pauza" : "Pause") : (pl ? "Start" : "Play");
+      bAnim.classList.toggle("active", vs.playing);
+    });
+
+    function frame() {
+      if (!canvas.isConnected) return;
+      const sz = eng.sizeCanvas();
+      if (!sz) { requestAnimationFrame(frame); return; }
+      if (vs.playing) vs.t += 0.009;
+      const a = vs.t * 1.1;
+      const wx = Math.cos(a) * 165 + Math.cos(a * 3) * 42;
+      const tipY = Math.sin(a) * 115 + Math.sin(a * 2) * 32 - 38;
+      const zLift = Math.sin(a * 2) > 0.85 ? 11 : 0;
+      const armFrontY = tipY + 28;
+      const armRearY = armFrontY + 640;
+      const armMidY = (armFrontY + armRearY) / 2;
+
+      if (vs.follow === "car") eng.cam.focus = [wx, 300, 72];
+      else if (vs.follow === "head") eng.cam.focus = [wx, tipY + 12, 54];
+
+      if (hMode) hMode.textContent = "A2-AxiDraw CoreXY · 594×420 mm";
+      if (hCoords) hCoords.textContent = `X:${(305 + wx).toFixed(1)} Y:${(182 - tipY).toFixed(1)} Z:${zLift ? "UP" : "DOWN"}`;
+
+      eng.drawDeskGrid(-520, 520, -320, 620, 100, sz.w, sz.h, 0);
+      const polys = [], lines = [];
+
+      // Unobstructed 3-sided ISO A2 Landscape Paper (594 x 420 mm @ Y = -248..+172)
+      eng.addBox(polys, 0, -38, 0.4, 594, 420, 0.6, "#ffffff", 1.0, "#94a3b8");
+      for (let i = 1; i <= 180; i++) {
+        const u0 = ((i - 1) / 180) * 6.283, u1 = (i / 180) * 6.283;
+        if (Math.sin(u1 * 2) > 0.84) continue;
+        eng.addLine(lines,
+          [Math.cos(u0)*165 + Math.cos(u0*3)*42, Math.sin(u0)*115 + Math.sin(u0*2)*32 - 38, 0.9],
+          [Math.cos(u1)*165 + Math.cos(u1*3)*42, Math.sin(u1)*115 + Math.sin(u1*2)*32 - 38, 0.9],
+          BLUE_DARK, 1.4);
+      }
+
+      drawAxiDrawBase(eng, polys, 1.0, 1.0, true);
+      // Rear electronics case (Green MKS DLC32 vs Blue Uno + Red CNC Shield v3 + 5V Buck!)
+      const isArd = ctrlGetter && ctrlGetter() === "arduino_cnc_v3";
+      eng.addBox(polys, -190, 364, isArd ? 22 : 16, 120, 88, isArd ? 44 : 32, DARK_HW);
+      if (isArd) {
+        eng.addBox(polys, -210, 364, 46, 68, 53, 4, "#dc2626");
+        eng.addBox(polys, -154, 376, 42, 22, 17, 4, GREEN);
+      } else {
+        eng.addBox(polys, -190, 364, 33, 108, 78, 3, GREEN);
+      }
+      eng.addBox(polys, -355, 390, 14, 48, 108, 28, DARK_HW);
+
+      // Twin MGN12H X-blocks + Central X-Carriage + 4 turning idlers + Twin MGN12H Y-blocks
+      [-52, 52].forEach((sx) => eng.addBox(polys, wx + sx, 280, 54, 44, 27, 10, GREEN));
+      eng.addBox(polys, wx, 300, 71, 142, 106, 8, BLUE);
+      [-24, 24].forEach((sx) => [320, 346].forEach((iy) => eng.addCyl(polys, wx + sx, iy, 56, 64, 7.5, SLATE, 10)));
+      [260, 340].forEach((yy) => eng.addBox(polys, wx, yy, 80, 27, 44, 10, GREEN));
+
+      // Sliding 640 mm 2040 upright cantilever Y-arm + 600 mm MGN12 Y-rail + Rear Tail Cap
+      eng.addBox(polys, wx, armMidY, 84, 12, 600, 8, SLATE_DARK);
+      eng.addBox(polys, wx, armMidY, 108, 20, 640, 40, "#cbd5e1");
+      eng.addBox(polys, wx, armRearY + 8, 90, 38, 16, 70, BLUE);
+      [-12, 12].forEach((sx) => eng.addCyl(polys, wx + sx, armRearY + 18, 56, 64, 7.2, SLATE, 10));
+
+      // Single-plane zero-crossing AxiDraw CoreXY belt (Z = 60)
+      drawAxiDrawBelt(eng, lines, wx, armFrontY, armRearY, BLUE_DARK, 1.0);
+
+      // Cantilever Nose Z-Head + Shared twin 6mm shafts + MG90S + LM6UU Z-slider + pen!
+      eng.addBox(polys, wx, armFrontY - 6, 74, 62, 12, 98, BLUE);
+      eng.addBox(polys, wx + 26, armFrontY - 22, 48, 13, 22, 22, "#0284c7");
+      eng.addCyl(polys, wx - 11, armFrontY - 20, 12, 90, 3.0, "#e2e8f0", 8);
+      eng.addCyl(polys, wx + 11, armFrontY - 20, 12, 90, 3.0, "#e2e8f0", 8);
+      eng.addBox(polys, wx, armFrontY - 24, 42 + zLift, 36, 18, 30, "#ea580c");
+      if (!vs.isAngled) {
+        eng.addBox(polys, wx, tipY, 36 + zLift, 26, 22, 24, BLUE);
+        eng.addCyl(polys, wx, tipY, 2 + zLift, 118 + zLift, 5.2, DARK_HW, 10);
+      } else {
+        for (let s = 0; s < 6; s++) {
+          const f = s / 5;
+          eng.addBox(polys, wx, tipY + f * 34, 4 + zLift + f * 66, 10, 11, 13, s >= 4 ? BLUE_DARK : DARK_HW);
+        }
+      }
+
+      eng.flush(polys, lines, [], sz.w, sz.h);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
 
   // =========================================================================
@@ -459,6 +622,7 @@
           </div>
           <div class="btn-row">
             <a class="btn btn-sm" href="${p.file}" download>↓ ${p.filename}</a>
+            ${mf.case_only_3mf ? `<a class="btn btn-sm" href="${mf.case_only_3mf}" download>↓ ${pl ? "Sama obudowa Arduino .3mf" : "Arduino Case Only .3mf"}</a>` : ""}
             <a class="btn btn-primary btn-sm" href="${mf.master_3mf}" download>↓ ${t.plateDlAll}</a>
           </div>
         </div>
@@ -661,19 +825,22 @@
 
     const initCam =
       key === "step-6" ? { yaw: -0.58, pitch: 0.56, zoom: 1.05, focus: [-20, -10, 34] } :
-      key === "step-8" ? { yaw: -0.54, pitch: 0.44, zoom: 2.1, focus: [0, -15, 42] } :
-      key === "step-3" ? { yaw: -0.34, pitch: 0.72, zoom: 1.32, focus: [-5, 4, 18] } :
+      key === "step-8" || key === "ax-step-9" ? { yaw: -0.54, pitch: 0.44, zoom: 2.0, focus: [0, -15, 52] } :
+      key === "step-3" || key === "ax-step-3" ? { yaw: -0.34, pitch: 0.72, zoom: 1.32, focus: [-5, 4, 18] } :
       key === "step-9" ? { yaw: -0.55, pitch: 0.58, zoom: 0.68, focus: [-10, 30, 36] } :
-      key === "step-4" ? { yaw: -0.58, pitch: 0.68, zoom: 0.96, focus: [128, 128, 20] } :
+      key === "step-4" || key === "ax-step-4" ? { yaw: -0.58, pitch: 0.68, zoom: 0.96, focus: [128, 128, 20] } :
+      key === "ax-step-6" ? { yaw: -0.52, pitch: 0.52, zoom: 1.45, focus: [0, 300, 72] } :
+      key === "ax-step-10" ? { yaw: -0.58, pitch: 0.56, zoom: 0.50, focus: [0, 210, 62] } :
+      key.startsWith("ax-") ? { yaw: -0.58, pitch: 0.58, zoom: 0.48, focus: [0, 90, 44] } :
       { yaw: -0.6, pitch: 0.60, zoom: 0.62, focus: [0, 0, 26] };
 
     const eng = createEngine(canvas, initCam);
 
     // Slow deliberate 16-second animation cycle (starts at clean overview pose!)
     let playing = false;
-    let t = (key === "step-9") ? 0.99 : (key === "step-3" ? 0.99 : 0.08);
+    let t = (key === "step-9" || key === "step-3" || key === "ax-step-3" || key === "ax-step-10") ? 0.99 : 0.08;
     let clock = 0;
-    let w3dMode = slide.wiringModeDefault || (key === "step-9" ? "frame" : "bench");
+    let w3dMode = slide.wiringModeDefault || (key === "step-9" || key === "ax-step-10" ? "frame" : "bench");
     let w3dFilter = "ALL";
 
     const btnPlay = document.getElementById("s3d-play");
@@ -705,7 +872,7 @@
 
     document.querySelectorAll("[data-s3d-cam]").forEach((b) => b.addEventListener("click", () => {
       const m = b.getAttribute("data-s3d-cam");
-      if (key === "step-3" && w3dMode === "bench") {
+      if ((key === "step-3" || key === "ax-step-3") && w3dMode === "bench") {
         if (m === "top") { eng.cam.yaw = 0; eng.cam.pitch = 1.54; eng.cam.zoom = 1.25; eng.cam.focus = [-5, 4, 18]; }
         else if (m === "zoom") { eng.cam.yaw = -0.20; eng.cam.pitch = 0.86; eng.cam.zoom = 2.45; eng.cam.focus = [4, 2, 16]; }
         else { eng.cam.yaw = -0.34; eng.cam.pitch = 0.72; eng.cam.zoom = 1.32; eng.cam.focus = [-5, 4, 18]; }
@@ -718,13 +885,16 @@
       }
     }));
 
-    // Wiring mode + harness spotlight pills (present on step-3 & step-9)
+    // Wiring mode + harness spotlight pills (present on step-3, step-9, ax-step-3, ax-step-10)
     const panel = document.getElementById("wiring-controls-slot");
     if (panel) {
       panel.querySelectorAll("[data-w3d-mode]").forEach((b) => b.addEventListener("click", () => {
         w3dMode = b.getAttribute("data-w3d-mode");
         panel.querySelectorAll("[data-w3d-mode]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-w3d-mode") === w3dMode));
-        if (w3dMode === "frame") { eng.cam.yaw = -0.55; eng.cam.pitch = 0.58; eng.cam.zoom = 0.68; eng.cam.focus = [-10, 30, 36]; }
+        if (w3dMode === "frame") {
+          if (key.startsWith("ax-")) { eng.cam.yaw = -0.58; eng.cam.pitch = 0.56; eng.cam.zoom = 0.50; eng.cam.focus = [0, 210, 62]; }
+          else { eng.cam.yaw = -0.55; eng.cam.pitch = 0.58; eng.cam.zoom = 0.68; eng.cam.focus = [-10, 30, 36]; }
+        }
         else { eng.cam.yaw = -0.34; eng.cam.pitch = 0.72; eng.cam.zoom = 1.32; eng.cam.focus = [-5, 4, 18]; }
       }));
       const applyFilter = (fid) => {
@@ -930,6 +1100,154 @@
       labels.push([[hX+26,gY-26,58], 20, -18, "MG90S (W6: 125cm A3)", "#ea580c", a6]);
       labels.push([[120,260,37], 12, -18, pl ? "Kabel silnika B w rowku 2020 (W5)" : "W5 Motor B in Rear V-Slot", PURPLE, a5]);
       labels.push([[-345,195,30], -20, -18, "12V 5A Brick (W1)", RED, a1]);
+    }
+
+    function drawArduinoCncWorkbench(polys, lines, labels, animT) {
+      const uP = seg(animT, 0.0, 0.22);
+      const mP = seg(animT, 0.20, 0.44);
+      const sP = seg(animT, 0.42, 0.66);
+      const eP = seg(animT, 0.62, 0.82);
+      const pP = seg(animT, 0.78, 1.0);
+
+      // Blue Arduino Uno R3 underneath + Red Moduł Shield CNC V3 stacked on top!
+      eng.addBox(polys, 0, 0, 5, 92, 68, 2.4, "#0284c7");
+      eng.addBox(polys, -48, 14, 10, 14, 13, 10, SLATE); // USB-B
+      eng.addBox(polys, 0, 0, 16, 92, 68, 2.6, "#dc2626"); // Red CNC Shield v3
+      eng.addBox(polys, -42, -16, 22, 12, 14, 11, BLUE); // Blue 12-36V terminal!
+
+      // Gold M0+M1 jumpers + 2x TMC2209 drivers descend into X & Y slots
+      const uA = hAlpha("U1_U2");
+      [-14, 14].forEach((ux, i) => {
+        const drop = (1 - uP) * 28;
+        eng.addBox(polys, ux - 4, 10, 18.5, 3.4, 6.2, 2.6, "#eab308", uA);
+        eng.addBox(polys, ux,     10, 18.5, 3.4, 6.2, 2.6, "#eab308", uA);
+        eng.addBox(polys, ux, 10, 22.5 + drop, 16, 21, 2.6, i === 0 ? BLUE_DARK : PURPLE, uA);
+        eng.addBox(polys, ux, 12, 28.5 + drop, 9.5, 9.5, 9.0, "#0284c7", uA);
+      });
+      labels.push([[-14, 12, 34], -26, -24, "CNC Shield v3 (M0+M1 ON)", RED, uA]);
+
+      // Right-edge white/black pin header bank (X-, Y-, Z+ [D11 PWM!])
+      eng.addBox(polys, 43, 0, 21, 7, 46, 8, "#f1f5f9");
+
+      // W1: 240V PL Brick + ARD-04 DC Barrel Screw Adapter + Green MP1584EN 5V Buck!
+      const a1 = hAlpha("W1");
+      eng.addBox(polys, -238, 42, 16, 40, 46, 32, "#e2e8f0", a1);
+      eng.addBox(polys, -158, 36, 14, 72, 38, 28, DARK_HW, a1);
+      eng.addBox(polys, -104, -16, 11, 28, 15, 13, DARK_HW, a1); // ARD-04 DC adapter
+      eng.addBox(polys, -104, -56, 8, 28, 20, 6, GREEN, a1); // MP1584EN 5V Buck!
+      eng.addWire(lines, [-218,44,16], [-198,42,24], [-194,40,22], [-194,38,16], "#b45309", 2.6, a1, 0.0, pP, clock);
+      eng.addWire(lines, [-122,36,16], [-116,12,22], [-110,-6,20], [-104,-10,14], RED, 2.8, a1, 0.2, pP, clock);
+      eng.addWire(lines, [-90,-12,14], [-72,-14,24], [-60,-14,26], [-48,-14,24], RED, 2.8, a1, 0.4, pP, clock);
+      eng.addWire(lines, [-90,-20,12], [-72,-20,18], [-60,-20,20], [-48,-20,22], DARK_HW, 2.8, a1, 0.7, pP, clock);
+      eng.addWire(lines, [-104,-24,12], [-104,-34,18], [-104,-42,16], [-104,-46,11], RED, 2.3, a1, 0.5, pP, clock);
+      labels.push([[-158,36,30], -12, -22, "CE 12V 5A -> ARD-04", RED, a1]);
+      labels.push([[-104,-56,14], -26, 20, "MP1584EN Buck (5.00V!)", GREEN, a1]);
+
+      // W2: Host PC / Raspberry Pi USB-B -> Arduino Uno
+      const a2 = hAlpha("W2");
+      eng.addBox(polys, -172, 98, 6, 58, 38, 10, SLATE_DARK, a2);
+      eng.addWire(lines, [-143,98,10], [-110,72,24], [-80,38,20], [-54,14,12], BLUE, 2.5, a2, 0.2, pP, clock);
+      labels.push([[-172,98,18], -16, -16, "PC / Pi USB-B", BLUE_DARK, a2]);
+
+      // W4 & W5: NEMA 17 Motor A & B
+      const mCols = [BLUE, RED, GREEN, DARK_HW];
+      const a4 = hAlpha("W4");
+      eng.addBox(polys, -56, 126, 20, 42, 42, 38, DARK_HW, a4);
+      for (let i = 0; i < 4; i++) eng.addWire(lines, [-62+i*4,104,14], [-52+i*4,74,38], [-20+i*4,50,36], [-20+i*4,30,22], mCols[i], 2.1, a4, i*0.2, mP, clock);
+      labels.push([[-56,126,42], -18, -12, "Motor A (Shield X)", BLUE_DARK, a4]);
+
+      const a5 = hAlpha("W5");
+      eng.addBox(polys, 56, 126, 20, 42, 42, 38, DARK_HW, a5);
+      for (let i = 0; i < 4; i++) eng.addWire(lines, [50+i*4,104,14], [42+i*4,74,40], [8+i*4,50,38], [8+i*4,30,22], mCols[i], 2.1, a5, i*0.2+0.1, mP, clock);
+      labels.push([[56,126,42], 18, -12, "Motor B (Shield Y)", PURPLE, a5]);
+
+      // W6: MG90S Servo -> Orange PWM to Shield Z+ (D11!), Red/Brown to MP1584EN 5.00V Buck!
+      const a6 = hAlpha("W6");
+      eng.addBox(polys, 174, -18, 12, 24, 14, 24, "#0284c7", a6);
+      eng.addCyl(polys, 174, -18, 24, 29, 7, "#eab308", 10, a6);
+      eng.addWire(lines, [162,-14,14], [122,-10,32], [82,-4,30], [47,6,22], "#ea580c", 2.8, a6, 0.1, sP, clock);
+      eng.addWire(lines, [162,-18,13], [80,-76,20], [-20,-78,18], [-90,-52,11], RED, 2.5, a6, 0.45, sP, clock);
+      eng.addWire(lines, [162,-22,12], [80,-82,16], [-20,-84,14], [-90,-60,11], "#78350f", 2.5, a6, 0.75, sP, clock);
+      labels.push([[174,-18,30], 10, -22, "MG90S (Orange -> Z+/D11!)", AMBER, a6]);
+
+      // W7 & W8: KW11 NC Switches -> X- (D9) & Y- (D10)
+      const a7 = hAlpha("W7");
+      eng.addBox(polys, 126, -98, 6, 22, 10, 12, DARK_HW, a7);
+      eng.addWire(lines, [120,-90,8], [98,-60,26], [70,-28,26], [47,-8,22], "#94a3b8", 2.2, a7, 0.2, eP, clock);
+      eng.addWire(lines, [132,-90,8], [108,-60,20], [74,-30,20], [47,-12,20], DARK_HW, 2.0, a7, 0.6, eP, clock);
+      labels.push([[126,-98,14], 12, 18, "X-Min -> X- (D9)", SLATE_DARK, a7]);
+
+      const a8 = hAlpha("W8");
+      eng.addBox(polys, 44, -118, 6, 22, 10, 12, DARK_HW, a8);
+      eng.addWire(lines, [38,-110,8], [46,-74,26], [48,-42,26], [47,-18,22], GREEN, 2.2, a8, 0.3, eP, clock);
+      eng.addWire(lines, [50,-110,8], [56,-74,20], [54,-44,20], [47,-22,20], DARK_HW, 2.0, a8, 0.7, eP, clock);
+      labels.push([[44,-118,14], -18, 22, "Y-Min -> Y- (D10)", GREEN, a8]);
+    }
+
+    // Realistic 1:1 assembled AxiDraw A2 Cantilever cable routing (ax-step-10 & ax-step-3 frame view)
+    function drawAxiDrawInPlotterRouting(polys, lines, labels, animT) {
+      const isArd = state.controller === "arduino_cnc_v3";
+      const pCase = seg(animT, 0.0, 0.18);
+      const pW47 = seg(animT, 0.16, 0.36);
+      const pW5 = seg(animT, 0.34, 0.54);
+      const pUmb = seg(animT, 0.52, 0.78);
+      const pPow = seg(animT, 0.76, 0.92);
+      const flex = animT > 0.85 ? Math.sin((animT - 0.85) / 0.15 * Math.PI * 2) : 0;
+      const hx = 60 + flex * 145;
+      const ext = 220 + Math.cos(clock * 0.9) * (animT > 0.85 ? 110 : 0);
+      const armFrontY = 210 - ext, armRearY = armFrontY + 640, armMidY = (armFrontY + armRearY) / 2;
+
+      drawAxiDrawBase(eng, polys, 0.52, 0.68, true);
+      // Central carriage + sliding 2040 arm
+      eng.addBox(polys, hx, 300, 71, 142, 106, 8, BLUE, 0.65);
+      eng.addBox(polys, hx, armMidY, 108, 20, 640, 40, SLATE, 0.55);
+      eng.addBox(polys, hx, armFrontY - 6, 74, 58, 12, 92, BLUE, 0.75);
+      eng.addBox(polys, hx + 26, armFrontY - 22, 48, 13, 22, 22, "#0284c7", hAlpha("W6"));
+      // Rear case (MKS DLC32 vs Arduino Uno + Red CNC Shield v3 + Green 5V Buck!)
+      const cDrop = (1 - pCase) * 35;
+      eng.addBox(polys, -190, 364, (isArd ? 22 : 16) + cDrop, 122, 88, isArd ? 44 : 32, "#e2e8f0", 0.95);
+      if (isArd) {
+        eng.addBox(polys, -210, 364, 34 + cDrop, 68, 53, 3, "#0284c7", 1.0);
+        eng.addBox(polys, -210, 364, 44 + cDrop, 68, 53, 3, "#dc2626", 1.0);
+        eng.addBox(polys, -154, 376, 36 + cDrop, 22, 17, 4, GREEN, hAlpha("W1"));
+        eng.addBox(polys, -218, 374, 50 + cDrop, 14, 18, 8, BLUE, hAlpha("U1_U2"));
+        eng.addBox(polys, -196, 374, 50 + cDrop, 14, 18, 8, PURPLE, hAlpha("U1_U2"));
+      } else {
+        eng.addBox(polys, -190, 364, 32.5 + cDrop, 110, 82, 2.5, "#15803d", 1.0);
+        eng.addBox(polys, -212, 372, 38 + cDrop, 14, 18, 8, BLUE, hAlpha("U1_U2"));
+        eng.addBox(polys, -188, 372, 38 + cDrop, 14, 18, 8, PURPLE, hAlpha("U1_U2"));
+      }
+      eng.addBox(polys, -355, 390, 14, 48, 108, 28, DARK_HW, hAlpha("W1"));
+      eng.addCyl(polys, -340, 420, 28, 30, 2.5, GREEN, 8, hAlpha("W1"));
+      // X-Min stationary on Left Pedestal + Y-Min moving on Central X-Carriage
+      eng.addBox(polys, -406, 262, 34, 18, 10, 12, "#f8fafc", hAlpha("W7"));
+      eng.addBox(polys, hx - 28, 248, 74, 18, 10, 12, GREEN, hAlpha("W8"));
+
+      // W4 (Motor A) + W7 (X-Min) tucked stationary inside rear 4040 groove!
+      const a4 = hAlpha("W4");
+      eng.addWire(lines, [-412,333,24], [-345,314,26], [-270,314,26], [-220,330,30], BLUE, 2.5, a4, 0.1, pW47, clock);
+      const a7 = hAlpha("W7");
+      eng.addWire(lines, [-406,262,34], [-370,312,32], [-280,312,32], [-210,330,30], "#94a3b8", 2.2, a7, 0.35, pW47, clock);
+      // W5 (Motor B) runs stationary through Center Foot trough along 900mm 4040!
+      const a5 = hAlpha("W5");
+      eng.addWire(lines, [412,333,24], [190,322,26], [0,334,24], [-152,330,30], PURPLE, 2.5, a5, 0.2, pW5, clock);
+      // W8 (Y-Min on Central X-Carriage) + W6 (175cm MG90S servo umbilical along 2040 top slot -> tail loop -> carriage -> case!)
+      const a8 = hAlpha("W8");
+      eng.addWire(lines, [-168,334,34], [(-168+hx)*0.5, 360, 124], [hx-46, 320, 110], [hx-28, 248, 76], GREEN, 2.3, a8, 0.2, pUmb, clock);
+      const a6 = hAlpha("W6");
+      eng.addWire(lines, [-178,334,34], [(-178+hx)*0.5, 370, 138], [hx-38, 330, 126], [hx-22, 310, 118], "#ea580c", 2.8, a6, 0.0, pUmb, clock);
+      eng.addWire(lines, [hx-22, 310, 118], [hx-18, (310+armRearY)*0.5, 162], [hx, armRearY+10, 152], [hx, armRearY, 130], "#ea580c", 2.8, a6, 0.35, pUmb, clock);
+      eng.addWire(lines, [hx, armRearY, 130], [hx, armMidY, 130], [hx, armFrontY+40, 130], [hx+26, armFrontY-22, 60], "#ea580c", 2.8, a6, 0.7, pUmb, clock);
+      // W1 & W2
+      const a1 = hAlpha("W1");
+      eng.addWire(lines, [-332,390,18], [-290,382,24], [-265,372,24], [-252,364,22], RED, 2.8, a1, 0.2, pPow, clock);
+      const a2 = hAlpha("W2");
+      eng.addWire(lines, [-128,364,22], [-80,390,20], [-40,425,14], [10,445,10], BLUE, 2.3, a2, 0.3, pPow, clock);
+
+      labels.push([[-190,364,isArd ? 52 : 42], -18, -22, isArd ? (pl ? "Arduino Uno + Shield CNC V3 + Buck 5V" : "Arduino Uno + CNC Shield v3 + 5V Buck") : (pl ? "Obudowa MKS DLC32 (za 4040)" : "MKS DLC32 Case (Behind 4040)"), isArd ? RED : GREEN, 1.0]);
+      labels.push([[hx, armMidY, 132], 18, -20, isArd ? (pl ? "W6 -> Z+/D11 + Buck 5V (175 cm)" : "W6 -> Z+/D11 + 5V Buck (175 cm)") : (pl ? "W6 w górnym rowku 2040 (175 cm)" : "W6 in Top 2040 V-Slot (175 cm)"), "#ea580c", a6]);
+      labels.push([[180, 322, 28], 16, -18, pl ? "W5 w rowku 4040 + stopa środ." : "W5 in 4040 Slot + Center Foot", PURPLE, a5]);
+      labels.push([[-406, 262, 42], -20, 18, isArd ? "X-Min (D9)" : "X-Min (W7)", SLATE_DARK, a7]);
     }
 
     function drawFrame() {
@@ -1183,7 +1501,7 @@
         eng.addCyl(polys, tip[0], tip[1], tip[2], tip[2] + 95, 5.2, DARK_HW, 10);
         labels.push([[210,-140,18], -16, -24, "pen_height_jig (14.0 mm)", BLUE_DARK]);
         labels.push([[50,60,2], 18, -18, "100.00 × 100.00 mm (141.42 diag)", GREEN]);
-      } else {
+      } else if (key === "step-12") {
         // step-12: v1 A3 -> v2 A2 Y-rail extension + 4-pen passive dock + M6 swap!
         eng.drawDeskGrid(-380, 380, -490, 490, 100, sz.w, sz.h);
         const grow = seg(t, 0.0, 0.30);
@@ -1211,6 +1529,185 @@
         eng.addCyl(polys, hx, gy - 32, 12, 102, 5.2, swap > 0.45 ? "#1d4ed8" : DARK_HW, 10);
         labels.push([[0, rY, 26], 16, -18, `Y-rails: ${Math.round(fD)} mm (${grow > 0.5 ? "A2" : "A3"})`, BLUE_DARK]);
         labels.push([[0, fY + 30, 96], 16, 24, pl ? "Dok 4 pisaków M6 (0 silników)" : "4-Pen M6 Dock (0 extra motors)", GREEN]);
+      } else if (key === "ax-step-1") {
+        eng.drawDeskGrid(-520, 520, -320, 620, 100, sz.w, sz.h);
+        const drop = (1 - seg(t, 0.0, 0.35)) * 70;
+        const brk = seg(t, 0.32, 0.66);
+        const pap = seg(t, 0.62, 1.0);
+        drawAxiDrawBase(eng, polys, 0.9, 0.95, true);
+        polys.forEach((p) => p.pts.forEach((pt) => { pt[2] += drop; }));
+        eng.addBox(polys, lerp(-520, -355, brk), 390, 14, 48, 108, 28, DARK_HW);
+        eng.addBox(polys, 0, lerp(-360, -38, pap), 0.6, 594, 420, 0.6, "#dbeafe", 1.0, BLUE);
+        eng.addLine(lines, [-297, 360, 2], [297, 360, 2], AMBER, 1.8, 0.9, [6, 4]);
+        labels.push([[0, -38, 4], 16, 22, pl ? "Otwarte z 3 stron pole A2 (594×420 mm)" : "Open 3-Sided A2 Zone (594×420 mm)", BLUE_DARK]);
+        labels.push([[0, 520, 10], 12, -18, pl ? "Zapas +450 mm za belką na ramię" : "+450 mm Rear Clearance for Retracted Arm", AMBER]);
+      } else if (key === "ax-step-2") {
+        eng.drawDeskGrid(-520, 520, -280, 480, 100, sz.w, sz.h);
+        const f = seg(t, 0.12, 0.92);
+        eng.addBox(polys, 0, lerp(-80, 290, f), lerp(20, 26, f), 900, 40, 40, SLATE);
+        eng.addBox(polys, 0, lerp(-10, 280, f), lerp(4, 50, f), 800, 12, 8, SLATE_DARK);
+        eng.addBox(polys, 0, lerp(110, 200, f), lerp(20, 108, f), 20, 640, 40, BLUE_SOFT);
+        eng.addBox(polys, 0, lerp(110, 200, f), lerp(4, 84, f), 12, 600, 8, GREEN);
+        labels.push([[0, lerp(-80,290,f), 58], 18, -22, "4040 (900mm) + MGN12H (800mm) + 2040 (640mm) + MGN12H (600mm)", BLUE_DARK]);
+      } else if (key === "ax-step-3") {
+        if (w3dMode === "bench") {
+          eng.drawDeskGrid(-290, 240, -160, 180, 40, sz.w, sz.h);
+          if (state.controller === "arduino_cnc_v3") drawArduinoCncWorkbench(polys, lines, labels, t);
+          else drawWorkbenchWiring(polys, lines, labels, t);
+        } else {
+          eng.drawDeskGrid(-520, 520, -320, 620, 100, sz.w, sz.h);
+          drawAxiDrawInPlotterRouting(polys, lines, labels, t);
+        }
+      } else if (key === "ax-step-4") {
+        const mf = DATA.bambu3mf;
+        const p = mf.plates[(state.selectedPlate || 1) - 1] || mf.plates[0];
+        const drop = (1 - seg(t, 0.0, 0.28)) * 55;
+        const sweep = seg(t, 0.25, 0.85);
+        eng.drawDeskGrid(0, 256, 0, 256, 32, sz.w, sz.h, 0);
+        p.parts.forEach((part) => {
+          const curZ = Math.max(0.4, part.z * sweep);
+          eng.addBox(polys, part.x0 + part.w/2, part.y0 + part.h/2, curZ/2 + drop, part.w, part.h, curZ, BLUE, 0.88);
+        });
+        const layerZ = sweep * p.bbox.max_z;
+        if (t > 0.25 && t < 0.86) eng.addBox(polys, 128, 128, layerZ, 252, 252, 0.8, "#0284c7", 0.16, "#0284c7");
+        labels.push([[128, 128, Math.max(12, layerZ)], 22, -20, `Bambu A1 · Plate ${p.plate}/3 · Z=${layerZ.toFixed(1)} mm`, BLUE_DARK]);
+      } else if (key === "ax-step-5") {
+        eng.drawDeskGrid(-520, 520, -120, 520, 100, sz.w, sz.h);
+        const pCenter = seg(t, 0.0, 0.25);
+        const pPeds = seg(t, 0.22, 0.52);
+        const pRail = seg(t, 0.50, 0.80);
+        const pSw = seg(t, 0.78, 1.0);
+        eng.addBox(polys, 0, 290, 26, 900, 40, 40, SLATE);
+        eng.addBox(polys, 0, 292, 5 - (1 - pCenter) * 40, 44, 136, 10, BLUE);
+        eng.addBox(polys, 0, 290, 20 - (1 - pCenter) * 40, 40, 54, 32, BLUE);
+        [-1, 1].forEach((s) => {
+          const off = (1 - pPeds) * 110;
+          eng.addBox(polys, s * (432 + off), 294, 6, 62, 146, 12, BLUE);
+          eng.addBox(polys, s * (432 + off), 310, 31, 56, 94, 40, BLUE);
+        });
+        const rDrop = (1 - pRail) * 65;
+        eng.addBox(polys, 0, 280, 50 + rDrop, 800, 12, 8, SLATE_DARK);
+        [-52, 52].forEach((sx) => eng.addBox(polys, sx, 280, 54 + rDrop, 44, 27, 10, GREEN));
+        if (pSw > 0.05) eng.addBox(polys, -406, 262, 34 + (1 - pSw) * 28, 18, 10, 12, GREEN);
+        labels.push([[0, 280, 58 + rDrop], 16, -24, pl ? "Szyna MGN12H 800 mm w przednim rowku 4040" : "800 mm MGN12H Rail in Top-Front 4040 Slot", GREEN]);
+        labels.push([[0, 224, 12], -18, 22, pl ? "Środkowa stopa (max rozpiętość 450 mm!)" : "Center Foot (Cuts Span to 450 mm!)", BLUE_DARK]);
+      } else if (key === "ax-step-6") {
+        eng.drawDeskGrid(-180, 180, 140, 460, 40, sz.w, sz.h);
+        const pIdl = seg(t, 0.0, 0.28);
+        const pYblk = seg(t, 0.25, 0.55);
+        const pSeat = seg(t, 0.52, 0.80);
+        const pSlide = t > 0.80 ? Math.sin((t - 0.80) / 0.20 * Math.PI * 2) * 55 : 0;
+        eng.addBox(polys, 0, 290, 26, 360, 40, 40, SLATE, 0.72);
+        eng.addBox(polys, 0, 280, 50, 360, 12, 8, SLATE_DARK);
+        [-52, 52].forEach((sx) => eng.addBox(polys, pSlide + sx, 280, 54, 44, 27, 10, GREEN));
+        const sDrop = (1 - pSeat) * 55;
+        eng.addBox(polys, pSlide, 300, 71 + sDrop, 142, 106, 8, BLUE);
+        [-24, 24].forEach((sx) => [320, 346].forEach((iy) => {
+          eng.addCyl(polys, pSlide + sx, iy, 56 + sDrop - (1 - pIdl) * 22, 64 + sDrop - (1 - pIdl) * 22, 7.5, AMBER, 10);
+        }));
+        [260, 340].forEach((yy) => eng.addBox(polys, pSlide, yy, 80 + sDrop + (1 - pYblk) * 32, 27, 44, 10, GREEN));
+        labels.push([[pSlide, 300, 86 + sDrop], 18, -22, pl ? "2× MGN12H Y (rozstaw 80 mm) + 4 rolki gładkie" : "2× MGN12H Y-Blocks (80 mm pitch) + 4 Smooth Idlers", BLUE_DARK]);
+      } else if (key === "ax-step-7") {
+        eng.drawDeskGrid(-480, 480, -300, 660, 100, sz.w, sz.h);
+        const pRail = seg(t, 0.0, 0.25);
+        const pSlide = seg(t, 0.25, 0.62);
+        const pCaps = seg(t, 0.60, 0.85);
+        const pTest = t > 0.85 ? Math.sin((t - 0.85) / 0.15 * Math.PI * 2) * 140 : 0;
+        drawAxiDrawBase(eng, polys, 0.72, 0.78, true);
+        eng.addBox(polys, 0, 300, 71, 142, 106, 8, BLUE);
+        [260, 340].forEach((yy) => eng.addBox(polys, 0, yy, 80, 27, 44, 10, GREEN));
+        const armFrontY = lerp(340, -10, pSlide) + pTest;
+        const armRearY = armFrontY + 640, armMidY = (armFrontY + armRearY) / 2;
+        eng.addBox(polys, 0, armMidY, 108, 20, 640, 40, "#cbd5e1");
+        eng.addBox(polys, 0, armMidY, 84 - (1 - pRail) * 24, 12, 600, 8, GREEN);
+        const cOff = (1 - pCaps) * 75;
+        eng.addBox(polys, 0, armFrontY - 6 - cOff, 74, 62, 12, 98, BLUE);
+        eng.addBox(polys, 0, armRearY + 8 + cOff, 90, 38, 16, 70, BLUE);
+        labels.push([[0, armMidY, 130], 18, -18, pl ? "Ramię 2040 pionowo (640 mm) + MGN12H 600 mm" : "640 mm Upright 2040 Y-Arm + 600 mm MGN12H", BLUE_DARK]);
+      } else if (key === "ax-step-8") {
+        eng.drawDeskGrid(-520, 520, -240, 620, 100, sz.w, sz.h);
+        const pMot = seg(t, 0.0, 0.24);
+        const pBelt = seg(t, 0.22, 0.82);
+        const pTune = seg(t, 0.80, 1.0);
+        drawAxiDrawBase(eng, polys, 0.65, 0.82, true);
+        const hx = 40, armFrontY = -10, armRearY = 630;
+        eng.addBox(polys, hx, 300, 71, 142, 106, 8, BLUE, 0.72);
+        eng.addBox(polys, hx, 310, 108, 20, 640, 40, SLATE, 0.55);
+        eng.addBox(polys, hx, armFrontY - 6, 74, 58, 12, 92, BLUE, 0.8);
+        eng.addBox(polys, hx, armRearY + 8, 90, 38, 16, 70, BLUE, 0.8);
+        [-1, 1].forEach((s) => eng.addCyl(polys, s * 432, 333, 54 + (1 - pMot) * 35, 66 + (1 - pMot) * 35, 8.0, AMBER, 10));
+        drawAxiDrawBelt(eng, lines, hx, armFrontY, armRearY, pTune > 0.3 ? GREEN : BLUE_DARK, pBelt);
+        labels.push([[0, 333, 70], 14, -22, pl ? "Jeden poziom paska Z=60 mm · 0 krzyżowania!" : "Single-Plane Z=60 mm CoreXY Belt · 0 Crossings!", BLUE_DARK]);
+      } else if (key === "ax-step-9") {
+        eng.drawDeskGrid(-120, 120, -100, 100, 25, sz.w, sz.h, 0);
+        const pLm = seg(t, 0.0, 0.26);
+        const pRod = seg(t, 0.24, 0.52);
+        const pDrop = t > 0.50 && t < 0.70 ? Math.sin((t - 0.50) / 0.2 * Math.PI) * 14 : 0;
+        const pCol = seg(t, 0.66, 0.86);
+        const pSrv = seg(t, 0.84, 1.0);
+        eng.addBox(polys, 0, 36, 108, 20, 60, 40, SLATE, 0.75);
+        eng.addBox(polys, 0, 2, 74, 62, 12, 98, BLUE);
+        [-11, 11].forEach((sx) => {
+          eng.addCyl(polys, sx, -14, 12 + (1 - pRod) * 55, 88 + (1 - pRod) * 55, 3.0, "#cbd5e1", 10);
+          eng.addCyl(polys, sx, -14, 30 + pDrop + (1 - pLm) * 30, 50 + pDrop + (1 - pLm) * 30, 6.0, SLATE_DARK, 10);
+        });
+        eng.addBox(polys, 0, -18, 42 + pDrop, 38, 16, 30, "#ea580c");
+        const colOff = (1 - pCol) * 42;
+        eng.addBox(polys, 0, -34 - colOff, 36 + pDrop, 28, 22, 24, BLUE);
+        eng.addCyl(polys, 0, -34 - colOff, 6 + pDrop, 110 + pDrop, 5.2, DARK_HW, 10);
+        eng.addBox(polys, 34 + (1 - pSrv) * 30, -16, 48, 13, 23, 23, "#0284c7");
+        labels.push([[0, -18, 56 + pDrop], -24, -22, pl ? "Ten sam suwak LM6UU i uchwyty co w v1!" : "100% Shared LM6UU Z-Slider & Magnetic Holders!", "#ea580c"]);
+      } else if (key === "ax-step-10") {
+        if (w3dMode === "bench") {
+          eng.drawDeskGrid(-290, 240, -160, 180, 40, sz.w, sz.h);
+          if (state.controller === "arduino_cnc_v3") drawArduinoCncWorkbench(polys, lines, labels, t);
+          else drawWorkbenchWiring(polys, lines, labels, t);
+        } else {
+          eng.drawDeskGrid(-520, 520, -320, 620, 100, sz.w, sz.h);
+          drawAxiDrawInPlotterRouting(polys, lines, labels, t);
+        }
+      } else if (key === "ax-step-11") {
+        eng.drawDeskGrid(-520, 520, -320, 620, 100, sz.w, sz.h);
+        const pCam = seg(t, 0.0, 0.25);
+        const pLift = seg(t, 0.25, 0.50);
+        const pJog = seg(t, 0.50, 0.78);
+        const pHome = seg(t, 0.78, 1.0);
+        drawAxiDrawBase(eng, polys, 0.75, 0.85, true);
+        eng.addBox(polys, 0, -38, 0.4, 594, 420, 0.6, "#ffffff", 1.0, "#94a3b8");
+        const hx = lerp(0, Math.sin(pJog * 6.28) * 200, pJog > 0 && pJog < 1 ? 1 : 0) * (1 - pHome) + (-305) * pHome;
+        const ext = lerp(180, 220 + Math.cos(pJog * 6.28) * 140, pJog > 0 && pJog < 1 ? 1 : 0) * (1 - pHome);
+        const zL = pLift * 12;
+        const af = 210 - ext, ar = af + 640;
+        eng.addBox(polys, hx, 300, 71, 142, 106, 8, BLUE);
+        eng.addBox(polys, hx, (af + ar) / 2, 108, 20, 640, 40, SLATE);
+        eng.addBox(polys, hx, af - 6, 74, 58, 12, 92, BLUE);
+        eng.addBox(polys, hx + 18 - (1 - pCam) * 18, af - 24, 42 + zL * 0.4, 16, 6, 8, "#eab308");
+        eng.addCyl(polys, hx, af - 28, 4 + zL, 110 + zL, 5.2, DARK_HW, 10);
+        labels.push([[hx, af - 28, 90], 18, -20, pHome > 0.3 ? "$H → (0,0) Retracted OK" : (pLift > 0.2 ? "G0 Z10 (+11mm)" : "G0 Z0 (2mm gap)"), BLUE_DARK]);
+      } else if (key === "ax-step-12") {
+        eng.drawDeskGrid(-520, 520, -320, 620, 100, sz.w, sz.h);
+        drawAxiDrawBase(eng, polys, 0.72, 0.82, true);
+        eng.addBox(polys, 0, -38, 0.4, 594, 420, 0.6, "#ffffff", 1.0, "#94a3b8");
+        const sq = seg(t, 0.15, 0.58);
+        const reach = seg(t, 0.56, 1.0);
+        // Near-beam repeatability target (Y=70 -> world Y=+112) & Full-reach A2 target (Y=370 -> world Y=-188)!
+        for (let i = 1; i <= Math.floor(sq * 48); i++) {
+          const u0 = (i-1)/48*6.283, u1 = i/48*6.283;
+          eng.addLine(lines, [Math.cos(u0)*30, Math.sin(u0)*30 + 112, 1], [Math.cos(u1)*30, Math.sin(u1)*30 + 112, 1], BLUE_DARK, 1.9);
+        }
+        for (let i = 1; i <= Math.floor(reach * 48); i++) {
+          const u0 = (i-1)/48*6.283, u1 = i/48*6.283;
+          eng.addLine(lines, [Math.cos(u0)*30, Math.sin(u0)*30 - 188, 1], [Math.cos(u1)*30, Math.sin(u1)*30 - 188, 1], GREEN, 2.0);
+        }
+        const curY = t < 0.56 ? 112 + Math.sin(sq * 6.283) * 30 : -188 + Math.sin(reach * 6.283) * 30;
+        const curX = t < 0.56 ? Math.cos(sq * 6.283) * 30 : Math.cos(reach * 6.283) * 30;
+        const af = curY + 28, ar = af + 640;
+        eng.addBox(polys, curX, 300, 71, 142, 106, 8, BLUE);
+        eng.addBox(polys, curX, (af + ar) / 2, 108, 20, 640, 40, SLATE, 0.72);
+        eng.addBox(polys, curX, af - 6, 74, 54, 12, 88, BLUE);
+        eng.addCyl(polys, curX, curY, 1, 110, 5.2, DARK_HW, 10);
+        labels.push([[30, 112, 4], 18, -16, pl ? "Test przy belce (Y=70)" : "Near-Beam Target (Y=70)", BLUE_DARK]);
+        labels.push([[30, -188, 4], 18, 18, pl ? "Test pełnego wysięgu A2 (Y=370)" : "Full A2 Overhang Target (Y=370)", GREEN]);
       }
 
       eng.flush(polys, lines, labels, sz.w, sz.h);
@@ -1219,5 +1716,5 @@
     requestAnimationFrame(drawFrame);
   }
 
-  window.PlotterVisuals = { initHeroArch3D, initPlate3mfPreview, initStep3DPlan };
+  window.PlotterVisuals = { initHeroArch3D, initHeroAxiDrawA2, initPlate3mfPreview, initStep3DPlan };
 })();

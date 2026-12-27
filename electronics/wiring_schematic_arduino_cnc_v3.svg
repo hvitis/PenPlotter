@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1e293b" stroke-width="0.7"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="820" fill="#0f172a"/>
+  <rect width="1280" height="820" fill="url(#grid)"/>
+
+  <!-- Title Banner -->
+  <rect x="24" y="20" width="1232" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="48" y="49" fill="#f8fafc" font-size="21" font-weight="700">A2-AxiDraw CoreXY — Arduino Uno R3 + Moduł Shield CNC V3 Wiring Schematic (240V PL)</text>
+  <text x="48" y="72" fill="#94a3b8" font-size="13">Firmware: GRBL 1.1h + grbl-servo (#define COREXY) | External MP1584EN 5V Buck for MG90S | PWM on Z+ (Uno Pin D11)</text>
+
+  <!-- LEFT: 240V MAINS -> 12V 5A BRICK -> DC ADAPTER + 5V BUCK -->
+  <g transform="translate(32, 114)">
+    <rect width="276" height="278" rx="10" fill="#111827" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="6,4"/>
+    <text x="16" y="24" fill="#fca5a5" font-size="12" font-weight="700">230-240V AC PL -&gt; 12V 5A + 5V BUCK</text>
+
+    <rect x="16" y="38" width="244" height="58" rx="7" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+    <text x="28" y="61" fill="#f1f5f9" font-size="13" font-weight="700">Polish Wall Outlet (CEE 7/16)</text>
+    <text x="28" y="80" fill="#94a3b8" font-size="11.5">Sealed CE 12V 5A (60W) Brick</text>
+
+    <path d="M 138 96 L 138 118" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow-red)"/>
+
+    <rect x="16" y="120" width="244" height="62" rx="7" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="28" y="143" fill="#fca5a5" font-size="12.5" font-weight="700">ARD-04 DC 5.5x2.1 Screw Adapter</text>
+    <text x="28" y="162" fill="#cbd5e1" font-size="11">Splits +12V / GND to Shield &amp; Buck</text>
+
+    <path d="M 138 182 L 138 202" stroke="#f59e0b" stroke-width="2.6" marker-end="url(#arrow-amber)"/>
+
+    <rect x="16" y="204" width="244" height="62" rx="7" fill="#064e3b" stroke="#22c55e" stroke-width="1.6"/>
+    <text x="28" y="226" fill="#86efac" font-size="12.5" font-weight="700">ARD-03 MP1584EN Buck (12V-&gt;5V)</text>
+    <text x="28" y="245" fill="#d1fae5" font-size="11">Dial to 5.00 V BEFORE plugging MG90S!</text>
+  </g>
+
+  <!-- USB HOST / RASPBERRY PI -->
+  <g transform="translate(32, 412)">
+    <rect width="276" height="136" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="16" y="24" fill="#7dd3fc" font-size="12" font-weight="700">USB HOST (PC / MAC / RASPBERRY PI)</text>
+    <rect x="16" y="38" width="244" height="82" rx="7" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+    <text x="28" y="61" fill="#f8fafc" font-size="13.5" font-weight="700">UGS / CNCjs / LaserGRBL</text>
+    <text x="28" y="81" fill="#cbd5e1" font-size="11.5">Inkscape -&gt; vpype-gcode (M3 S20/S90)</text>
+    <text x="28" y="101" fill="#38bdf8" font-size="11.5">USB Type-B 115200 baud (powers Uno 5V)</text>
+  </g>
+
+  <!-- CRITICAL WARNING BOX -->
+  <g transform="translate(32, 568)">
+    <rect width="276" height="196" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="16" y="26" fill="#fde68a" font-size="12" font-weight="700">3 CRITICAL CNC SHIELD V3 RULES</text>
+    <text x="16" y="50" fill="#fef3c7" font-size="11.2">1. SERVO PWM = Pin labeled Z+ (D11)!</text>
+    <text x="16" y="68" fill="#fed7aa" font-size="10.8">   GRBL 0.9+ swapped D11 &amp; D12 on v3.00.</text>
+    <text x="16" y="92" fill="#fef3c7" font-size="11.2">2. NEVER power MG90S from Uno 5V!</text>
+    <text x="16" y="110" fill="#fed7aa" font-size="10.8">   Use MP1584EN Buck (5.00V) + common GND.</text>
+    <text x="16" y="134" fill="#fef3c7" font-size="11.2">3. TMC2209 Jumpers: M0=ON, M1=ON,</text>
+    <text x="16" y="152" fill="#fed7aa" font-size="10.8">   M2=OFF (1/16 -&gt; 80.0 steps/mm).</text>
+    <text x="16" y="176" fill="#93c5fd" font-size="11.2">   Set Vref = 0.85 V DC (~0.95 A RMS).</text>
+  </g>
+
+  <!-- CENTER: ARDUINO UNO R3 + RED MODUŁ SHIELD CNC V3 STACK -->
+  <g transform="translate(382, 114)">
+    <rect width="466" height="650" rx="12" fill="#450a0a" stroke="#ef4444" stroke-width="2.2"/>
+    <rect x="14" y="14" width="438" height="58" rx="8" fill="#172554" stroke="#3b82f6" stroke-width="1.4"/>
+    <text x="28" y="38" fill="#eff6ff" font-size="16" font-weight="700">Arduino Uno R3 + Moduł Shield CNC V3</text>
+    <text x="28" y="58" fill="#93c5fd" font-size="11.5">ATmega328P (5V) | GRBL 1.1h + grbl-servo | CoreXY 610x440 mm</text>
+
+    <!-- Blue 12-36V Screw Terminal -->
+    <rect x="16" y="88" width="174" height="72" rx="6" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.6"/>
+    <text x="28" y="112" fill="#dbeafe" font-size="12" font-weight="700">12-36V BLUE TERMINAL</text>
+    <text x="28" y="132" fill="#f8fafc" font-size="11">(+) +12V from ARD-04</text>
+    <text x="28" y="148" fill="#cbd5e1" font-size="11">(-) GND (shared w/ Buck!)</text>
+
+    <!-- USB Port on Uno underneath -->
+    <rect x="16" y="176" width="174" height="64" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/>
+    <text x="28" y="200" fill="#7dd3fc" font-size="12" font-weight="700">UNO USB TYPE-B</text>
+    <text x="28" y="220" fill="#cbd5e1" font-size="11">115200 baud Serial GRBL</text>
+
+    <!-- X Driver Slot -->
+    <rect x="208" y="88" width="242" height="96" rx="6" fill="#18181b" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="220" y="110" fill="#38bdf8" font-size="12.5" font-weight="700">X SLOT: TMC2209 (Motor A)</text>
+    <text x="220" y="129" fill="#cbd5e1" font-size="11">Uno D2 (STEP) | D5 (DIR) | D8 (EN)</text>
+    <text x="220" y="147" fill="#fde047" font-size="11">Jumpers: M0=ON, M1=ON, M2=OFF</text>
+    <text x="220" y="167" fill="#93c5fd" font-size="11" font-weight="600">4-Pin Header X: [ 2B | 2A | 1A | 1B ]</text>
+
+    <!-- Y Driver Slot -->
+    <rect x="208" y="198" width="242" height="96" rx="6" fill="#18181b" stroke="#c084fc" stroke-width="1.6"/>
+    <text x="220" y="220" fill="#d8b4fe" font-size="12.5" font-weight="700">Y SLOT: TMC2209 (Motor B)</text>
+    <text x="220" y="239" fill="#cbd5e1" font-size="11">Uno D3 (STEP) | D6 (DIR) | D8 (EN)</text>
+    <text x="220" y="257" fill="#fde047" font-size="11">Jumpers: M0=ON, M1=ON, M2=OFF</text>
+    <text x="220" y="277" fill="#e9d5ff" font-size="11" font-weight="600">4-Pin Header Y: [ 2B | 2A | 1A | 1B ]</text>
+
+    <!-- Z & A Spare Slots -->
+    <rect x="208" y="308" width="242" height="66" rx="6" fill="#18181b" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <text x="220" y="332" fill="#94a3b8" font-size="12" font-weight="700">Z &amp; A SLOTS: EMPTY (SPARE)</text>
+    <text x="220" y="352" fill="#64748b" font-size="11">Remove clone jumpers on A-axis pins!</text>
+
+    <!-- Right-side Pin Bank: Endstops & Z+ (D11 Servo PWM!) -->
+    <rect x="16" y="392" width="434" height="240" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="30" y="418" fill="#fde68a" font-size="13" font-weight="700">CNC SHIELD V3 RIGHT-EDGE PIN HEADER BANK</text>
+
+    <rect x="30" y="434" width="406" height="58" rx="6" fill="#451a03" stroke="#f97316" stroke-width="1.5"/>
+    <text x="42" y="456" fill="#fdba74" font-size="12.5" font-weight="700">SERVO PWM SIGNAL: Header "Z+" (Top/White Pin = Uno D11!)</text>
+    <text x="42" y="476" fill="#fed7aa" font-size="11">Orange SIG -&gt; Z+ (D11) | Red +5V &amp; Brown GND -&gt; MP1584EN Buck!</text>
+
+    <rect x="30" y="502" width="406" height="54" rx="6" fill="#0f172a" stroke="#94a3b8" stroke-width="1.3"/>
+    <text x="42" y="524" fill="#e2e8f0" font-size="12" font-weight="700">X-MIN LIMIT (Left Pedestal): Header "X-" (Uno D9 + GND)</text>
+    <text x="42" y="542" fill="#94a3b8" font-size="11">KW11 NC -&gt; White Pin (D9) | KW11 COM -&gt; Black Pin (GND) | $5=1</text>
+
+    <rect x="30" y="566" width="406" height="54" rx="6" fill="#0f172a" stroke="#22c55e" stroke-width="1.3"/>
+    <text x="42" y="588" fill="#86efac" font-size="12" font-weight="700">Y-MIN LIMIT (Central Carriage): Header "Y-" (Uno D10 + GND)</text>
+    <text x="42" y="606" fill="#cbd5e1" font-size="11">KW11 NC -&gt; White Pin (D10) | KW11 COM -&gt; Black Pin (GND) | $5=1</text>
+  </g>
+
+  <!-- RIGHT: ACTUATORS & SENSORS -->
+  <!-- Motor A -->
+  <g transform="translate(932, 114)">
+    <rect width="314" height="118" rx="10" fill="#111827" stroke="#38bdf8" stroke-width="1.6"/>
+    <text x="16" y="28" fill="#38bdf8" font-size="13.5" font-weight="700">Motor A — Left Pedestal (NEMA 17)</text>
+    <text x="16" y="50" fill="#cbd5e1" font-size="11.5">17HS4401 (1.5A) | Single-Plane Z=60 mm</text>
+    <text x="16" y="70" fill="#94a3b8" font-size="11">W4: 4-pin Dupont/JST-XH -&gt; Shield X</text>
+    <text x="16" y="92" fill="#93c5fd" font-size="11">Stationary inside rear-left 4040 V-slot</text>
+  </g>
+
+  <!-- Motor B -->
+  <g transform="translate(932, 248)">
+    <rect width="314" height="118" rx="10" fill="#111827" stroke="#c084fc" stroke-width="1.6"/>
+    <text x="16" y="28" fill="#d8b4fe" font-size="13.5" font-weight="700">Motor B — Right Pedestal (NEMA 17)</text>
+    <text x="16" y="50" fill="#cbd5e1" font-size="11.5">17HS4401 (1.5A) | Single-Plane Z=60 mm</text>
+    <text x="16" y="70" fill="#94a3b8" font-size="11">W5: 4-pin Dupont/JST-XH -&gt; Shield Y</text>
+    <text x="16" y="92" fill="#e9d5ff" font-size="11">Tucked in rear 4040 + Center Foot trough</text>
+  </g>
+
+  <!-- MG90S Servo -->
+  <g transform="translate(932, 386)">
+    <rect width="314" height="148" rx="10" fill="#111827" stroke="#f97316" stroke-width="1.8"/>
+    <text x="16" y="28" fill="#fdba74" font-size="13.5" font-weight="700">MG90S Z-Lifter Servo (Cantilever Tip)</text>
+    <text x="16" y="50" fill="#f97316" font-size="11.5" font-weight="600">Orange (PWM) -&gt; CNC Shield "Z+" (D11)</text>
+    <text x="16" y="70" fill="#ef4444" font-size="11.5" font-weight="600">Red (+5V)    -&gt; MP1584EN Buck OUT+</text>
+    <text x="16" y="90" fill="#cbd5e1" font-size="11.5" font-weight="600">Brown (GND)  -&gt; MP1584EN Buck OUT- (GND)</text>
+    <text x="16" y="114" fill="#94a3b8" font-size="11">W6: 25cm + 150cm JR ext in top 2040 slot</text>
+    <text x="16" y="132" fill="#fde047" font-size="11">GRBL commands: M3 S90 (UP) / M3 S20 (DOWN)</text>
+  </g>
+
+  <!-- Endstops -->
+  <g transform="translate(932, 554)">
+    <rect width="314" height="210" rx="10" fill="#111827" stroke="#22c55e" stroke-width="1.6"/>
+    <text x="16" y="28" fill="#86efac" font-size="13.5" font-weight="700">Homing Endstops (2x KW11 NC)</text>
+    <text x="16" y="56" fill="#e2e8f0" font-size="12" font-weight="700">W7: X-Min (Stationary Left Pedestal)</text>
+    <text x="16" y="76" fill="#94a3b8" font-size="11">NC -&gt; X- (D9) | COM -&gt; GND | 50 cm</text>
+    <line x1="16" y1="98" x2="298" y2="98" stroke="#334155" stroke-width="1"/>
+    <text x="16" y="124" fill="#86efac" font-size="12" font-weight="700">W8: Y-Min (Moving Central Carriage)</text>
+    <text x="16" y="144" fill="#94a3b8" font-size="11">NC -&gt; Y- (D10) | COM -&gt; GND | 110 cm</text>
+    <line x1="16" y1="164" x2="298" y2="164" stroke="#334155" stroke-width="1"/>
+    <text x="16" y="188" fill="#fde68a" font-size="11">Set $5=1 in GRBL for NC fail-safe switches!</text>
+  </g>
+
+  <!-- INTERCONNECT WIRES -->
+  <!-- 12V Brick Adapter -> CNC Shield Blue Terminal -->
+  <path d="M 292 262 L 398 262 L 398 238" fill="none" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arrow-red)"/>
+  <text x="314" y="254" fill="#fca5a5" font-size="10.5" font-weight="700">12V 5A</text>
+
+  <!-- USB Host -> Uno USB -->
+  <path d="M 308 468 L 352 468 L 352 322 L 396 322" fill="none" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#arrow-blue)"/>
+  <text x="314" y="460" fill="#7dd3fc" font-size="10.5" font-weight="700">USB</text>
+
+  <!-- Buck 5V Output -> MG90S Servo Power (routed cleanly underneath!) -->
+  <path d="M 292 349 L 336 349 L 336 786 L 902 786 L 902 470 L 930 470" fill="none" stroke="#22c55e" stroke-width="2.8" marker-end="url(#arrow-green)"/>
+  <text x="530" y="778" fill="#86efac" font-size="11" font-weight="700">Dedicated 5.00V + GND from MP1584EN Buck (Common GND tied to CNC Shield!)</text>
+
+  <!-- Shield X -> Motor A -->
+  <path d="M 832 246 L 930 174" fill="none" stroke="#38bdf8" stroke-width="2.8" marker-end="url(#arrow-blue)"/>
+  <!-- Shield Y -> Motor B -->
+  <path d="M 832 356 L 930 306" fill="none" stroke="#c084fc" stroke-width="2.8"/>
+  <!-- Shield Z+ (D11) -> MG90S Orange PWM -->
+  <path d="M 818 576 L 882 576 L 882 436 L 930 436" fill="none" stroke="#f97316" stroke-width="2.8" marker-end="url(#arrow-amber)"/>
+  <!-- Shield X-/Y- -> Endstops -->
+  <path d="M 818 642 L 930 622" fill="none" stroke="#94a3b8" stroke-width="2.4"/>
+  <path d="M 818 706 L 930 692" fill="none" stroke="#22c55e" stroke-width="2.4" marker-end="url(#arrow-green)"/>
+</svg>

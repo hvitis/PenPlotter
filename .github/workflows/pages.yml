@@ -40,6 +40,7 @@ jobs:
       - name: Validate JavaScript syntax
         run: |
           node --check assets/plotter-data.js
+          node --check assets/axidraw-a2-data.js
           node --check assets/step-animations.js
           node --check assets/app.js
 

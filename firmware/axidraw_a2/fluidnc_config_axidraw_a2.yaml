@@ -1,0 +1,106 @@
+board: MKS-DLC32 v2.1
+name: A2-AxiDraw CoreXY Cantilever
+meta: 900mm 4040+MGN12H X-Base | 640mm 2040+MGN12H Y-Arm | 610x440mm A2 Landscape | FluidNC v3.x
+
+kinematics:
+  CoreXY: {}
+
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+
+stepping:
+  engine: I2S_STATIC
+  idle_ms: 250
+  pulse_us: 4
+  dir_delay_us: 1
+  disable_delay_us: 0
+
+axes:
+  shared_stepper_disable_pin: i2so.0:high
+
+  # X-Axis: Along stationary 900 mm 4040 + 800 mm MGN12H rear beam (ISO A2 width = 594 mm)
+  x:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 10000.000
+    acceleration_mm_per_sec2: 1000.000
+    max_travel_mm: 610.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 400.000
+      seek_mm_per_min: 2000.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.36:low
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: i2so.1
+        direction_pin: i2so.2:high
+
+  # Y-Axis: Sliding 640 mm 2040 + 600 mm MGN12H cantilever arm (ISO A2 height = 420 mm)
+  # Y=0 is retracted near rear beam (home); Y=440 is fully extended across A2 sheet.
+  y:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 9000.000
+    acceleration_mm_per_sec2: 900.000
+    max_travel_mm: 440.000
+    soft_limits: true
+    homing:
+      cycle: 2
+      positive_direction: false
+      mpos_mm: 0.000
+      feed_mm_per_min: 400.000
+      seek_mm_per_min: 1800.000
+      settle_ms: 250
+      seek_scaler: 1.100
+      feed_scaler: 1.100
+    motor0:
+      limit_neg_pin: gpio.35:low
+      limit_all_pin: NO_PIN
+      hard_limits: false
+      pulloff_mm: 3.000
+      standard_stepper:
+        step_pin: i2so.5
+        direction_pin: i2so.6:low
+
+  # Z-Axis: Shared decoupled gravity-float MG90S servo + involute cam lifter
+  z:
+    steps_per_mm: 100.000
+    max_rate_mm_per_min: 3000.000
+    acceleration_mm_per_sec2: 500.000
+    max_travel_mm: 14.000
+    soft_limits: true
+    homing:
+      cycle: 1
+      positive_direction: true
+      mpos_mm: 12.000
+      feed_mm_per_min: 600.000
+      seek_mm_per_min: 1500.000
+      settle_ms: 200
+    motor0:
+      rc_servo:
+        output_pin: gpio.22
+        pwm_hz: 50
+        min_pulse_us: 1000
+        max_pulse_us: 1950
+
+start:
+  must_home: true
+  deactivate_parking: false
+  check_limits: true
+
+# Quick A2 utility macros (pen park at rear-left home, center A2 check, full-reach check)
+macros:
+  startup_line0: G21 G90 G0 Z10
+  macro0: G0 Z12 & G0 X8 Y10
+  macro1: G0 Z12 & G0 X305 Y220
+  macro2: G0 Z12 & G0 X305 Y430
+  macro3: G0 Z12 & G0 X0 Y0

@@ -8,21 +8,29 @@ Built around an **Immutable Core Hardware / Iteratable Printed Modules** archite
 
 ---
 
-## Key Specifications
+## Two Open-Hardware Versions Sharing 100% of the Electronics & Z-Head Core
 
-| Specification | v1 Proof-of-Concept (A3) | v2 Upgrade Path (A2) |
+| Specification | v1 · CoreXY Gantry (A3 → A2) | v2 · AxiDraw-Style CoreXY Cantilever Arm (A2) |
 | --- | --- | --- |
-| **External Footprint** | `600 × 540 mm` (sits flat on surface) | `600 × 840 mm` (swap 2× Y-rails only) |
-| **Usable Plot Travel** | **`440 × 320 mm`** (A3 `420×297` + dock strip) | **`440 × 620 mm`** (A2 `420×594` + dock strip) |
-| **Under-Frame Paper Slot** | `14.0 mm` clear gap under front `600 mm` bar | `14.0 mm` clear gap under front `600 mm` bar |
-| **Step Resolution** | **`0.0125 mm/step`** (`80.000 steps/mm`, `1/16` TMC2209) | Same |
-| **Kinematics & Belt Layout** | Stacked orthogonal CoreXY (`Z=62 / Z=70 mm`, `2 mm` gap) | Same (`8 m` belt already in v1 BOM) |
-| **Pen Lifter (Z-Axis)** | MG90S metal-gear servo + involute cam + `2 × 6 mm` shafts / `LM6UU` | Same |
-| **Toolhead Interface** | Kinematic magnetic 60° V-dovetail (`6–20 mm` pens, `45°/55°/90°`) | + 4-pen passive front-rail `M6` dock |
-| **Controller & Firmware** | **MKS DLC32 v2.1 (ESP32)** running **FluidNC (GRBL 1.1)** | Spare `Z` driver socket free for v3 rotary axis |
-| **Power Supply (Poland)** | Sealed CE `230–240V AC → 12V 5A (60W)` Europlug brick | Same |
-| **Bambu Lab A1 Print Load** | **2 Tight `.3mf` Plates (`653.4 g` PETG, `21` parts, `0` supports)** | +3 dock slots & pucks |
-| **Estimated Cost (Poland)** | **653.25 PLN** consumed (`672.50 PLN` w/ 1 kg spool) | **+70.80 PLN** (`2× 800 mm` rails + magnets) |
+| **Architecture** | Closed 4-rail 2020 V-Slot rectangular gantry | **Open 3-sided AxiDraw cantilever arm** (`Ramię wspornikowe CoreXY`) |
+| **Usable Plot Travel** | **`440 × 320 mm`** (A3) → **`440 × 620 mm`** (A2 Portrait) | **`610 × 440 mm`** (Full ISO A2 Landscape `594 × 420 mm`) |
+| **Workspace Clearance** | `14.0 mm` clear gap under front `600 mm` bar | **100% open on 3 sides** (`88 mm` under sliding arm — books, canvases!) |
+| **Linear Motion** | 2020 V-Slot + `9×` POM V-wheels | `900 mm` `4040` + `640 mm` upright `2040` + **Twin `MGN12H` rails (`800 + 600 mm`)** |
+| **Step Resolution** | **`0.0125 mm/step`** (`80.000 steps/mm`, `1/16` TMC2209) | Same (`80.000 steps/mm`, `0.0125 mm/step`) |
+| **CoreXY Belt Layout** | Stacked dual-plane (`Z=62 / Z=70 mm`, `10` idlers) | **Single zero-crossing plane (`Z=60 mm`, `6` idlers, symmetric pull)** |
+| **Pen Lifter & Toolheads** | MG90S servo + cam + `2× 6×80 mm` shafts / `LM6UU` + `90°/55°` magnetic | **100% identical shared Z-slider, cam & magnetic toolhead STLs!** |
+| **Controller & Power (PL)** | **MKS DLC32 v2.1 (FluidNC GRBL)** + sealed CE `240V→12V 5A` brick | **100% identical shared electronics & power brick!** |
+| **Bambu Lab A1 Print Load** | **2 Tight `.3mf` Plates (`653.4 g` PETG, `21` parts, `0` supports)** | **3 Balanced `.3mf` Plates (`682.2 g` PETG, `22` parts, `0` supports)** |
+| **Estimated Cost (Poland)** | **653.25 PLN** A3 (`+70.80 PLN` for A2 + 4-pen dock) | **779.30 PLN** consumed (`796.90 PLN` w/ 1 kg spool) |
+| **Interactive Site & Docs** | [index.html](index.html) · [instructions.html](instructions.html) · [USER_MANUAL.md](docs/USER_MANUAL.md) | [axidraw-a2.html](axidraw-a2.html) · [axidraw-a2-instructions.html](axidraw-a2-instructions.html) · [AXIDRAW_A2_MANUAL.md](docs/AXIDRAW_A2_MANUAL.md) |
+
+---
+
+## Proof-of-Concept Visuals (Both Versions)
+
+| v1 CoreXY Gantry (A3 → A2) | v2 A2-AxiDraw CoreXY Cantilever Arm | A2-AxiDraw Top Single-Plane CoreXY |
+| :---: | :---: | :---: |
+| ![v1 Gantry](docs/images/poc_assembly_a3_iso.png) | ![A2-AxiDraw Iso](docs/images/axidraw_a2/axidraw_a2_iso.png) | ![A2-AxiDraw Top](docs/images/axidraw_a2/axidraw_a2_top_corexy.png) |
 
 ---
 
@@ -36,41 +44,39 @@ Built around an **Immutable Core Hardware / Iteratable Printed Modules** archite
 ├── package.json                    # Convenience npm scripts (build, serve, verify, pack:3mf)
 ├── serve.sh                        # One-command local build + static preview server
 ├── README.md
-├── index.html                      # White architectural single-page overview (EN | PL)
-├── instructions.html               # 12-step interactive carousel w/ slow 3D animations (EN | PL)
+├── index.html                      # v1 CoreXY Gantry overview (EN | PL)
+├── instructions.html               # v1 12-step interactive carousel w/ slow 3D animations
+├── axidraw-a2.html                 # v2 A2-AxiDraw CoreXY Cantilever overview (EN | PL)
+├── axidraw-a2-instructions.html    # v2 12-step interactive carousel w/ A2 cantilever 3D anims
 ├── assets/
-│   ├── styles.css                  # White construction/architectural theme + blue accents
-│   ├── plotter-data.js             # Generated bilingual (EN/PL) site data bundle
-│   ├── step-animations.js          # Hero 3D, .3mf bed preview & slow 3D step animators
+│   ├── styles.css                  # White construction/architectural theme + version switcher
+│   ├── plotter-data.js             # Generated bilingual (EN/PL) v1 Gantry site data bundle
+│   ├── axidraw-a2-data.js          # Generated bilingual (EN/PL) v2 AxiDraw A2 site data bundle
+│   ├── step-animations.js          # Hero 3D, .3mf bed preview & slow 3D step animators (both versions)
 │   └── app.js                      # Carousel, PL/EN switcher, calculators & localStorage state
 ├── scripts/
-│   ├── build_site.py               # Builds plotter-data.js & clean _site/ bundle
+│   ├── build_site.py               # Builds both JS data bundles & clean _site/ for GitHub Pages
+│   ├── axidraw_a2_data.py          # Bilingual A2-AxiDraw cantilever site data module
 │   └── serve.py                    # Local HTTP server with .3mf/.stl/.yaml/.gcode MIME types
 ├── bom/
-│   ├── BOM_Poland.md                 # Itemized Polish sourcing guide (V-Slot PL / Botland / Allegro)
-│   └── bom.csv                       # Machine-readable BOM with lifecycle tags
+│   ├── BOM_Poland.md & bom.csv     # v1 CoreXY Gantry Polish BOM (653.25 PLN)
+│   └── axidraw_a2/                 # v2 A2-AxiDraw Cantilever Polish BOM (779.30 PLN)
 ├── cad/
-│   ├── params.scad                   # Master engineering constants & tolerances
-│   ├── vitamins.scad                 # Non-printed hardware visualization models
-│   ├── assembly.scad                 # Full A3 & A2_V2 parametric assembly scene
-│   ├── print_plates_bambu_a1.scad    # 2 tightly packed 256×256 mm A1 build plates
-│   ├── pack_bambu_3mf.py             # MaxRects 2D packer generating Bambu Lab A1 .3mf projects
-│   ├── build_cad.sh                  # OpenSCAD Manifold STL + PNG build pipeline
-│   ├── bambu_a1/                     # Complete master + Plate 1 & Plate 2 .3mf files + manifest
-│   ├── parts/                        # 12 modular OpenSCAD part files (18 STLs)
-│   └── stl/                          # 18 watertight STLs + 2 tight plate STLs (20 total)
+│   ├── params.scad / assembly.scad # v1 CoreXY Gantry CAD + 18 STLs + 2 tight .3mf plates
+│   └── axidraw_a2/                 # v2 A2-AxiDraw CAD + 7 new STLs + 3 balanced .3mf plates
 ├── docs/
-│   ├── USER_MANUAL.md                # Full illustrated build, wiring, tuning & v2 upgrade guide
-│   └── images/                       # Multi-angle OpenSCAD assembly & .3mf plate renders
+│   ├── USER_MANUAL.md              # v1 Gantry build, wiring, tuning & v2 upgrade guide
+│   ├── AXIDRAW_A2_MANUAL.md        # v2 A2-AxiDraw Cantilever build, MGN12H & belt guide
+│   └── images/                     # OpenSCAD assembly & .3mf plate renders (v1 + axidraw_a2/)
 ├── electronics/
-│   ├── wiring_schematic.svg          # Color-coded 240V→12V MKS DLC32 wiring schematic
-│   └── pinout_reference.md           # Pin map, TMC2209 jumpers & full 23-conductor wire schedule
+│   ├── wiring_schematic.svg        # Shared 240V→12V MKS DLC32 wiring schematic
+│   ├── pinout_reference.md         # v1 wire schedule & pinout
+│   └── axidraw_a2_pinout_reference.md # v2 A2-AxiDraw 175 cm umbilical & pinout
 ├── firmware/
-│   ├── fluidnc_config_a3.yaml        # Production FluidNC GRBL config (A3 + rc_servo + M6 templates)
-│   ├── fluidnc_config_a2_upgrade.yaml# Drop-in A2 expansion config (620 mm Y travel)
-│   └── gcode_tests/                  # 4 GRBL verification & calibration plots
+│   ├── fluidnc_config_a3.yaml & a2 # v1 FluidNC configs + 4 G-code tests
+│   └── axidraw_a2/                 # v2 A2-AxiDraw FluidNC config (610×440) + 4 A2 G-code tests
 └── tests/
-    └── verify_poc.py                 # Automated STL, .3mf, kinematics, site & link verifier
+    └── verify_poc.py               # Automated STL, .3mf, cantilever mechanics, G-code & site verifier
 ```
 
 ---

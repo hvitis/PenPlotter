@@ -7,15 +7,26 @@
   const DATA = window.PLOTTER_DATA;
   if (!DATA) return;
 
-  const STORAGE_KEY = "a1_plot_corexy_state_v2";
+  const STORAGE_KEY = (DATA.meta && DATA.meta.storageKey) || "a1_plot_corexy_state_v2";
+  const LANG_KEY = "penplotter_lang_pref";
   const cloneState = typeof structuredClone === "function"
     ? (x) => structuredClone(x)
     : (x) => JSON.parse(JSON.stringify(x));
+  const BASE_SLIDES = cloneState(DATA.slides || []);
+
+  function detectDefaultController() {
+    if (!DATA.controllers) return "dlc32";
+    const qp = new URLSearchParams(window.location.search).get("ctrl");
+    if (qp && DATA.controllers[qp]) return qp;
+    return (DATA.meta && DATA.meta.defaultController) || Object.keys(DATA.controllers)[0];
+  }
 
   function detectDefaultLang() {
     const qp = new URLSearchParams(window.location.search).get("lang");
     if (qp === "pl" || qp === "en") return qp;
     try {
+      const shared = localStorage.getItem(LANG_KEY);
+      if (shared === "pl" || shared === "en") return shared;
       const legacy = JSON.parse(localStorage.getItem("a1_plot_corexy_state_v1") || "{}");
       if (legacy.lang === "pl" || legacy.lang === "en") return legacy.lang;
     } catch (_) {}
@@ -24,6 +35,7 @@
 
   const DEFAULT_STATE = {
     lang: detectDefaultLang(),
+    controller: detectDefaultController(),
     checked: {},
     currentSlide: 0,
     selectedPlate: 1,
@@ -31,6 +43,8 @@
     calc: {
       diag1: "728.0",
       diag2: "728.2",
+      railL: "28.0",
+      railR: "28.1",
       hzA: "86",
       hzB: "85",
       vrefX: "0.85",
@@ -42,15 +56,30 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("a1_plot_corexy_state_v1");
+      const raw = localStorage.getItem(STORAGE_KEY) || (STORAGE_KEY === "a1_plot_corexy_state_v2" ? localStorage.getItem("a1_plot_corexy_state_v1") : null);
       if (!raw) return cloneState(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
       const qp = new URLSearchParams(window.location.search).get("lang");
+      const maxPlate = (DATA.bambu3mf && DATA.bambu3mf.plates && DATA.bambu3mf.plates.length) || 2;
+      const sharedLang = localStorage.getItem(LANG_KEY);
+      const resolvedLang = (qp === "pl" || qp === "en")
+        ? qp
+        : (sharedLang === "pl" || sharedLang === "en")
+          ? sharedLang
+          : (parsed.lang === "pl" || parsed.lang === "en" ? parsed.lang : DEFAULT_STATE.lang);
+      const sp = Number.isInteger(parsed.selectedPlate) ? Math.max(1, Math.min(maxPlate, parsed.selectedPlate)) : 1;
+      const qpCtrl = new URLSearchParams(window.location.search).get("ctrl");
+      const ctrl = (DATA.controllers && qpCtrl && DATA.controllers[qpCtrl])
+        ? qpCtrl
+        : (DATA.controllers && parsed.controller && DATA.controllers[parsed.controller])
+          ? parsed.controller
+          : DEFAULT_STATE.controller;
       return {
-        lang: (qp === "pl" || qp === "en") ? qp : (parsed.lang === "pl" || parsed.lang === "en" ? parsed.lang : DEFAULT_STATE.lang),
+        lang: resolvedLang,
+        controller: ctrl,
         checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
         currentSlide: Number.isInteger(parsed.currentSlide) ? Math.max(0, Math.min(DATA.slides.length - 1, parsed.currentSlide)) : 0,
-        selectedPlate: parsed.selectedPlate === 2 ? 2 : 1,
+        selectedPlate: sp,
         notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
         calc: Object.assign({}, DEFAULT_STATE.calc, parsed.calc || {}),
       };
@@ -60,8 +89,29 @@
   }
 
   let state = loadState();
+
+  function applyControllerProfile() {
+    if (!DATA.controllers) return;
+    const prof = DATA.controllers[state.controller] || DATA.controllers[DATA.meta.defaultController] || DATA.controllers.dlc32;
+    if (!prof) return;
+    DATA.bom = prof.bom;
+    DATA.stls = prof.stls;
+    DATA.bambu3mf = prof.bambu3mf;
+    DATA.pinout = prof.pinout;
+    DATA.firmware = prof.firmware;
+    DATA.wiringHarnesses = prof.wiringHarnesses;
+    Object.assign(DATA.meta, prof.meta || {});
+    DATA.activeController = prof;
+    const ov = prof.slideOverrides || {};
+    DATA.slides = BASE_SLIDES.map((sl) => ov[sl.id] ? Object.assign({}, sl, ov[sl.id]) : sl);
+  }
+  applyControllerProfile();
+
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(LANG_KEY, state.lang);
+    } catch (_) {}
   }
 
   function esc(str) {
@@ -98,7 +148,7 @@
     if (slide.bomIds) slide.bomIds.forEach((id) => ids.push(bomCheckId(id)));
     if (slide.stlIds) slide.stlIds.forEach((id) => ids.push(stlCheckId(id)));
     if (slide.items) slide.items.forEach((it) => ids.push(it.id));
-    if (slide.id === "step-3" && DATA.wiringHarnesses) DATA.wiringHarnesses.forEach((h) => ids.push(h.checkId));
+    if ((slide.id === "step-3" || slide.id === "ax-step-3") && DATA.wiringHarnesses) DATA.wiringHarnesses.forEach((h) => ids.push(h.checkId));
     return ids;
   }
 
@@ -135,7 +185,37 @@
     });
     const hp = document.getElementById("hero-print-stat");
     if (hp && DATA.meta.totalSlicedGrams) {
-      hp.textContent = isPl() ? `2 płyty · ${Math.round(DATA.meta.totalSlicedGrams)} g` : `2 Plates · ${Math.round(DATA.meta.totalSlicedGrams)} g`;
+      const pc = (DATA.bambu3mf && DATA.bambu3mf.plates && DATA.bambu3mf.plates.length) || 2;
+      hp.textContent = isPl() ? `${pc} płyty · ${Math.round(DATA.meta.totalSlicedGrams)} g` : `${pc} Plates · ${Math.round(DATA.meta.totalSlicedGrams)} g`;
+    }
+    const hc = document.getElementById("hero-core-stat");
+    if (hc && DATA.meta.totalCorePln) {
+      hc.textContent = `${DATA.meta.totalCorePln.toFixed(2)} PLN`;
+    }
+    document.querySelectorAll("[data-ctrl-pick]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-ctrl-pick") === state.controller);
+    });
+    if (DATA.activeController) {
+      const ac = DATA.activeController;
+      const pl = isPl();
+      const csvDl = document.getElementById("bom-csv-dl");
+      if (csvDl && ac.bomCsv) { csvDl.setAttribute("href", ac.bomCsv); csvDl.textContent = `↓ ${ac.bomCsv.split("/").pop()}`; }
+      const mdLk = document.getElementById("bom-md-link");
+      if (mdLk && ac.bomMd) { mdLk.setAttribute("href", ac.bomMd); mdLk.textContent = ac.bomMd.split("/").pop(); }
+      const bAll = document.getElementById("bom-filter-all");
+      if (bAll) bAll.textContent = pl ? `Wszystkie (${DATA.bom.length})` : `All (${DATA.bom.length})`;
+      const eKick = document.getElementById("elec-kicker");
+      if (eKick && ac.elecKicker) eKick.textContent = pl ? (ac.elecKickerPl || ac.elecKicker) : ac.elecKicker;
+      const eSvg = document.getElementById("elec-svg-dl");
+      if (eSvg && ac.schematicSvg) eSvg.setAttribute("href", ac.schematicSvg);
+      const ePin = document.getElementById("elec-pinout-link");
+      if (ePin && ac.pinoutMd) { ePin.setAttribute("href", ac.pinoutMd); ePin.textContent = ac.pinoutMdLabel || ac.pinoutMd.split("/").pop(); }
+      const eImg = document.getElementById("elec-schematic-img");
+      if (eImg && ac.schematicSvg) eImg.setAttribute("src", ac.schematicSvg);
+      const fwB = document.getElementById("fw-badge");
+      if (fwB && ac.fwBadge) fwB.textContent = ac.fwBadge;
+      const f3mf = document.getElementById("footer-complete-3mf");
+      if (f3mf && DATA.bambu3mf && DATA.bambu3mf.master_3mf) f3mf.setAttribute("href", DATA.bambu3mf.master_3mf);
     }
   }
 
@@ -167,6 +247,7 @@
   function buildV2SectionHtml() {
     const v2 = DATA.v2Upgrade;
     const pl = isPl();
+    const badges = v2.badges || ["0 PLN wasted", "+70.80 PLN", "NEW"];
     return `
       <div class="table-wrap" style="margin-bottom:22px;">
         <table>
@@ -189,21 +270,21 @@
       </div>
       <div class="grid-3">
         <div class="arch-block">
-          <span class="badge badge-ok" style="margin-bottom:8px;">0 PLN wasted</span>
+          <span class="badge badge-ok" style="margin-bottom:8px;">${esc(badges[0])}</span>
           <h3>${tr("v2UnchangedTitle")}</h3>
           <ul class="file-group-list">
             ${(pl ? v2.unchanged.pl : v2.unchanged.en).map((s) => `<li><span>✓ ${esc(s)}</span></li>`).join("")}
           </ul>
         </div>
         <div class="arch-block">
-          <span class="badge badge-core" style="margin-bottom:8px;">+70.80 PLN</span>
+          <span class="badge badge-core" style="margin-bottom:8px;">${esc(badges[1])}</span>
           <h3>${tr("v2ChangedTitle")}</h3>
           <ul class="file-group-list">
             ${v2.changed.map((c) => `<li><div><strong>${esc(c.code)} · ${esc(pl ? c.titlePl : c.title)}</strong><div class="muted" style="font-size:0.78rem;margin-top:2px;">${esc(pl ? c.descPl : c.desc)}</div></div></li>`).join("")}
           </ul>
         </div>
         <div class="arch-block">
-          <span class="badge badge-v2" style="margin-bottom:8px;">NEW</span>
+          <span class="badge badge-v2" style="margin-bottom:8px;">${esc(badges[2])}</span>
           <h3>${tr("v2NewTitle")}</h3>
           <ul class="file-group-list">
             ${(pl ? v2.whatsNew.pl : v2.whatsNew.en).map((s) => `<li><span>▸ ${esc(s)}</span></li>`).join("")}
@@ -218,13 +299,20 @@
   function initOverviewPage() {
     const root = document.getElementById("overview-root");
     if (!root) return;
-    window.PlotterVisuals.initHeroArch3D(() => state.lang);
+    if (DATA.meta && DATA.meta.variant === "axidraw_a2" && window.PlotterVisuals.initHeroAxiDrawA2) {
+      window.PlotterVisuals.initHeroAxiDrawA2(() => state.lang, () => state.controller);
+    } else {
+      window.PlotterVisuals.initHeroArch3D(() => state.lang);
+    }
 
     let bomFilter = "ALL";
     let activeFw = DATA.firmware[0];
 
     function renderAll() {
       const pl = isPl();
+      if (!DATA.firmware.some((f) => f.id === activeFw.id)) {
+        activeFw = DATA.firmware[0];
+      }
 
       // Gallery
       const gal = document.getElementById("gallery-grid");
@@ -389,12 +477,15 @@
     window._buildWiringInspector = function (fid) {
       const pl = isPl();
       const harnesses = DATA.wiringHarnesses || [];
+      const hText = DATA.activeController && DATA.activeController.id === "arduino_cnc_v3"
+        ? (pl ? "Arduino Uno + Shield CNC V3 (8 wiązek + Buck 5V + Z+/D11 PWM)" : "Arduino Uno + CNC Shield v3 (8 Harnesses + 5V Buck + Z+/D11 PWM)")
+        : (pl ? "Wszystkie 8 wiązek (19 przewodów roboczych + 4 USB + 2× TMC2209)" : "All 8 Harnesses (19 motion/power/sensor wires + 4 USB + 2× TMC2209)");
       if (fid === "ALL") {
         const dc = harnesses.filter((h) => state.checked[h.checkId]).length;
         return `
           <div class="wiring-inspector">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong>${pl ? "Wszystkie 8 wiązek (19 przewodów roboczych + 4 USB + 2× TMC2209)" : "All 8 Harnesses (19 motion/power/sensor wires + 4 USB + 2× TMC2209)"}</strong>
+              <strong>${hText}</strong>
               <span class="badge badge-core">${dc}/${harnesses.length} ${pl ? "sprawdzone" : "checked"}</span>
             </div>
             <div class="muted" style="font-size:0.8rem;">${pl ? "Kliknij pigułkę wiązki lub wiersz w tabeli, aby podświetlić jej dokładny przebieg 3D." : "Click any harness pill or table row to isolate its exact 3D route and pinout."}</div>
@@ -430,6 +521,11 @@
         const d1 = parseFloat(state.calc.diag1) || 0, d2 = parseFloat(state.calc.diag2) || 0, df = Math.abs(d1 - d2);
         const ok = d1 > 0 && d2 > 0 && df <= 0.5;
         return `<div class="calc-box"><strong>${pl ? "Kalkulator przekątnych ramy" : "Frame Diagonal Squaring Check"}</strong><div class="calc-row"><div class="calc-field"><label>D1 (mm)</label><input data-calc="diag1" class="calc-input" type="number" step="0.1" value="${esc(state.calc.diag1)}"></div><div class="calc-field"><label>D2 (mm)</label><input data-calc="diag2" class="calc-input" type="number" step="0.1" value="${esc(state.calc.diag2)}"></div></div><div class="calc-result" style="color:${ok ? "var(--success)" : "var(--warning)"};">|D1 − D2| = ${df.toFixed(2)} mm · ${ok ? (pl ? "OK — rama ma kąt prosty!" : "PASS — Square!") : (pl ? "Doreguluj do ≤ 0,5 mm" : "Adjust to ≤ 0.5 mm")}</div></div>`;
+      }
+      if (type === "rail") {
+        const rl = parseFloat(state.calc.railL) || 0, rr = parseFloat(state.calc.railR) || 0, df = Math.abs(rl - rr);
+        const ok = rl > 0 && rr > 0 && df <= 0.3;
+        return `<div class="calc-box"><strong>${pl ? "Równoległość szyny MGN12 i poziomu ramienia" : "MGN12 Rail & Arm Level Check"}</strong><div class="calc-row"><div class="calc-field"><label>${pl ? "Lewa strona / Y=0 (mm)" : "Left / Retracted (mm)"}</label><input data-calc="railL" class="calc-input" type="number" step="0.1" value="${esc(state.calc.railL)}"></div><div class="calc-field"><label>${pl ? "Prawa strona / Y=440 (mm)" : "Right / Extended (mm)"}</label><input data-calc="railR" class="calc-input" type="number" step="0.1" value="${esc(state.calc.railR)}"></div></div><div class="calc-result" style="color:${ok ? "var(--success)" : "var(--warning)"};">|ΔH| = ${df.toFixed(2)} mm · ${ok ? (pl ? "OK — szyna prosta i bez opadu!" : "PASS — Level & Rigid!") : (pl ? "Sprawdź śruby M3 szyny (≤ 0,3 mm)" : "Re-seat M3 rail screws (≤ 0.3 mm)")}</div></div>`;
       }
       if (type === "belt") {
         const a = parseFloat(state.calc.hzA) || 0, b = parseFloat(state.calc.hzB) || 0, df = Math.abs(a - b);
@@ -495,7 +591,7 @@
     function renderWiringExtras(sl) {
       const pl = isPl();
       const harnesses = DATA.wiringHarnesses || [];
-      const defMode = sl.wiringModeDefault || (sl.id === "step-9" ? "frame" : "bench");
+      const defMode = sl.wiringModeDefault || (sl.id === "step-9" || sl.id === "ax-step-10" ? "frame" : "bench");
       const rowsHtml = harnesses.map((h) => h.wires.map((w) => {
         const chk = !!state.checked[h.checkId];
         return `<tr class="wire-row-clickable ${chk ? "is-done" : ""}" data-wire-select="${esc(h.id)}"><td style="font-family:var(--font-mono);font-size:0.75rem;"><strong>${esc(w.code)}</strong></td><td style="white-space:nowrap;"><span class="wire-swatch" style="background:${esc(w.colorHex)};margin-right:5px;"></span>${esc(pl ? w.colorNamePl : w.colorName)}</td><td style="font-size:0.75rem;font-family:var(--font-mono);">${esc(w.gauge)}</td><td style="font-size:0.78rem;">${esc(pl ? w.signalPl : w.signal)}</td><td style="font-size:0.76rem;">${esc(w.fromPin)}</td><td style="font-size:0.76rem;"><strong>${esc(w.toPin)}</strong></td><td style="text-align:center;" onclick="event.stopPropagation()"><input type="checkbox" class="chk" data-check-id="${esc(h.checkId)}" ${chk ? "checked" : ""}></td></tr>`;
@@ -573,7 +669,7 @@
               </div>
             </div>
             <div class="step3d-scrubber">
-              <input type="range" id="s3d-scrubber" min="0" max="1000" value="${sl.id === "step-9" || sl.id === "step-3" ? 990 : 80}" aria-label="Animation progress">
+              <input type="range" id="s3d-scrubber" min="0" max="1000" value="${(sl.id === "step-9" || sl.id === "step-3" || sl.id === "ax-step-3" || sl.id === "ax-step-10") ? 990 : 80}" aria-label="Animation progress">
               <span id="s3d-pct" style="font-family:var(--font-mono);font-weight:700;min-width:38px;text-align:right;">8%</span>
             </div>
             <div class="step3d-phase-text" id="s3d-phase-text"></div>
@@ -711,7 +807,7 @@
     document.getElementById("btn-export-progress")?.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const u = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = u; a.download = "a1-plot-progress.json"; a.click(); URL.revokeObjectURL(u);
+      a.href = u; a.download = (DATA.meta && DATA.meta.variant === "axidraw_a2") ? "axidraw-a2-progress.json" : "a1-plot-progress.json"; a.click(); URL.revokeObjectURL(u);
     });
     const imp = document.getElementById("input-import-progress");
     document.getElementById("btn-import-progress")?.addEventListener("click", () => imp && imp.click());
@@ -749,6 +845,20 @@
         applyI18nStatic();
         if (overviewRerender) overviewRerender();
         if (instructionsRerender) instructionsRerender();
+      });
+    });
+    document.querySelectorAll("[data-ctrl-pick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("data-ctrl-pick");
+        if (!DATA.controllers || !DATA.controllers[next] || next === state.controller) return;
+        state.controller = next;
+        applyControllerProfile();
+        saveState();
+        applyI18nStatic();
+        updateNavProgress();
+        if (overviewRerender) overviewRerender();
+        if (instructionsRerender) instructionsRerender();
+        toast(isPl() ? `Przełączono sterownik: ${DATA.activeController.labelPl}` : `Switched controller: ${DATA.activeController.label}`);
       });
     });
     initOverviewPage();

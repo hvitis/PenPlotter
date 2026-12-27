@@ -22,6 +22,9 @@ window.PLOTTER_DATA = {
   "i18n": {
     "en": {
       "brandSub": "v1.0 POC · A3 → A2 · GRBL",
+      "verGantry": "v1 · CoreXY Gantry",
+      "verAxiDraw": "v2 · AxiDraw A2 Arm",
+      "ctaSwitchAxiDraw": "AxiDraw A2 Cantilever Version ▸",
       "navOverview": "Overview",
       "navInstructions": "Instructions ▸",
       "navGallery": "Renders",
@@ -114,6 +117,9 @@ window.PLOTTER_DATA = {
     },
     "pl": {
       "brandSub": "v1.0 POC · A3 → A2 · GRBL",
+      "verGantry": "v1 · Brama CoreXY",
+      "verAxiDraw": "v2 · Ramię AxiDraw A2",
+      "ctaSwitchAxiDraw": "Wersja AxiDraw A2 (ramię) ▸",
       "navOverview": "Przegląd",
       "navInstructions": "Instrukcja ▸",
       "navGallery": "Rendery",

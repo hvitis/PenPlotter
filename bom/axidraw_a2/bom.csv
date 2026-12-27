@@ -1,0 +1,24 @@
+part_id,category,lifecycle_tag,item_name,specification,qty,unit,est_unit_pln,est_total_pln,polish_search_query,recommended_vendors
+AX-01,Frame,CORE_UNCHANGING,4040 V-Slot Aluminum Extrusion (Rear X-Base),900 mm precision cut silver anodized,1,pcs,68.00,68.00,"profil aluminiowy 4040 V-Slot 900mm",V-Slot Polska / Allegro
+AX-02,Frame,CORE_UNCHANGING,2040 V-Slot Aluminum Extrusion (Cantilever Y-Arm),640 mm precision cut silver anodized (M5 tapped ends),1,pcs,32.00,32.00,"profil aluminiowy 2040 V-Slot 640mm",V-Slot Polska / Allegro
+AX-03,Linear Rail,CORE_UNCHANGING,MGN12H Linear Rail Kit (X-Axis 800mm),800 mm hardened rail + 2x MGN12H carriages,1,kit,125.00,125.00,"prowadnica liniowa MGN12H 800mm 2 wózki",Allegro / EBMiA / Botland
+AX-04,Linear Rail,CORE_UNCHANGING,MGN12H Linear Rail Kit (Y-Arm 600mm),600 mm hardened rail + 2x MGN12H carriages,1,kit,98.00,98.00,"prowadnica liniowa MGN12H 600mm 2 wózki",Allegro / EBMiA / Botland
+AX-05,Belt Drive,CORE_UNCHANGING,GT2 6mm Timing Belt (Single-Plane Loop),2mm pitch fiberglass reinforced 5m continuous (3.1m used),5,m,4.50,22.50,"pasek GT2 6mm zbrojony włóknem szklanym",Botland / Allegro / V-Slot Polska
+AX-06,Belt Drive,CORE_UNCHANGING,GT2 20T Drive Pulley,20 teeth 5mm bore for 6mm belt,2,pcs,7.00,14.00,"koło zębate GT2 20T 5mm pasek 6mm",Botland / Allegro
+AX-07,Belt Drive,CORE_UNCHANGING,GT2 Smooth Idler Pulley,5mm bore for 6mm belt flanged bearing (Central X-Carriage),4,pcs,5.50,22.00,"rolka gładka GT2 5mm pasek 6mm",Botland / Allegro
+AX-08,Belt Drive,CORE_UNCHANGING,GT2 20T Toothed Idler Pulley,20 teeth 5mm bore for 6mm belt (Rear Y-Arm Return Cap),2,pcs,6.50,13.00,"rolka zębata GT2 20T 5mm pasek 6mm",Botland / Allegro
+AX-09,Actuators,CORE_UNCHANGING,NEMA 17 Stepper Motor (Shared Core),17HS4401 1.5A 42x42x40mm 24mm shaft + 100cm cable,2,pcs,36.00,72.00,"silnik krokowy NEMA 17 17HS4401",Botland / Allegro
+AX-10,Electronics,CORE_UNCHANGING,MKS DLC32 v2.1 Controller Board (Shared Core),ESP32-WROOM-32D GRBL/FluidNC USB+Wi-Fi,1,pcs,79.00,79.00,"MKS DLC32 v2.1 ESP32 GRBL",Allegro / Botland
+AX-11,Electronics,CORE_UNCHANGING,TMC2209 v2.0 Stepper Driver (Shared Core),SilentStepStick with heatsink 0.11 ohm Rsense,2,pcs,16.00,32.00,"sterownik silnika krokowego TMC2209",Botland / Allegro
+AX-12,Z-Axis,CORE_UNCHANGING,MG90S Metal-Gear Micro Servo (Shared Core),180 deg 2.2 kg-cm 5V PWM,1,pcs,15.00,15.00,"serwo MG90S metalowe tryby",Botland / Allegro
+AX-13,Z-Axis,CORE_UNCHANGING,Hardened Steel Linear Shaft (Shared Core),6mm dia x 80mm length (h6/g6),2,pcs,5.50,11.00,"wałek liniowy hartowany 6mm 80mm",Allegro / EBMiA
+AX-14,Z-Axis,CORE_UNCHANGING,LM6UU Linear Ball Bearing (Shared Core),6x12x19mm chrome steel,2,pcs,4.50,9.00,"łożysko liniowe LM6UU 6x12x19",Botland / Allegro / EBMiA
+AX-15,Electronics,CORE_UNCHANGING,KW11 Homing Microswitch (Shared Core),Miniature lever SPDT NC + 2-pin cable,2,pcs,3.00,6.00,"mikrowyłącznik krańcowy KW11 dźwignia",Botland / Allegro
+AX-16,Power (PL),CORE_UNCHANGING,12V 5A (60W) CE AC/DC Adapter (Shared Core),230-240V AC 50Hz CEE 7/16 Europlug 5.5x2.1mm,1,pcs,39.00,39.00,"zasilacz impulsowy 12V 5A 60W wtyk 5.5/2.1",Botland / Allegro
+AX-17,Fasteners,CORE_UNCHANGING,M5 Screws & 4040/2040 Hammer T-Nuts Kit,DIN 912 M5x10/16/25/35mm + 2020/4040 T-nuts,1,kit,28.00,28.00,"nakrętki młoteczkowe M5 2020 zestaw śrub DIN 912",V-Slot Polska / Allegro
+AX-18,Fasteners,CORE_UNCHANGING,"M3 Rail Screws, M3 T-Nuts & M2.5 Kit",DIN 912 M3x8/12/16 (60x) + 40x M3 T-nuts for MGN12 + M2.5,1,kit,26.00,26.00,"śruby M3x8 DIN 912 nakrętki młoteczkowe M3 2020",V-Slot Polska / Botland / Allegro
+AX-19,Toolhead,CORE_UNCHANGING,Neodymium Disc Magnets 6x3mm (Shared Core),N35/N52 nickel plated kinematic coupler,16,pcs,0.90,14.40,"magnes neodymowy 6x3mm N52",Allegro
+AX-20,Surface/Misc,CORE_UNCHANGING,150cm Servo Ext + Endstop Leads + Feet & Clips,1x 150cm 3-pin JR servo ext + 2x 120cm JST-XH + 20x3mm rubber pads + zip-ties,1,kit,16.00,16.00,"przedłużacz serwa JR 150cm przewód JST-XH 2pin nóżki gumowe",Allegro / Botland
+PR-AX1,3D Filament,PRINTED_BAMBU_A1,PETG 1.75mm Filament (real 3MF slice),Bambu Lab PETG Basic (682.2g across 3 balanced A1 3MF plates),0.68,kg,55.00,37.40,"filament PETG 1.75mm 1kg Bambu Lab",Bambu Store EU / Botland / Allegro
+UP-AX1,Stability,OPTIONAL_V2_UPGRADE,Compact Desk C-Clamps / Rear Ballast Pair,2x mini G-clamps or 1kg rear steel bar for 10000 mm/min plotting,2,pcs,18.00,36.00,"ścisk stolarski mini G-clamp 50mm",Allegro / Castorama
+UP-AX2,Toolhead,OPTIONAL_V2_UPGRADE,Extra Neodymium Magnets 6x3mm,For additional dedicated calligraphy / brush toolheads,10,pcs,0.90,9.00,"magnes neodymowy 6x3mm N52",Allegro

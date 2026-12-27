@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>A1-Plot CoreXY — Architectural DIY Pen Plotter (Bambu Lab A1)</title>
   <meta name="description" content="Open-hardware DIY CoreXY pen plotter printable on 2 tightly packed Bambu Lab A1 .3mf plates. Bilingual PL/EN guide with GRBL FluidNC, Polish BOM, and interactive 3D animations.">
-  <link rel="stylesheet" href="assets/styles.css?v=2">
+  <link rel="stylesheet" href="assets/styles.css?v=3">
 </head>
 <body>
   <header class="navbar">
@@ -19,6 +19,11 @@
         <a class="nav-tab active" href="index.html" data-i18n="navOverview">Overview</a>
         <a class="nav-tab" href="instructions.html" data-i18n="navInstructions">Instructions ▸</a>
       </nav>
+
+      <div class="version-switch" role="group" aria-label="Project version switcher">
+        <a class="ver-pill active" href="index.html" data-i18n="verGantry">v1 · CoreXY Gantry</a>
+        <a class="ver-pill" href="axidraw-a2.html" data-i18n="verAxiDraw">v2 · AxiDraw A2 Arm</a>
+      </div>
 
       <nav class="nav-jumps" aria-label="Page sections">
         <a href="#gallery" data-i18n="navGallery">Renders</a>
@@ -73,6 +78,7 @@
 
         <div class="btn-row">
           <a class="btn btn-primary" href="instructions.html" data-i18n="ctaStart">Start Step-by-Step Guide →</a>
+          <a class="btn" href="axidraw-a2.html" data-i18n="ctaSwitchAxiDraw">AxiDraw A2 Cantilever Version ▸</a>
           <a class="btn" href="#stls" data-i18n="cta3mf">Download .3mf Plates</a>
           <a class="btn" href="#bom" data-i18n="ctaBom">Polish BOM</a>
           <a class="btn" href="docs/USER_MANUAL.md" data-i18n="ctaManual">USER_MANUAL.md</a>
@@ -316,8 +322,8 @@
     <span><a href="cad/bambu_a1/A1_Plot_CoreXY_Complete_A1_PETG.3mf" download>Complete .3mf</a> · <a href="cad/params.scad">params.scad</a> · <a href="cad/pack_bambu_3mf.py">pack_bambu_3mf.py</a> · <a href="tests/verify_poc.py">verify_poc.py</a></span>
   </footer>
 
-  <script src="assets/plotter-data.js?v=2"></script>
-  <script src="assets/step-animations.js?v=2"></script>
-  <script src="assets/app.js?v=2"></script>
+  <script src="assets/plotter-data.js?v=3"></script>
+  <script src="assets/step-animations.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
 </body>
 </html>

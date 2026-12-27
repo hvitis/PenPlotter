@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step-by-Step Build Instructions — A2-AxiDraw CoreXY Cantilever</title>
+  <meta name="description" content="Interactive bilingual (PL/EN) 12-page carousel guide for the A2-AxiDraw CoreXY Cantilever arm pen plotter with slow 3D animations, MGN12H alignment, single-plane CoreXY belt lacing, and localStorage checklists.">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="axidraw-a2.html">
+        <span class="brand-mark">A2</span>
+        <span>A2-AxiDraw CoreXY<span class="brand-sub" data-i18n="brandSub">Cantilever Arm · ISO A2 · GRBL</span></span>
+      </a>
+
+      <nav class="nav-pages" aria-label="Primary navigation">
+        <a class="nav-tab" href="axidraw-a2.html" data-i18n="navOverview">Overview</a>
+        <a class="nav-tab active" href="axidraw-a2-instructions.html" data-i18n="navInstructions">Instructions ▸</a>
+      </nav>
+
+      <div class="version-switch" role="group" aria-label="Project version switcher">
+        <a class="ver-pill" href="instructions.html" data-i18n="verGantry">v1 · CoreXY Gantry</a>
+        <a class="ver-pill active" href="axidraw-a2-instructions.html" data-i18n="verAxiDraw">v2 · AxiDraw A2 Arm</a>
+      </div>
+
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        </div>
+        <a class="progress-pill" href="axidraw-a2.html#bom" title="Synced with A2-AxiDraw Overview BOM &amp; .3mf checklist via localStorage">
+          <span id="nav-progress-text">0/0 (0%)</span>
+          <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="instructions-root">
+    <section class="stepper-shell" aria-label="Build progress stepper">
+      <div class="stepper-top">
+        <div>
+          <span class="kicker" style="margin-bottom:2px;">localStorage Auto-Save · A2-AxiDraw</span>
+          <h1 style="font-size:1.3rem;" id="overall-progress-text">0 / 0 (0%)</h1>
+        </div>
+        <div class="btn-row">
+          <div class="controller-bar" role="group" aria-label="Controller setup switcher">
+            <span class="ctrl-label" data-i18n="ctrlLabel">Controller:</span>
+            <button type="button" class="ctrl-btn active" data-ctrl-pick="dlc32" data-i18n="ctrlDlc32">MKS DLC32 v2.1 (Wi-Fi)</button>
+            <button type="button" class="ctrl-btn" data-ctrl-pick="arduino_cnc_v3" data-i18n="ctrlArduino">Arduino Uno + Shield CNC V3</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-next-incomplete" data-i18n="nextIncomplete">Next Incomplete Step</button>
+          <button type="button" class="btn btn-sm" id="btn-export-progress" data-i18n="exportJson">Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-import-progress" data-i18n="importJson">Import JSON</button>
+          <input type="file" id="input-import-progress" accept="application/json" style="display:none;">
+          <button type="button" class="btn btn-sm btn-danger" id="btn-reset-progress" data-i18n="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="overall-bar" role="progressbar" aria-label="Overall build completion">
+        <div class="overall-bar-fill" id="overall-bar-fill"></div>
+      </div>
+
+      <div class="stepper-dots" id="stepper-dots"></div>
+    </section>
+
+    <section class="carousel-shell" aria-label="Step-by-step instruction carousel">
+      <button type="button" class="carousel-arrow-side" id="carousel-prev" aria-label="Previous instruction page">‹</button>
+      <div id="carousel-stage"></div>
+      <button type="button" class="carousel-arrow-side" id="carousel-next" aria-label="Next instruction page">›</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>A2-AxiDraw CoreXY Cantilever</strong> · PL/EN · localStorage auto-save</span>
+    <span><a href="axidraw-a2.html">← A2 Overview</a> · <a id="footer-complete-3mf" href="cad/axidraw_a2/bambu_a1/A2_AxiDraw_CoreXY_Complete_A1_PETG.3mf" download>Complete .3mf</a> · <a href="docs/AXIDRAW_A2_MANUAL.md">AXIDRAW_A2_MANUAL.md</a></span>
+  </footer>
+
+  <script src="assets/axidraw-a2-data.js?v=4"></script>
+  <script src="assets/step-animations.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
+</body>
+</html>

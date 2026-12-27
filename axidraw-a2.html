@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A2-AxiDraw CoreXY Cantilever — Open-Front A2 DIY Pen Plotter (Bambu Lab A1)</title>
+  <meta name="description" content="AxiDraw-style CoreXY cantilever arm pen plotter for full ISO A2 Landscape (594×420 mm). Twin MGN12H linear rails, single-plane zero-crossing CoreXY belt, 3 Bambu Lab A1 .3mf plates, bilingual PL/EN guide.">
+  <link rel="stylesheet" href="assets/styles.css?v=4">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="axidraw-a2.html">
+        <span class="brand-mark">A2</span>
+        <span>A2-AxiDraw CoreXY<span class="brand-sub" data-i18n="brandSub">Cantilever Arm · ISO A2 · GRBL</span></span>
+      </a>
+
+      <nav class="nav-pages" aria-label="Primary navigation">
+        <a class="nav-tab active" href="axidraw-a2.html" data-i18n="navOverview">Overview</a>
+        <a class="nav-tab" href="axidraw-a2-instructions.html" data-i18n="navInstructions">Instructions ▸</a>
+      </nav>
+
+      <div class="version-switch" role="group" aria-label="Project version switcher">
+        <a class="ver-pill" href="index.html" data-i18n="verGantry">v1 · CoreXY Gantry</a>
+        <a class="ver-pill active" href="axidraw-a2.html" data-i18n="verAxiDraw">v2 · AxiDraw A2 Arm</a>
+      </div>
+
+      <nav class="nav-jumps" aria-label="Page sections">
+        <a href="#gallery" data-i18n="navGallery">Renders</a>
+        <a href="#stls" data-i18n="nav3mf">3MF Plates</a>
+        <a href="#bom" data-i18n="navBom">Polish BOM</a>
+        <a href="#electronics" data-i18n="navWiring">Wiring</a>
+        <a href="#firmware" data-i18n="navFirmware">Firmware</a>
+        <a href="#upgrades" data-i18n="navV2">Compare</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        </div>
+        <a class="progress-pill" href="axidraw-a2-instructions.html" title="Saved in browser localStorage">
+          <span id="nav-progress-text">0/0 (0%)</span>
+          <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="overview-root">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div>
+          <span class="kicker" data-i18n="heroKicker">AxiDraw-Style CoreXY Cantilever Arm · ISO A2 Landscape · Bambu Lab A1</span>
+          <h1 data-i18n="heroTitle">A2-AxiDraw CoreXY</h1>
+          <p class="lead" data-i18n="heroLead"></p>
+        </div>
+
+        <div class="controller-bar" role="group" aria-label="Controller setup switcher">
+          <span class="ctrl-label" data-i18n="ctrlLabel">Controller Setup:</span>
+          <button type="button" class="ctrl-btn active" data-ctrl-pick="dlc32" data-i18n="ctrlDlc32">MKS DLC32 v2.1 (Wi-Fi)</button>
+          <button type="button" class="ctrl-btn" data-ctrl-pick="arduino_cnc_v3" data-i18n="ctrlArduino">Arduino Uno + Shield CNC V3</button>
+        </div>
+
+        <div class="stat-strip">
+          <div>
+            <div class="stat-label" data-i18n="statTravel">Usable A2 Travel</div>
+            <div class="stat-val">610 × 440 mm</div>
+          </div>
+          <div>
+            <div class="stat-label" data-i18n="statRes">Step Resolution</div>
+            <div class="stat-val">0.0125 mm/step</div>
+          </div>
+          <div>
+            <div class="stat-label" data-i18n="statCore">Core Hardware (PL)</div>
+            <div class="stat-val" id="hero-core-stat">741.90 PLN</div>
+          </div>
+          <div>
+            <div class="stat-label" data-i18n="statPrint">Bambu A1 .3mf Pack</div>
+            <div class="stat-val" id="hero-print-stat">3 Plates · 682 g</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <a class="btn btn-primary" href="axidraw-a2-instructions.html" data-i18n="ctaStart">Start Step-by-Step Guide →</a>
+          <a class="btn" href="index.html" data-i18n="ctaSwitchGantry">Closed-Frame Gantry (v1) ▸</a>
+          <a class="btn" href="#stls" data-i18n="cta3mf">Download .3mf Plates</a>
+          <a class="btn" href="#bom" data-i18n="ctaBom">Polish BOM</a>
+          <a class="btn" href="docs/AXIDRAW_A2_MANUAL.md" data-i18n="ctaManual">AXIDRAW_A2_MANUAL.md</a>
+        </div>
+      </div>
+
+      <div class="viewer-frame">
+        <div class="viewer-toolbar">
+          <div class="btn-row">
+            <button id="v3d-iso" class="btn btn-sm active" type="button">Iso</button>
+            <button id="v3d-top" class="btn btn-sm" type="button">Top</button>
+            <button id="v3d-car" class="btn btn-sm" type="button">Carriage</button>
+            <button id="v3d-head" class="btn btn-sm" type="button">Z-Head</button>
+          </div>
+          <div class="btn-row">
+            <button id="v3d-angle" class="btn btn-sm" type="button">Pen: 90° Collet</button>
+            <button id="v3d-anim" class="btn btn-sm active" type="button">Pause</button>
+          </div>
+        </div>
+        <div class="viewer-canvas-wrap">
+          <canvas id="hero-cad-canvas"></canvas>
+          <div class="viewer-hud">
+            <span id="v3d-hud-mode">A2-AxiDraw CoreXY · 594×420 mm</span>
+            <span id="v3d-hud-coords">X:305.0 Y:220.0 Z:DOWN</span>
+          </div>
+        </div>
+        <div class="viewer-legend">
+          <span><span class="dot" style="background:#2563eb"></span>Bambu A1 PETG</span>
+          <span><span class="dot" style="background:#cbd5e1"></span>4040 / 2040 V-Slot</span>
+          <span><span class="dot" style="background:#16a34a"></span>Twin MGN12H</span>
+          <span><span class="dot" style="background:#1d4ed8"></span>CoreXY Belt (Z=60)</span>
+          <span><span class="dot" style="background:#ea580c"></span>Shared Z-Slider</span>
+          <span style="margin-left:auto;">Drag · Scroll</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPENSCAD RENDERS -->
+    <section class="section" id="gallery">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="galleryKicker">OpenSCAD 2026.10 Manifold Renders</span>
+          <h2 data-i18n="galleryTitle">A2-AxiDraw Cantilever CAD Views</h2>
+        </div>
+        <span class="muted" style="font-size:0.82rem;" data-i18n="galleryHint">Click any image to zoom</span>
+      </div>
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
+    <!-- SPECS & CANTILEVER RIGIDITY -->
+    <section class="section" id="specs">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="specsKicker">Verified Cantilever Mechanics · tests/verify_poc.py</span>
+          <h2 data-i18n="specsTitle">Specifications, Shared Core &amp; A2 Stiffness</h2>
+        </div>
+        <span class="badge badge-ok">10 New STLs + 4 .3mf · 0 Errors</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="arch-block">
+          <h3 data-i18n="specCard1Title">Open 3-Sided A2 Workspace</h3>
+          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;" data-i18n="specCard1Text">
+            100% of rails and motors sit behind the sheet. Slide oversized posters, bound notebooks, canvas panels, or thick sketchbooks cleanly under the 88 mm elevated cantilever arm with zero front or side frame rails.
+          </p>
+        </div>
+        <div class="arch-block">
+          <h3 data-i18n="specCard2Title">100% Shared Electronics &amp; Z-Head</h3>
+          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;" data-i18n="specCard2Text">
+            Reuses the exact same MKS DLC32 v2.1, 2× TMC2209, 2× NEMA 17, MG90S servo, twin 6×80 mm shafts + LM6UU, kinematic magnetic 90°/55° toolheads, 14 mm height jig, and CE 240V→12V 5A brick from v1.
+          </p>
+        </div>
+        <div class="arch-block">
+          <h3 data-i18n="specCard3Title">Verified A2 Cantilever Metrics</h3>
+          <ul class="file-group-list">
+            <li><span>470 mm full-reach tip load deflection (1.6 N)</span><strong>0.0107 mm</strong></li>
+            <li><span>Dynamic pen-touch deflection (Δ0.35 N)</span><strong>0.0022 mm</strong></li>
+            <li><span>Free-standing anti-tip safety factor (Y=440)</span><strong>1.58×</strong></li>
+            <li><span>Single-plane CoreXY belt clearance above rail</span><strong>3.0000 mm</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 3-PLATE BAMBU .3MF PREVIEW + 16 STLs -->
+    <section class="section" id="stls">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="stlsKicker">3 Balanced Plates · 22 Part Instances · 0 Supports · PETG Basic</span>
+          <h2 data-i18n="stlsTitle">Bambu Lab A1 .3mf Plates &amp; Interactive Bed Preview</h2>
+        </div>
+        <span class="badge badge-core" id="stl-count">0/16 printed</span>
+      </div>
+
+      <div id="overview-3mf-preview" style="margin-bottom:24px;"></div>
+
+      <div class="filter-bar">
+        <strong style="font-size:0.88rem;" data-i18n="stlTableTitle">16 Source STLs (7 new A2 Cantilever + 9 shared v1 Z-head/case — synced to Instructions)</strong>
+        <input class="search-input" id="stl-search" type="search" data-i18n-ph="searchStl" placeholder="Search STL..." style="min-width:210px;">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;" data-i18n="colDone">Done</th>
+              <th data-i18n="colItem">Part / Description</th>
+              <th data-i18n="colPlate">Plate</th>
+              <th class="num" data-i18n="colSize">Size (mm)</th>
+              <th class="num" data-i18n="colVol">Vol</th>
+              <th data-i18n="colFiles">Files</th>
+            </tr>
+          </thead>
+          <tbody id="stl-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- POLISH BOM -->
+    <section class="section" id="bom">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="bomKicker">2026 Polish Retail · V-Slot PL · Botland · EBMiA · Allegro</span>
+          <h2 data-i18n="bomTitle">Interactive Polish Bill of Materials (A2 Cantilever)</h2>
+        </div>
+        <div class="btn-row">
+          <div class="controller-bar" role="group" aria-label="BOM controller switcher">
+            <button type="button" class="ctrl-btn active" data-ctrl-pick="dlc32" data-i18n="ctrlDlc32">MKS DLC32 v2.1 (Wi-Fi)</button>
+            <button type="button" class="ctrl-btn" data-ctrl-pick="arduino_cnc_v3" data-i18n="ctrlArduino">Arduino Uno + Shield CNC V3</button>
+          </div>
+          <a class="btn btn-sm" id="bom-csv-dl" href="bom/axidraw_a2/bom.csv" download>↓ bom.csv</a>
+          <a class="btn btn-sm" id="bom-md-link" href="bom/axidraw_a2/BOM_Poland.md">BOM_Poland.md</a>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-bottom:14px;" data-i18n="bomTip"></div>
+
+      <div class="filter-bar">
+        <div class="btn-row">
+          <button class="chip active" type="button" id="bom-filter-all" data-bom-filter="ALL" data-i18n="filterAll">All (23)</button>
+          <button class="chip" type="button" data-bom-filter="CORE_UNCHANGING" data-i18n="filterCore">Core Hardware</button>
+          <button class="chip" type="button" data-bom-filter="PRINTED_BAMBU_A1" data-i18n="filterPrint">PETG Filament</button>
+          <button class="chip" type="button" data-bom-filter="OPTIONAL_V2_UPGRADE" data-i18n="filterV2">Optional Clamps</button>
+        </div>
+        <input class="search-input" id="bom-search" type="search" data-i18n-ph="searchBom" placeholder="Search part or Polish query..." style="min-width:220px;">
+      </div>
+
+      <div id="bom-summary-bar" style="display:flex;flex-wrap:wrap;gap:14px 24px;padding:10px 14px;margin-bottom:12px;border-radius:var(--radius-sm);background:var(--surface);font-size:0.82rem;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48px;" data-i18n="colDone">Done</th>
+              <th data-i18n="colId">ID</th>
+              <th data-i18n="colItem">Item &amp; Specification</th>
+              <th data-i18n="colTag">Tag</th>
+              <th class="num" data-i18n="colQty">Qty</th>
+              <th class="num" data-i18n="colTotal">PLN</th>
+              <th data-i18n="colSearch">Search</th>
+            </tr>
+          </thead>
+          <tbody id="bom-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ELECTRONICS & SCHEMATIC -->
+    <section class="section" id="electronics">
+      <div class="section-header">
+        <div>
+          <span class="kicker" id="elec-kicker" data-i18n="elecKicker">230–240V AC PL → Sealed 12V 5A DC Brick → MKS DLC32 v2.1</span>
+          <h2 data-i18n="elecTitle">Wiring Schematic &amp; Cantilever Pinout</h2>
+        </div>
+        <div class="btn-row">
+          <div class="controller-bar" role="group" aria-label="Wiring controller switcher">
+            <button type="button" class="ctrl-btn active" data-ctrl-pick="dlc32" data-i18n="ctrlDlc32">MKS DLC32 v2.1 (Wi-Fi)</button>
+            <button type="button" class="ctrl-btn" data-ctrl-pick="arduino_cnc_v3" data-i18n="ctrlArduino">Arduino Uno + Shield CNC V3</button>
+          </div>
+          <a class="btn btn-sm" href="axidraw-a2-instructions.html#step-10">3D In-Plotter Wiring ▸</a>
+          <a class="btn btn-sm" id="elec-svg-dl" href="electronics/wiring_schematic.svg" download>↓ SVG</a>
+          <a class="btn btn-sm" id="elec-pinout-link" href="electronics/axidraw_a2_pinout_reference.md">axidraw_a2_pinout_reference.md</a>
+        </div>
+      </div>
+
+      <div class="schematic-box" style="margin-bottom:18px;">
+        <img id="elec-schematic-img" src="electronics/wiring_schematic.svg" alt="A2-AxiDraw Electrical Wiring Schematic" data-zoomable>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th>FluidNC Pin</th>
+              <th>Connector</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody id="pinout-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FIRMWARE & G-CODE -->
+    <section class="section" id="firmware">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="fwKicker">FluidNC v3.x · GRBL 1.1 Protocol · USB &amp; Wi-Fi</span>
+          <h2 data-i18n="fwTitle">Firmware &amp; A2 Verification G-Code</h2>
+        </div>
+        <span class="badge badge-ok" id="fw-badge">0.0000 mm drift · 610×440 mm</span>
+      </div>
+
+      <div class="tabs" id="fw-tabs"></div>
+      <div class="filter-bar" style="margin-bottom:8px;">
+        <span id="fw-desc" class="muted" style="font-size:0.84rem;"></span>
+        <div class="btn-row">
+          <button class="btn btn-sm" type="button" id="fw-copy" data-i18n="copyBtn">Copy</button>
+          <a class="btn btn-primary btn-sm" id="fw-download" href="firmware/axidraw_a2/fluidnc_config_axidraw_a2.yaml" download>↓ Download</a>
+        </div>
+      </div>
+      <pre><code id="fw-code"></code></pre>
+    </section>
+
+    <!-- ARCHITECTURE COMPARISON: GANTRY vs AXIDRAW A2 -->
+    <section class="section" id="upgrades">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="v2Kicker">Closed-Frame Gantry vs Open-Front AxiDraw Cantilever</span>
+          <h2 data-i18n="v2Title">Compare Versions: Shared Core, Mechanical Differences &amp; Capabilities</h2>
+        </div>
+        <a class="btn btn-sm" href="index.html">← v1 CoreXY Gantry</a>
+      </div>
+
+      <div id="overview-v2-section"></div>
+
+      <div class="cta-strip" style="margin-top:28px;">
+        <div>
+          <h2 data-i18n="ctaBannerTitle">Ready to build the A2-AxiDraw Cantilever? Open the 12-Step Guide</h2>
+          <p class="muted" style="margin:6px 0 0;font-size:0.9rem;max-width:66ch;" data-i18n="ctaBannerSub"></p>
+        </div>
+        <a class="btn btn-primary" href="axidraw-a2-instructions.html" data-i18n="ctaStart">Start Step-by-Step Guide →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>A2-AxiDraw CoreXY Cantilever</strong> · Part of PenPlotter Open-Hardware Suite</span>
+    <span><a id="footer-complete-3mf" href="cad/axidraw_a2/bambu_a1/A2_AxiDraw_CoreXY_Complete_A1_PETG.3mf" download>Complete 3-Plate .3mf</a> · <a href="cad/axidraw_a2/params.scad">params.scad</a> · <a href="index.html">v1 Gantry</a> · <a href="tests/verify_poc.py">verify_poc.py</a></span>
+  </footer>
+
+  <script src="assets/axidraw-a2-data.js?v=4"></script>
+  <script src="assets/step-animations.js?v=4"></script>
+  <script src="assets/app.js?v=4"></script>
+</body>
+</html>

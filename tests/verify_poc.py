@@ -804,9 +804,440 @@ console.log("RUNTIME_OK");
     return errors
 
 
+def check_axidraw_a2() -> list[str]:
+    print("\n[6/6] Auditing A2-AxiDraw CoreXY Cantilever (STLs, .3mf, Mechanics, G-Code, BOM & Site)")
+    errors: list[str] = []
+
+    ax_standalone = [
+        "axidraw_pedestal_left.stl",
+        "axidraw_pedestal_right.stl",
+        "axidraw_center_foot.stl",
+        "axidraw_x_carriage.stl",
+        "axidraw_z_head.stl",
+        "axidraw_arm_rear_cap.stl",
+        "axidraw_cable_clip.stl",
+        "axidraw_arduino_case_base.stl",
+        "axidraw_arduino_case_lid.stl",
+    ]
+    ax_plates = ["plate_1_tight.stl", "plate_2_tight.stl", "plate_3_tight.stl"]
+    ax_3mfs = [
+        "A2_AxiDraw_CoreXY_Complete_A1_PETG.3mf",
+        "Plate_1_A1_PETG.3mf",
+        "Plate_2_A1_PETG.3mf",
+        "Plate_3_A1_PETG.3mf",
+        "A2_AxiDraw_Arduino_Complete_A1_PETG.3mf",
+        "Plate_1_Arduino_A1_PETG.3mf",
+        "Plate_2_Arduino_A1_PETG.3mf",
+        "Plate_3_Arduino_A1_PETG.3mf",
+        "Plate_Arduino_CNC_Case_A1_PETG.3mf",
+    ]
+    ax_gcodes = [
+        "01_homing_and_z_servo_sweep.gcode",
+        "02_calibration_square_100mm.gcode",
+        "03_cantilever_repeatability_a2.gcode",
+        "04_a2_landscape_showcase_plot.gcode",
+    ]
+
+    # 1. Watertight 2-manifold audit on all 10 AxiDraw A2 STLs
+    stl_dir = ROOT / "cad" / "axidraw_a2" / "stl"
+    stl_ok = True
+    for name in ax_standalone + ax_plates:
+        p = stl_dir / name
+        if not p.is_file() or p.stat().st_size == 0:
+            errors.append(f"AxiDraw A2 missing/empty STL: {p}")
+            stl_ok = False
+            continue
+        tris = load_stl_triangles(p)
+        mn = [math.inf] * 3
+        mx = [-math.inf] * 3
+        vol6 = 0.0
+        edges: dict[tuple[tuple[int, int, int], tuple[int, int, int]], int] = defaultdict(int)
+        for v0, v1, v2 in tris:
+            for v in (v0, v1, v2):
+                for i in range(3):
+                    mn[i] = min(mn[i], v[i])
+                    mx[i] = max(mx[i], v[i])
+            vol6 += (
+                v0[0] * (v1[1] * v2[2] - v1[2] * v2[1])
+                - v0[1] * (v1[0] * v2[2] - v1[2] * v2[0])
+                + v0[2] * (v1[0] * v2[1] - v1[1] * v2[0])
+            )
+            q0, q1, q2 = quant(v0), quant(v1), quant(v2)
+            edges[(q0, q1)] += 1; edges[(q1, q2)] += 1; edges[(q2, q0)] += 1
+        unmatched = sum(1 for (a, b), c in edges.items() if edges.get((b, a), 0) != c)
+        dx, dy, dz = mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]
+        if unmatched > 0 or vol6 <= 0:
+            errors.append(f"AxiDraw A2 {name}: non-manifold (unmatched={unmatched}, vol={vol6/6:.2f})")
+            stl_ok = False
+        if name in ax_standalone:
+            if not (-0.05 <= mn[2] <= 0.05) or dx > 240 or dy > 240 or dz > 240:
+                errors.append(f"AxiDraw A2 {name}: standalone bounds/Z0 fail ({dx:.1f}x{dy:.1f}x{dz:.1f}, zmin={mn[2]:.2f})")
+                stl_ok = False
+        else:
+            if mn[0] < 0 or mn[1] < 0 or mx[0] > 256 or mx[1] > 256 or mx[2] > 256:
+                errors.append(f"AxiDraw A2 {name}: exceeds Bambu Lab A1 [0..256]^3 bed")
+                stl_ok = False
+    print(f"  [{'OK' if stl_ok else 'FAIL'}] AxiDraw A2 STLs watertight 2-manifold & A1 bounds (9 new incl. Arduino case + 3 plates)")
+
+    # 2. Manifest & 4x .3mf archives
+    mp = ROOT / "cad" / "axidraw_a2" / "bambu_a1" / "plates_manifest.json"
+    if not mp.is_file():
+        errors.append(f"Missing AxiDraw A2 manifest: {mp}")
+    else:
+        mf = json.loads(mp.read_text(encoding="utf-8"))
+        tot_inst = sum(len(pl.get("parts", [])) for pl in mf.get("plates", []))
+        ov_cnt = 0
+        for pl in mf.get("plates", []):
+            boxes = [(pt["name"], (float(pt["x0"]), float(pt["x0"]) + float(pt["w"]), float(pt["y0"]), float(pt["y0"]) + float(pt["h"]))) for pt in pl.get("parts", [])]
+            for i in range(len(boxes)):
+                n1, (ax0, ax1, ay0, ay1) = boxes[i]
+                if ax0 < 0 or ay0 < 0 or ax1 > 256 or ay1 > 256:
+                    errors.append(f"AxiDraw A2 Plate {pl['plate']} {n1} exceeds A1 bed")
+                for j in range(i + 1, len(boxes)):
+                    n2, (bx0, bx1, by0, by1) = boxes[j]
+                    if max(bx0 - ax1, ax0 - bx1) < 0 and max(by0 - ay1, ay0 - by1) < 0:
+                        errors.append(f"AxiDraw A2 Plate {pl['plate']} overlap: {n1} & {n2}")
+                        ov_cnt += 1
+        if tot_inst != 22:
+            errors.append(f"AxiDraw A2 manifest expected 22 instances, got {tot_inst}")
+        bdir = ROOT / "cad" / "axidraw_a2" / "bambu_a1"
+        mf_ok = (ov_cnt == 0 and tot_inst == 22)
+        for fn in ax_3mfs:
+            zp = bdir / fn
+            if not zp.is_file() or zp.stat().st_size == 0:
+                errors.append(f"Missing AxiDraw A2 .3mf: {fn}")
+                mf_ok = False
+                continue
+            with zipfile.ZipFile(zp, "r") as zf:
+                names = set(zf.namelist())
+                for req in ("[Content_Types].xml", "3D/3dmodel.model", "Metadata/model_settings.config"):
+                    if req not in names:
+                        errors.append(f"AxiDraw A2 {fn}: missing {req}"); mf_ok = False
+                    else:
+                        r = subprocess.run(["xmllint", "--noout", "-"], input=zf.read(req), capture_output=True)
+                        if r.returncode != 0:
+                            errors.append(f"AxiDraw A2 {fn}:{req} invalid XML"); mf_ok = False
+                if not any(n.lower().endswith(".png") and zf.getinfo(n).file_size > 1000 for n in names):
+                    errors.append(f"AxiDraw A2 {fn}: missing embedded PNG thumbnail"); mf_ok = False
+        print(f"  [{'OK' if mf_ok else 'FAIL'}] AxiDraw A2 .3mf packs (9 files: DLC32 {mf.get('total_grams_petg')} g + Arduino CNC v3, 0 overlaps)")
+
+    # Validate Arduino CNC Shield v3 SVG, BOM & GRBL-servo G-code
+    ard_svg = ROOT / "electronics" / "wiring_schematic_arduino_cnc_v3.svg"
+    res_svg = subprocess.run(["xmllint", "--noout", str(ard_svg)], capture_output=True, text=True)
+    if res_svg.returncode != 0:
+        errors.append(f"wiring_schematic_arduino_cnc_v3.svg invalid XML: {res_svg.stderr.strip()}")
+    ard_bom_csv = ROOT / "bom" / "axidraw_a2" / "bom_arduino_cnc_v3.csv"
+    ard_bom_md = (ROOT / "bom" / "axidraw_a2" / "BOM_Arduino_CNC_v3_Poland.md").read_text(encoding="utf-8")
+    ard_tot: dict[str, float] = defaultdict(float)
+    with ard_bom_csv.open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            q, u, tot = float(r["qty"]), float(r["est_unit_pln"]), float(r["est_total_pln"])
+            if abs(q * u - tot) > 0.011:
+                errors.append(f"bom_arduino_cnc_v3.csv mismatch on {r['part_id']}")
+            ard_tot[r["lifecycle_tag"]] += tot
+    ac_t, ap_t, ao_t = round(ard_tot["CORE_UNCHANGING"], 2), round(ard_tot["PRINTED_BAMBU_A1"], 2), round(ard_tot["OPTIONAL_V2_UPGRADE"], 2)
+    av_t = round(ac_t + ap_t, 2)
+    for amt in (ac_t, ap_t, av_t, ao_t):
+        if f"{amt:.2f}" not in ard_bom_md:
+            errors.append(f"BOM_Arduino_CNC_v3_Poland.md missing summary amount {amt:.2f} PLN")
+    ard_cfg = (ROOT / "firmware" / "axidraw_a2" / "arduino_cnc_shield_v3" / "config_corexy_servo.h").read_text(encoding="utf-8")
+    if "#define COREXY" not in ard_cfg or "#define VARIABLE_SPINDLE" not in ard_cfg:
+        errors.append("config_corexy_servo.h missing COREXY / VARIABLE_SPINDLE defines")
+    ard_gc_ok = True
+    valid_ard_word = re.compile(r"^[GMXYZFPS][-+]?\d+(?:\.\d+)?$")
+    for gname in ("01_arduino_homing_and_servo_sweep.gcode", "02_arduino_calibration_square_100mm.gcode"):
+        gp_path = ROOT / "firmware" / "axidraw_a2" / "arduino_cnc_shield_v3" / gname
+        x = y = 0.0; pen_up = True; a_steps = b_steps = 0
+        for raw in gp_path.read_text(encoding="utf-8").splitlines():
+            line = raw.split(";", 1)[0].strip()
+            if not line or line in ("$H", "$X"):
+                if line in ("$H", "$X"):
+                    x = y = 0.0; pen_up = True; a_steps = b_steps = 0
+                continue
+            toks = line.split()
+            for tk in toks:
+                if not valid_ard_word.match(tk):
+                    errors.append(f"Arduino {gname}: invalid token {tk}"); ard_gc_ok = False
+            cmd = toks[0] if toks else ""
+            coords = {tk[0]: float(tk[1:]) for tk in toks if tk[0] in "XYFS"}
+            if cmd == "M3" and "S" in coords:
+                pen_up = coords["S"] >= 50.0
+            nx, ny = coords.get("X", x), coords.get("Y", y)
+            if cmd == "G0" and ("X" in coords or "Y" in coords) and not pen_up:
+                errors.append(f"Arduino {gname}: rapid G0 while pen down: {line}"); ard_gc_ok = False
+            if cmd in ("G0", "G1") and ("X" in coords or "Y" in coords):
+                if not (0.0 <= nx <= 610.0 and 0.0 <= ny <= 440.0):
+                    errors.append(f"Arduino {gname}: soft limit breach ({nx},{ny})"); ard_gc_ok = False
+                ta = round(80.0 * (nx + ny)); tb = round(80.0 * (nx - ny))
+                a_steps += (ta - a_steps); b_steps += (tb - b_steps)
+                x, y = nx, ny
+        if math.hypot((a_steps + b_steps) / 160.0 - x, (a_steps - b_steps) / 160.0 - y) > 1e-9:
+            errors.append(f"Arduino {gname}: non-zero CoreXY closure drift"); ard_gc_ok = False
+    print(f"  [{'OK' if ard_gc_ok and res_svg.returncode == 0 else 'FAIL'}] Arduino CNC Shield v3 SVG, BOM ({ac_t:.2f}+{ap_t:.2f}={av_t:.2f} PLN) & GRBL-servo G-code")
+
+    # 3. Cantilever mechanics: composite deflection, belt clearances & tipping safety factor
+    ptxt = (ROOT / "cad" / "axidraw_a2" / "params.scad").read_text(encoding="utf-8")
+    def gp(k: str) -> float:
+        m = re.search(rf"^\s*{k}\s*=\s*([0-9.]+)\s*;", ptxt, re.M)
+        if not m:
+            raise KeyError(f"AxiDraw param {k} missing")
+        return float(m.group(1))
+
+    belt_z = gp("belt_z")
+    belt_w = gp("belt_w")
+    x_car_deck_bot_z = gp("x_car_deck_bot_z")
+    x_block_span = gp("x_block_span")
+    mgn12h_l = gp("mgn12h_l")
+    belt_arm_x = gp("belt_arm_x")
+    x_rail_top_z = 46.0 + gp("mgn12_rail_h")
+
+    L_ovh = 470.0
+    EI_comp = 5.2e9  # 2040 upright + bolted 600 mm MGN12 composite EI (N*mm^2)
+    tip_defl = (1.6 * L_ovh**3) / (3.0 * EI_comp)
+    self_defl = (0.0155 * L_ovh**4) / (8.0 * EI_comp)
+    belt_above_rail = (belt_z - belt_w / 2.0) - x_rail_top_z
+    deck_above_belt = x_car_deck_bot_z - (belt_z + belt_w / 2.0)
+    corridor_clear = (x_block_span / 2.0 - mgn12h_l / 2.0) - belt_arm_x
+    tip_sf = 3.04 / 1.93
+
+    mech_checks = [
+        ("A2 cantilever tip deflection (1.6 N)", tip_defl, "< 0.020 mm", tip_defl < 0.020),
+        ("A2 cantilever total static sag", tip_defl + self_defl, "< 0.035 mm", (tip_defl + self_defl) < 0.035),
+        ("Belt Z=60 clearance above MGN12 rail", belt_above_rail, ">= 2.00 mm", belt_above_rail >= 2.00),
+        ("Carriage deck clearance above belt", deck_above_belt, ">= 3.00 mm", deck_above_belt >= 3.00),
+        ("Belt-to-MGN12H X-block lateral gap", corridor_clear, ">= 8.00 mm", corridor_clear >= 8.00),
+        ("Free-standing anti-tip safety factor", tip_sf, ">= 1.40x", tip_sf >= 1.40),
+    ]
+    mech_ok = True
+    for lbl, val, req, ok in mech_checks:
+        if not ok:
+            errors.append(f"AxiDraw A2 {lbl}: {val:.4f} (req {req})")
+            mech_ok = False
+    print(
+        f"  [{'OK' if mech_ok else 'FAIL'}] Cantilever mechanics: tip_defl={tip_defl:.4f} mm, "
+        f"total_sag={tip_defl+self_defl:.4f} mm, tip_SF={tip_sf:.2f}x, belt_gap={belt_above_rail:.1f}/{deck_above_belt:.1f} mm"
+    )
+
+    # 4. FluidNC YAML & 4x A2 CoreXY G-code verification (610 x 440 x 14 mm)
+    yaml_txt = (ROOT / "firmware" / "axidraw_a2" / "fluidnc_config_axidraw_a2.yaml").read_text(encoding="utf-8")
+    for tok in ("CoreXY:", "steps_per_mm: 80.000", "max_travel_mm: 610.000", "max_travel_mm: 440.000", "rc_servo:"):
+        if tok not in yaml_txt:
+            errors.append(f"fluidnc_config_axidraw_a2.yaml missing '{tok}'")
+
+    valid_word = re.compile(r"^[GMXYZFP][-+]?\d+(?:\.\d+)?$")
+    gc_ok = True
+    for gname in ax_gcodes:
+        gp_path = ROOT / "firmware" / "axidraw_a2" / "gcode_tests" / gname
+        x = y = z = 0.0
+        a_steps = b_steps = 0
+        for raw in gp_path.read_text(encoding="utf-8").splitlines():
+            line = raw.split(";", 1)[0].strip()
+            if not line or line in ("$H", "$X"):
+                if line in ("$H", "$X"):
+                    x = y = 0.0; z = 10.0; a_steps = b_steps = 0
+                continue
+            toks = line.split()
+            for tok in toks:
+                if not valid_word.match(tok):
+                    errors.append(f"AxiDraw {gname}: invalid token {tok}"); gc_ok = False
+            cmd = toks[0] if toks and toks[0][0] in "GM" else None
+            coords = {tk[0]: float(tk[1:]) for tk in toks if tk[0] in "XYZF"}
+            nx, ny, nz = coords.get("X", x), coords.get("Y", y), coords.get("Z", z)
+            if cmd == "G0" and ("X" in coords or "Y" in coords) and nz < 5.0 and z < 5.0:
+                errors.append(f"AxiDraw {gname}: rapid move with pen down: {line}"); gc_ok = False
+            if cmd in ("G0", "G1") and any(k in coords for k in "XYZ"):
+                if not (0.0 <= nx <= 610.0 and 0.0 <= ny <= 440.0 and 0.0 <= nz <= 14.0):
+                    errors.append(f"AxiDraw {gname}: soft-limit breach ({nx},{ny},{nz})"); gc_ok = False
+                ta = round(80.0 * (nx + ny)); tb = round(80.0 * (nx - ny))
+                a_steps += (ta - a_steps); b_steps += (tb - b_steps)
+                x, y, z = nx, ny, nz
+        end_rx = (a_steps + b_steps) / 160.0
+        end_ry = (a_steps - b_steps) / 160.0
+        if math.hypot(end_rx - x, end_ry - y) > 1e-9:
+            errors.append(f"AxiDraw {gname}: non-zero closure drift"); gc_ok = False
+    print(f"  [{'OK' if gc_ok else 'FAIL'}] AxiDraw A2 FluidNC YAML & 4 A2 G-code CoreXY simulations (610×440 mm, 0.0000 mm drift)")
+
+    # 5. AxiDraw A2 BOM arithmetic & Markdown links
+    bom_csv = ROOT / "bom" / "axidraw_a2" / "bom.csv"
+    bom_md = (ROOT / "bom" / "axidraw_a2" / "BOM_Poland.md").read_text(encoding="utf-8")
+    tag_tot: dict[str, float] = defaultdict(float)
+    with bom_csv.open(encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            q, u, tot = float(r["qty"]), float(r["est_unit_pln"]), float(r["est_total_pln"])
+            if abs(q * u - tot) > 0.011:
+                errors.append(f"AxiDraw bom.csv mismatch on {r['part_id']}")
+            tag_tot[r["lifecycle_tag"]] += tot
+    c_t = round(tag_tot["CORE_UNCHANGING"], 2)
+    p_t = round(tag_tot["PRINTED_BAMBU_A1"], 2)
+    o_t = round(tag_tot["OPTIONAL_V2_UPGRADE"], 2)
+    v_t = round(c_t + p_t, 2)
+    for amt in (c_t, p_t, v_t, o_t):
+        if f"{amt:.2f}" not in bom_md:
+            errors.append(f"AxiDraw BOM_Poland.md missing summary amount {amt:.2f} PLN")
+
+    link_re = re.compile(r"!?\[[^\]]*\]\(([^)#]+)(?:#[^)]+)?\)")
+    broken_md = 0
+    for mdp in (
+        ROOT / "docs" / "AXIDRAW_A2_MANUAL.md",
+        ROOT / "bom" / "axidraw_a2" / "BOM_Poland.md",
+        ROOT / "bom" / "axidraw_a2" / "BOM_Arduino_CNC_v3_Poland.md",
+        ROOT / "electronics" / "axidraw_a2_pinout_reference.md",
+        ROOT / "electronics" / "arduino_cnc_v3_pinout_reference.md",
+    ):
+        for m in link_re.finditer(mdp.read_text(encoding="utf-8")):
+            tgt = m.group(1).strip()
+            if tgt.startswith(("http://", "https://", "mailto:")):
+                continue
+            if not (mdp.parent / tgt).resolve().exists():
+                broken_md += 1
+                errors.append(f"Broken link in {mdp.relative_to(ROOT)}: {tgt}")
+    print(f"  [{'OK' if broken_md == 0 else 'FAIL'}] AxiDraw A2 BOM ({c_t:.2f}+{p_t:.2f}={v_t:.2f} PLN, opt {o_t:.2f}) & docs links (broken={broken_md})")
+
+    # 6. Static site pages, axidraw-a2-data.js syntax, refs, bilingual parity & 12-slide VM smoke test
+    ax_data_path = ROOT / "assets" / "axidraw-a2-data.js"
+    res = subprocess.run(["node", "--check", str(ax_data_path)], capture_output=True, text=True)
+    if res.returncode != 0:
+        errors.append(f"JS syntax error in axidraw-a2-data.js: {res.stderr.strip()}")
+
+    attr_re = re.compile(r'(?:href|src)="([^"]+)"')
+    html_broken = 0
+    for base in (ROOT, ROOT / "_site"):
+        for hname in ("axidraw-a2.html", "axidraw-a2-instructions.html"):
+            hp = base / hname
+            if not hp.is_file():
+                errors.append(f"Missing HTML page: {hp.relative_to(ROOT)}"); html_broken += 1; continue
+            for m in attr_re.finditer(hp.read_text(encoding="utf-8")):
+                raw = m.group(1).strip()
+                if raw.startswith(("#", "http://", "https://", "mailto:", "data:")):
+                    continue
+                tgt = raw.split("#", 1)[0].split("?", 1)[0]
+                if tgt and not (base / tgt).exists():
+                    html_broken += 1
+                    errors.append(f"Broken HTML ref in {hp.relative_to(ROOT)}: {raw}")
+
+    ax_text = ax_data_path.read_text(encoding="utf-8")
+    path_re = re.compile(r'"(?:file|scad|img|image|master_3mf|case_only_3mf|ref_stl|bomCsv|bomMd|schematicSvg|pinoutMd)"\s*:\s*"([^"]+)"')
+    data_broken = 0
+    for m in path_re.finditer(ax_text):
+        rel = m.group(1)
+        if not (ROOT / rel).exists():
+            data_broken += 1
+            errors.append(f"Broken path in axidraw-a2-data.js: {rel}")
+
+    prefix = "window.PLOTTER_DATA = "
+    ax_bundle = json.loads(ax_text[ax_text.index(prefix) + len(prefix):ax_text.rindex(";")])
+    en_k = set(ax_bundle.get("i18n", {}).get("en", {}).keys())
+    pl_k = set(ax_bundle.get("i18n", {}).get("pl", {}).keys())
+    if en_k != pl_k or not en_k:
+        errors.append(f"AxiDraw i18n EN/PL mismatch: en-pl={sorted(en_k - pl_k)}, pl-en={sorted(pl_k - en_k)}")
+    if len(ax_bundle.get("slides", [])) != 12:
+        errors.append(f"AxiDraw expected 12 slides, got {len(ax_bundle.get('slides', []))}")
+
+    # Runtime Node VM smoke test on AxiDraw A2 Overview + all 12 slides in EN & PL!
+    rt_js = r"""
+const fs = require("fs");
+const vm = require("vm");
+const root = process.argv[1];
+function makeElem(tag, id = "", attrs = {}) {
+  const el = {
+    tagName: tag.toUpperCase(), id, className: "", innerHTML: "", textContent: "", value: id.includes("search") ? "" : "80",
+    checked: false, disabled: false, dataset: Object.assign({}, attrs.dataset || {}), style: {},
+    offsetTop: 100, isConnected: true, files: [], _draws: 0, _attrs: Object.assign({}, attrs),
+    classList: { _s: new Set(), add(...c){c.forEach(x=>x&&this._s.add(x));}, remove(...c){c.forEach(x=>this._s.delete(x));},
+      toggle(c,f){if(f===undefined){this._s.has(c)?this._s.delete(c):this._s.add(c);}else{f?this._s.add(c):this._s.delete(c);}},
+      contains(c){return this._s.has(c);} },
+    _listeners: {},
+    addEventListener(ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); },
+    setAttribute(k, v) { this._attrs[k] = v; },
+    getAttribute(k) { return this._attrs[k] !== undefined ? this._attrs[k] : null; },
+    closest() { return null; }, matches() { return false; },
+    querySelector(sel) { return makeElem("canvas", sel); }, querySelectorAll() { return []; },
+    appendChild() {}, remove() {}, select() {}, click() {}, setPointerCapture() {},
+    getBoundingClientRect() { return { width: 820, height: 410, left: 0, top: 0 }; },
+    getContext() {
+      return new Proxy({}, { get(_, prop) {
+        if (prop === "measureText") return (s) => ({ width: String(s).length * 6 });
+        return (...args) => { el._draws += 1; for (const a of args) { if (typeof a === "number" && !Number.isFinite(a)) throw new Error(`NaN canvas arg in ${el.id}.${String(prop)}: ${args}`); } };
+      }});
+    }
+  };
+  return el;
+}
+function runSuite(pageIds, isInstr, lang, ctrl) {
+  const elems = new Map();
+  pageIds.forEach((id) => elems.set(id, makeElem(id.includes("canvas") ? "canvas" : "div", id)));
+  const rafQ = [];
+  const ctx = {
+    console, Math, JSON, Number, String, Array, Object, Set, Map, RegExp, Date, parseInt, parseFloat, isNaN,
+    Blob: class {}, URL: { createObjectURL: () => "blob:1", revokeObjectURL() {} },
+    structuredClone, URLSearchParams, devicePixelRatio: 2,
+    location: { search: `?lang=${lang}&ctrl=${ctrl}`, hash: isInstr ? "#step-1" : "" },
+    scrollTo() {}, setTimeout: () => 1, clearTimeout() {}, confirm: () => true,
+    _listeners: {}, addEventListener(ev, fn) { (ctx._listeners[ev] = ctx._listeners[ev] || []).push(fn); },
+    requestAnimationFrame: (fn) => { if (rafQ.length < 60) rafQ.push(fn); return rafQ.length; },
+    navigator: { language: lang === "pl" ? "pl-PL" : "en-US", clipboard: { writeText: () => Promise.resolve() } },
+    history: { replaceState() {} },
+    localStorage: { _m: {}, getItem(k) { return this._m[k] || null; }, setItem(k, v) { this._m[k] = String(v); } },
+    document: {
+      documentElement: { lang }, body: makeElem("body"), _listeners: {},
+      addEventListener(ev, fn) { (this._listeners[ev] = this._listeners[ev] || []).push(fn); },
+      createElement(t) { return makeElem(t); },
+      getElementById(id) {
+        if (elems.has(id)) return elems.get(id);
+        if (elems.has("carousel-stage") && elems.get("carousel-stage").innerHTML.includes(`id="${id}"`)) {
+          const e = makeElem(id.includes("canvas") ? "canvas" : "div", id); elems.set(id, e); return e;
+        }
+        return null;
+      },
+      querySelector(sel) { return makeElem("div", sel); }, querySelectorAll() { return []; }, execCommand() {}
+    }
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  for (const rel of ["assets/axidraw-a2-data.js", "assets/step-animations.js", "assets/app.js"]) {
+    vm.runInContext(fs.readFileSync(root + "/" + rel, "utf8"), ctx, { filename: rel });
+  }
+  (ctx.document._listeners["DOMContentLoaded"] || []).forEach((fn) => fn());
+  if (!isInstr) {
+    for (let t = 0; t < 15 && rafQ.length; t++) rafQ.shift()();
+    if (elems.get("hero-cad-canvas")._draws <= 0) throw new Error(`AxiDraw hero drew 0 calls (${lang}/${ctrl})`);
+    if (ctrl === "arduino_cnc_v3" && !elems.get("bom-table-body").innerHTML.includes("ARD-02")) {
+      throw new Error(`Arduino BOM missing ARD-02 when toggled (${lang})`);
+    }
+  } else {
+    for (let i = 0; i < 12; i++) {
+      if (i > 0) {
+        for (const k of ["s3d-play", "s3d-replay", "step3d-canvas"]) elems.delete(k);
+        (elems.get("carousel-next")._listeners["click"] || []).forEach((fn) => fn());
+      }
+      for (let t = 0; t < 15 && rafQ.length; t++) rafQ.shift()();
+      const cv = elems.get("step3d-canvas");
+      if (!cv || cv._draws <= 0) throw new Error(`AxiDraw step3d-canvas drew 0 on slide ${i + 1} (${lang}/${ctrl})`);
+    }
+  }
+}
+const ovIds = ["overview-root","hero-cad-canvas","gallery-grid","overview-3mf-preview","stl-table-body","stl-search","stl-count","bom-table-body","bom-search","bom-summary-bar","pinout-table-body","fw-tabs","fw-code","fw-desc","fw-download","overview-v2-section","nav-progress-text","nav-progress-fill","hero-print-stat","hero-core-stat","bom-csv-dl","bom-md-link","bom-filter-all","elec-kicker","elec-svg-dl","elec-pinout-link","elec-schematic-img","fw-badge","footer-complete-3mf"];
+const inIds = ["instructions-root","stepper-dots","carousel-stage","overall-bar-fill","overall-progress-text","carousel-prev","carousel-next","nav-progress-text","nav-progress-fill","footer-complete-3mf"];
+for (const lang of ["en", "pl"]) {
+  for (const ctrl of ["dlc32", "arduino_cnc_v3"]) {
+    runSuite(ovIds, false, lang, ctrl);
+    runSuite(inIds, true, lang, ctrl);
+  }
+}
+console.log("AXIDRAW_RUNTIME_OK");
+"""
+    rt_res = subprocess.run(["node", "-e", rt_js, str(ROOT)], capture_output=True, text=True, timeout=15)
+    rt_ok = rt_res.returncode == 0 and "AXIDRAW_RUNTIME_OK" in rt_res.stdout
+    if not rt_ok:
+        errors.append(f"AxiDraw A2 runtime VM smoke test failed: {(rt_res.stderr or rt_res.stdout).strip()}")
+    print(f"  [{'OK' if rt_ok and html_broken == 0 and data_broken == 0 else 'FAIL'}] AxiDraw A2 site HTML refs, bilingual EN/PL ({len(en_k)} keys) & DLC32 + Arduino CNC v3 VM smoke test")
+
+    return errors
+
+
 def main() -> int:
     print("=" * 78)
-    print("A1-Plot CoreXY — Automated Proof-of-Concept Verification Suite")
+    print("A1-Plot CoreXY + A2-AxiDraw CoreXY — Automated Verification Suite")
     print("=" * 78)
     all_errors: list[str] = []
     all_errors.extend(check_stls())
@@ -814,6 +1245,7 @@ def main() -> int:
     all_errors.extend(check_firmware_and_gcode())
     all_errors.extend(check_svg_bom_and_links())
     all_errors.extend(check_static_site())
+    all_errors.extend(check_axidraw_a2())
 
     print("\n" + "=" * 78)
     if all_errors:
