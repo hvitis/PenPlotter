@@ -3,7 +3,8 @@
 Automated Proof-of-Concept Engineering Verification Suite for A1-Plot CoreXY.
 
 Checks:
-  1. All 18 standalone STLs + 3 arranged Bambu Lab A1 build-plate STLs:
+  1. All 18 standalone STLs + 2 tightly packed Bambu Lab A1 build-plate STLs
+     + 3 Bambu Studio .3mf archives (valid ZIP, XML, embedded PNGs, 0 overlaps):
      - Valid non-empty ASCII or binary STL
      - Finite vertices, zero degenerate zero-area triangles
      - Strict watertight 2-manifold edge pairing (every directed edge matched by opposite)
@@ -25,12 +26,14 @@ Zero external dependencies (Python 3 standard library only).
 from __future__ import annotations
 
 import csv
+import json
 import math
 import os
 import re
 import struct
 import subprocess
 import sys
+import zipfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -58,9 +61,14 @@ STANDALONE_STLS = [
 ]
 
 PLATE_STLS = [
-    "plate_1_structural.stl",
-    "plate_2_motion_and_tools.stl",
-    "plate_3_electronics_case.stl",
+    "plate_1_tight.stl",
+    "plate_2_tight.stl",
+]
+
+THREEMF_FILES = [
+    "A1_Plot_CoreXY_Complete_A1_PETG.3mf",
+    "Plate_1_A1_PETG.3mf",
+    "Plate_2_A1_PETG.3mf",
 ]
 
 GCODE_FILES = [
@@ -199,57 +207,25 @@ def check_stls() -> list[str]:
             f"size={dx:5.1f}x{dy:5.1f}x{dz:4.1f} mm  zmin={min_z:5.2f}  unmatched={unmatched}"
         )
 
-    # Also check non-overlapping XY layout on each plate using OpenSCAD plate source coordinates
-    plate_src = (ROOT / "cad" / "print_plates_bambu_a1.scad").read_text(encoding="utf-8")
-    # Programmatically check pairwise bounding-box clearance for Plate 1, 2, 3 using exact STL extents
-    def stl_bbox(fn: str) -> tuple[float, float, float, float]:
-        tris = load_stl_triangles(stl_dir / fn)
-        xs = [v[0] for t in tris for v in t]
-        ys = [v[1] for t in tris for v in t]
-        return min(xs), max(xs), min(ys), max(ys)
-
-    def place_bbox(fn: str, tx: float, ty: float, rot_deg: int = 0) -> tuple[float, float, float, float]:
-        x0, x1, y0, y1 = stl_bbox(fn)
-        pts = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-        rad = math.radians(rot_deg)
-        c, s = math.cos(rad), math.sin(rad)
-        rpts = [(px * c - py * s + tx, px * s + py * c + ty) for px, py in pts]
-        return (min(p[0] for p in rpts), max(p[0] for p in rpts),
-                min(p[1] for p in rpts), max(p[1] for p in rpts))
-
-    plates_layout = {
-        "plate_1_structural": [
-            ("corner_motor_left.stl",  34,  62,   0),
-            ("corner_motor_right.stl", 222, 62,   0),
-            ("corner_idler_left.stl",  34, 114,   0),
-            ("corner_idler_right.stl", 222, 114,  0),
-            ("y_carriage_left.stl",    78, 206,  90),
-            ("y_carriage_right.stl",   178, 206, -90),
-        ],
-        "plate_2_motion_and_tools": [
-            ("x_carriage.stl",                 54,  52, 0),
-            ("z_slider_kinematic.stl",        142,  46, 0),
-            ("servo_lift_cam.stl",            214,  48, 0),
-            ("toolhead_pen_vertical.stl",      50, 122, 0),
-            ("pen_clamp_thumbwheel.stl",      112, 138, 0),
-            ("toolhead_pen_angled_45_60.stl", 174, 120, 0),
-            ("pen_height_jig.stl",             58, 208, 0),
-            ("v2_pen_dock_slot_poc.stl",      148, 194, 0),
-            ("v2_pen_collar_puck.stl",        218, 212, 0),
-        ],
-        "plate_3_electronics_case": [
-            ("electronics_case_base.stl",  72,  86,  0),
-            ("electronics_case_lid.stl",  196,  76, 90),
-            ("paper_corner_guide.stl",     34, 186,  0),
-            ("paper_corner_guide.stl",     90, 186,  0),
-            ("paper_corner_guide.stl",    146, 186,  0),
-            ("paper_corner_guide.stl",    202, 186,  0),
-        ],
-    }
-
-    assert "plate_1_structural" in plate_src
-    for pname, items in plates_layout.items():
-        boxes = [(fn, place_bbox(fn, tx, ty, rot)) for fn, tx, ty, rot in items]
+    # Check non-overlapping XY layout & bed bounds from plates_manifest.json (single source of truth)
+    manifest_path = ROOT / "cad" / "bambu_a1" / "plates_manifest.json"
+    if not manifest_path.is_file():
+        errors.append(f"Missing plates manifest: {manifest_path}")
+        return errors
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    total_instances = 0
+    for plate in manifest.get("plates", []):
+        pname = f"plate_{plate['plate']}_tight"
+        parts = plate.get("parts", [])
+        total_instances += len(parts)
+        boxes = []
+        for part in parts:
+            ax0, ay0 = float(part["x0"]), float(part["y0"])
+            ax1, ay1 = ax0 + float(part["w"]), ay0 + float(part["h"])
+            az1 = float(part["z"])
+            if ax0 < 0.0 or ay0 < 0.0 or ax1 > 256.0 or ay1 > 256.0 or az1 > 256.0:
+                errors.append(f"{pname}: {part['name']} exceeds A1 [0..256]^3 bed")
+            boxes.append((part["name"], (ax0, ax1, ay0, ay1)))
         min_gap = math.inf
         overlaps = 0
         for i in range(len(boxes)):
@@ -264,6 +240,42 @@ def check_stls() -> list[str]:
                 else:
                     min_gap = min(min_gap, max(gap_x, gap_y))
         print(f"  [{'OK' if overlaps == 0 else 'FAIL'}] {pname:30s} parts={len(boxes)}  min_clearance={min_gap:.1f} mm  overlaps={overlaps}")
+
+    if total_instances != 21:
+        errors.append(f"plates_manifest.json expected 21 total part instances, got {total_instances}")
+    else:
+        print(f"  [OK] plates_manifest.json           total_instances={total_instances}  total_g={manifest.get('total_grams_petg')}")
+
+    # Validate all 3 Bambu Studio .3mf ZIP archives, internal XML, and embedded thumbnails
+    bambu_dir = ROOT / "cad" / "bambu_a1"
+    for fn in THREEMF_FILES:
+        zp = bambu_dir / fn
+        if not zp.is_file() or zp.stat().st_size == 0:
+            errors.append(f"Missing or empty .3mf file: {zp.relative_to(ROOT)}")
+            continue
+        try:
+            with zipfile.ZipFile(zp, "r") as zf:
+                names = set(zf.namelist())
+                req_entries = {
+                    "[Content_Types].xml",
+                    "3D/3dmodel.model",
+                    "Metadata/model_settings.config",
+                    "Metadata/project_settings.config",
+                }
+                missing = sorted(req_entries - names)
+                if missing:
+                    errors.append(f"{fn}: missing archive entries {missing}")
+                pngs = [n for n in names if n.lower().endswith(".png") and zf.getinfo(n).file_size > 1000]
+                if not pngs:
+                    errors.append(f"{fn}: missing non-empty embedded plate PNG thumbnail")
+                for entry in ("[Content_Types].xml", "3D/3dmodel.model", "Metadata/model_settings.config"):
+                    if entry in names:
+                        res = subprocess.run(["xmllint", "--noout", "-"], input=zf.read(entry), capture_output=True)
+                        if res.returncode != 0:
+                            errors.append(f"{fn}:{entry} invalid XML: {res.stderr.decode(errors='replace').strip()}")
+                print(f"  [OK] {fn:36s} size={zp.stat().st_size/1024:5.1f} KB  entries={len(names):2d}  pngs={len(pngs)}")
+        except zipfile.BadZipFile as exc:
+            errors.append(f"{fn}: corrupt zip archive ({exc})")
 
     return errors
 
@@ -494,53 +506,70 @@ def check_svg_bom_and_links() -> list[str]:
 
 
 def check_static_site() -> list[str]:
-    print("\n[5/5] Checking Static GitHub Pages Site, JS Syntax & Asset Integrity")
+    print("\n[5/5] Checking Static GitHub Pages Build, JS Syntax, Bilingual Parity & Assets")
     errors: list[str] = []
 
     required = [
         ROOT / ".nojekyll",
+        ROOT / ".github" / "workflows" / "pages.yml",
+        ROOT / "package.json",
+        ROOT / "serve.sh",
+        ROOT / "scripts" / "build_site.py",
+        ROOT / "scripts" / "serve.py",
         ROOT / "index.html",
         ROOT / "instructions.html",
         ROOT / "assets" / "styles.css",
         ROOT / "assets" / "plotter-data.js",
+        ROOT / "assets" / "step-animations.js",
         ROOT / "assets" / "app.js",
+        ROOT / "_site" / "index.html",
+        ROOT / "_site" / "instructions.html",
+        ROOT / "_site" / "assets" / "plotter-data.js",
+        ROOT / "_site" / "assets" / "step-animations.js",
+        ROOT / "_site" / "assets" / "app.js",
     ]
+    req_ok = True
     for p in required:
         if not p.is_file() or (p.name != ".nojekyll" and p.stat().st_size == 0):
+            req_ok = False
             errors.append(f"Missing or empty static site file: {p.relative_to(ROOT)}")
-    print(f"  [{'OK' if not errors else 'FAIL'}] Required static site files present ({len(required)})")
+    print(f"  [{'OK' if req_ok else 'FAIL'}] Required static site & CI files present ({len(required)})")
 
-    # JS syntax checks with node --check
+    # JS syntax checks with node --check on all 3 JS bundles
     js_ok = True
-    for js_rel in ("assets/plotter-data.js", "assets/app.js"):
+    for js_rel in ("assets/plotter-data.js", "assets/step-animations.js", "assets/app.js"):
         res = subprocess.run(["node", "--check", str(ROOT / js_rel)], capture_output=True, text=True)
         if res.returncode != 0:
             js_ok = False
             errors.append(f"JS syntax error in {js_rel}: {res.stderr.strip()}")
-    print(f"  [{'OK' if js_ok else 'FAIL'}] node --check passed on plotter-data.js & app.js")
+    print(f"  [{'OK' if js_ok else 'FAIL'}] node --check passed on plotter-data.js, step-animations.js & app.js")
 
-    # Validate local href/src references in HTML pages
+    # Validate local href/src references in HTML pages (root and _site)
     attr_re = re.compile(r'(?:href|src)="([^"]+)"')
     html_refs = 0
     html_broken = 0
-    for html_name in ("index.html", "instructions.html"):
-        text = (ROOT / html_name).read_text(encoding="utf-8")
-        for m in attr_re.finditer(text):
-            raw = m.group(1).strip()
-            if raw.startswith(("#", "http://", "https://", "mailto:", "data:")):
+    for base in (ROOT, ROOT / "_site"):
+        for html_name in ("index.html", "instructions.html"):
+            hp = base / html_name
+            if not hp.is_file():
                 continue
-            target = raw.split("#", 1)[0].split("?", 1)[0]
-            if not target:
-                continue
-            html_refs += 1
-            if not (ROOT / target).exists():
-                html_broken += 1
-                errors.append(f"Broken HTML ref in {html_name}: {raw}")
-    print(f"  [{'OK' if html_broken == 0 else 'FAIL'}] HTML local href/src checked={html_refs}  broken={html_broken}")
+            text = hp.read_text(encoding="utf-8")
+            for m in attr_re.finditer(text):
+                raw = m.group(1).strip()
+                if raw.startswith(("#", "http://", "https://", "mailto:", "data:")):
+                    continue
+                target = raw.split("#", 1)[0].split("?", 1)[0]
+                if not target:
+                    continue
+                html_refs += 1
+                if not (base / target).exists():
+                    html_broken += 1
+                    errors.append(f"Broken HTML ref in {hp.relative_to(ROOT)}: {raw}")
+    print(f"  [{'OK' if html_broken == 0 else 'FAIL'}] HTML local href/src checked={html_refs} (root + _site)  broken={html_broken}")
 
     # Validate asset paths embedded in assets/plotter-data.js JSON bundle
     data_text = (ROOT / "assets" / "plotter-data.js").read_text(encoding="utf-8")
-    path_re = re.compile(r'"(?:file|scad|img|image)"\s*:\s*"([^"]+)"')
+    path_re = re.compile(r'"(?:file|scad|img|image|master_3mf)"\s*:\s*"([^"]+)"')
     data_refs = 0
     data_broken = 0
     for m in path_re.finditer(data_text):
@@ -551,7 +580,48 @@ def check_static_site() -> list[str]:
             errors.append(f"Broken path in plotter-data.js: {rel}")
     print(f"  [{'OK' if data_broken == 0 else 'FAIL'}] plotter-data.js asset paths checked={data_refs}  broken={data_broken}")
 
-    # Verify localStorage, carousel arrows, all 25 BOM IDs, and all 21 STL filenames
+    # Parse window.PLOTTER_DATA JSON object to verify bilingual EN/PL parity, goals, harnesses & v2Upgrade
+    prefix = "window.PLOTTER_DATA = "
+    start_idx = data_text.index(prefix) + len(prefix)
+    end_idx = data_text.rindex(";")
+    bundle = json.loads(data_text[start_idx:end_idx])
+
+    i18n_en = set(bundle.get("i18n", {}).get("en", {}).keys())
+    i18n_pl = set(bundle.get("i18n", {}).get("pl", {}).keys())
+    if i18n_en != i18n_pl or not i18n_en:
+        errors.append(f"i18n EN/PL key mismatch: en-pl={sorted(i18n_en - i18n_pl)}, pl-en={sorted(i18n_pl - i18n_en)}")
+
+    slides = bundle.get("slides", [])
+    if len(slides) != 12:
+        errors.append(f"Expected 12 slides in plotter-data.js, got {len(slides)}")
+    for sl in slides:
+        for field in ("title", "titlePl", "summary", "summaryPl", "stepGoal", "stepGoalPl", "animPhases"):
+            if not sl.get(field):
+                errors.append(f"Slide {sl.get('id')} missing required field '{field}'")
+        for it in sl.get("items", []):
+            for field in ("title", "titlePl", "goal", "goalPl"):
+                if not it.get(field):
+                    errors.append(f"Slide {sl.get('id')} item {it.get('id')} missing '{field}'")
+
+    harnesses = bundle.get("wiringHarnesses", [])
+    wire_count = sum(len(h.get("wires", [])) for h in harnesses)
+    if len(harnesses) != 8 or wire_count != 28:
+        errors.append(f"Expected 8 wiring harnesses / 28 schedule entries (19 wires + 4 USB + 5 driver/jumper), got {len(harnesses)} / {wire_count}")
+
+    v2 = bundle.get("v2Upgrade", {})
+    for field in ("comparison", "unchanged", "changed", "whatsNew"):
+        if not v2.get(field):
+            errors.append(f"v2Upgrade missing section '{field}'")
+
+    if not bundle.get("bambu3mf", {}).get("plates"):
+        errors.append("plotter-data.js missing bambu3mf.plates")
+
+    print(
+        f"  [{'OK' if not errors else 'CHECK'}] Bilingual EN/PL ({len(i18n_en)} keys), "
+        f"{len(slides)} slides w/ goals+anims, {len(harnesses)} harnesses ({wire_count} wires), v2Upgrade"
+    )
+
+    # Verify localStorage, carousel arrows, all 25 BOM IDs, all 20 STLs & 3 .3mf filenames
     app_text = (ROOT / "assets" / "app.js").read_text(encoding="utf-8")
     instr_text = (ROOT / "instructions.html").read_text(encoding="utf-8")
     for label, cond in [
@@ -567,11 +637,17 @@ def check_static_site() -> list[str]:
             if f'"{r["part_id"]}"' not in data_text:
                 missing_bom.append(r["part_id"])
     missing_stls = [fn for fn in (STANDALONE_STLS + PLATE_STLS) if fn not in data_text]
+    missing_3mf = [fn for fn in THREEMF_FILES if fn not in data_text]
     if missing_bom:
         errors.append(f"Missing BOM IDs in plotter-data.js: {missing_bom}")
     if missing_stls:
         errors.append(f"Missing STLs in plotter-data.js: {missing_stls}")
-    print(f"  [{'OK' if not missing_bom and not missing_stls else 'FAIL'}] Bundle parity: BOM missing={len(missing_bom)}, STLs missing={len(missing_stls)}")
+    if missing_3mf:
+        errors.append(f"Missing .3mf files in plotter-data.js: {missing_3mf}")
+    print(
+        f"  [{'OK' if not missing_bom and not missing_stls and not missing_3mf else 'FAIL'}] "
+        f"Bundle parity: BOM missing={len(missing_bom)}, STLs missing={len(missing_stls)}, .3mf missing={len(missing_3mf)}"
+    )
 
     return errors
 

@@ -1,0 +1,13 @@
+{
+  "name": "a1-plot-corexy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A1-Plot CoreXY DIY Bambu Lab A1 Pen Plotter — GitHub Pages static site build, serve, and engineering verification scripts.",
+  "scripts": {
+    "build": "python3 scripts/build_site.py",
+    "serve": "python3 scripts/serve.py --build --port 8000",
+    "verify": "python3 tests/verify_poc.py",
+    "pack:3mf": "python3 cad/pack_bambu_3mf.py",
+    "check:js": "node --check assets/plotter-data.js && node --check assets/step-animations.js && node --check assets/app.js"
+  }
+}

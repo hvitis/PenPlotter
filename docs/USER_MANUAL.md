@@ -10,7 +10,7 @@
 
 1. [Architecture, Immutable Core Boundary & Safety](#1-architecture-immutable-core-boundary--safety)
 2. [Sourcing Guide (Poland)](#2-sourcing-guide-poland)
-3. [Printing on Bambu Lab A1 (3 Zero-Support Plates)](#3-printing-on-bambu-lab-a1-3-zero-support-plates)
+3. [Printing on Bambu Lab A1 (2 Tightly Packed `.3mf` Plates)](#3-printing-on-bambu-lab-a1-2-tightly-packed-3mf-plates)
 4. [Step-by-Step Mechanical Assembly](#4-step-by-step-mechanical-assembly)
 5. [Electronics Wiring & TMC2209 Calibration](#5-electronics-wiring--tmc2209-calibration)
 6. [Flashing FluidNC GRBL & First Homing Test](#6-flashing-fluidnc-grbl--first-homing-test)
@@ -29,7 +29,7 @@ This design enforces a strict separation between **unchanging bought hardware** 
   - Motion: `9 × POM V-wheels` (`625ZZ` bearings + `3 ×` eccentric spacers), `2 × NEMA 17 17HS4401`, stacked orthogonal dual-plane **CoreXY** (`Belt A` at `Z = 62 mm`, `Belt B` at `Z = 70 mm` — `2.0 mm` vertical air gap, zero crossings, `3.0 mm` above the `600 mm` X-bridge!).
   - Z-Lifter: Stationary **MG90S metal-gear micro servo** + twin fixed `6 × 80 mm` hardened steel shafts + `2 × LM6UU` bearings.
   - Controller & Power: **MKS DLC32 v2.1 (ESP32 FluidNC GRBL)** + `2 × TMC2209` (leaving the **3rd `Z` driver socket empty** for future v3 rotary/turret expansion), powered by a sealed CE **230–240V AC → 12V 5A DC brick**.
-- **Iteratable 3D-Printed Parts (`PRINTED_BAMBU_A1` — ~580 g PETG)**
+- **Iteratable 3D-Printed Parts (`PRINTED_BAMBU_A1` — `653.4 g` real BambuStudio slice)**
   - You can freely refine and reprint the **involute Z-lift cam** (`servo_lift_cam.stl`), **kinematic V-dovetail pen holders**, **angled calligraphy cradles**, **passive magnetic pen dock slots**, or **electronics lid** without replacing a single bought screw, pulley, extrusion, or board.
 
 ![Top Orthographic View — Orthogonal Stacked CoreXY Belts](images/poc_assembly_top_corexy.png)
@@ -50,9 +50,9 @@ Open the itemized shopping list in [BOM_Poland.md](../bom/BOM_Poland.md) or impo
 
 ---
 
-## 3. Printing on Bambu Lab A1 (3 Zero-Support Plates)
+## 3. Printing on Bambu Lab A1 (2 Tightly Packed `.3mf` Plates)
 
-Every STL in [`cad/stl/`](../cad/stl/) is pre-oriented flat on `Z = 0`, verified **watertight 2-manifold**, and designed with 45° chamfers for **0% support material**.
+Every STL in [`cad/stl/`](../cad/stl/) is pre-oriented flat on `Z = 0`, verified **watertight 2-manifold**, and tightly packed using MaxRects 2D packing (`4.0 mm` spacing, 90° Z-rotations allowed) onto **2 zero-support Bambu Studio `.3mf` plates**.
 
 ![Bambu Lab A1 Pre-Arranged 256 x 256 mm Build Plates](images/bambu_a1_print_plates.png)
 
@@ -60,24 +60,23 @@ Every STL in [`cad/stl/`](../cad/stl/) is pre-oriented flat on `Z = 0`, verified
 
 | Parameter | Recommended Value | Why |
 | --- | --- | --- |
-| **Filament** | **PETG Basic** (recommended) or stiff PLA+ | PETG resists motor heat (~45 °C) and screw creep on clamp collars |
-| **Nozzle / Layer Height** | `0.4 mm` nozzle / **`0.20 mm`** layer height | Crisp M3/M5 bore roundness & fast print (~7.5 h total) |
+| **Filament** | **Bambu PETG Basic** (recommended) or stiff PLA+ | PETG resists motor heat (~45 °C) and screw creep on clamp collars |
+| **Nozzle / Layer Height** | `0.4 mm` nozzle / **`0.20 mm` Strength** | Crisp M3/M5 bore roundness with stock A1 speeds (`inner 300 / infill 270 mm/s`) |
 | **Wall Loops / Infill** | **`4` wall loops**, **`25%` Gyroid** infill | Maximum rigidity around V-wheel eccentric bores & rail clamps |
 | **Top / Bottom Shells** | `5` top / `4` bottom layers | Flat bearing seats on carriage plates |
 | **Supports / Brim** | **OFF** (`None`) / **Auto-brim** off (outer brim optional on `servo_lift_cam`) | Every overhang is ≤ 45° or bridged clevis |
 | **Build Plate** | Textured PEI (`70 °C` PETG / `60 °C` PLA+) | Excellent first-layer adhesion, zero warping |
 | **Hole Compensation** | `X-Y hole compensation = +0.05 mm` (only if your PETG prints tight) | Test `LM6UU` and `6 mm` magnet fit on one small part first |
 
-### Plate-by-Plate Summary (Total: ~580 g PETG, ~8.5 hours)
+### Plate-by-Plate Summary (`653.4 g` PETG, `21` instances — fits in one 1 kg spool)
 
-- **Plate 1 — [`plate_1_structural.stl`](../cad/stl/plate_1_structural.stl)** (~385 g, ~5.3 h):
-  `corner_motor_left.stl`, `corner_motor_right.stl`, `corner_idler_left.stl`, `corner_idler_right.stl`, `y_carriage_left.stl`, `y_carriage_right.stl`
-- **Plate 2 — [`plate_2_motion_and_tools.stl`](../cad/stl/plate_2_motion_and_tools.stl)** (~110 g, ~1.8 h):
-  `x_carriage.stl`, `z_slider_kinematic.stl`, `servo_lift_cam.stl`, `toolhead_pen_vertical.stl`, `pen_clamp_thumbwheel.stl`, `toolhead_pen_angled_45_60.stl`, `pen_height_jig.stl`, `v2_pen_dock_slot_poc.stl`, `v2_pen_collar_puck.stl`
-- **Plate 3 — [`plate_3_electronics_case.stl`](../cad/stl/plate_3_electronics_case.stl)** (~85 g, ~1.4 h):
-  `electronics_case_base.stl`, `electronics_case_lid.stl`, `4 × paper_corner_guide.stl`
+- **Complete 2-Plate Project**: [`A1_Plot_CoreXY_Complete_A1_PETG.3mf`](../cad/bambu_a1/A1_Plot_CoreXY_Complete_A1_PETG.3mf) (`426.8 KB`, embeds bed preview PNGs & Bambu A1 PETG Strength profile)
+- **Plate 1 — [`Plate_1_A1_PETG.3mf`](../cad/bambu_a1/Plate_1_A1_PETG.3mf)** (`9` parts, `72.3%` area, **`320.95 g`**, **`19h 22m 0s`**, ref STL [`plate_1_tight.stl`](../cad/stl/plate_1_tight.stl)):
+  `electronics_case_base.stl`, `electronics_case_lid.stl`, `y_carriage_left.stl`, `y_carriage_right.stl`, `corner_idler_left.stl`, `toolhead_pen_angled_45_60.stl`, `v2_pen_collar_puck.stl`, `servo_lift_cam.stl`, `pen_clamp_thumbwheel.stl`
+- **Plate 2 — [`Plate_2_A1_PETG.3mf`](../cad/bambu_a1/Plate_2_A1_PETG.3mf)** (`12` parts, `55.8%` area, **`332.41 g`**, **`20h 18m 48s`**, ref STL [`plate_2_tight.stl`](../cad/stl/plate_2_tight.stl)):
+  `corner_motor_left.stl`, `corner_motor_right.stl`, `corner_idler_right.stl`, `x_carriage.stl`, `pen_height_jig.stl`, `4 × paper_corner_guide.stl`, `z_slider_kinematic.stl`, `v2_pen_dock_slot_poc.stl`, `toolhead_pen_vertical.stl`
 
-> All 18 individual part STLs live inside [`cad/stl/`](../cad/stl/) if you ever want to tweak and reprint a single iteratable part such as `servo_lift_cam.stl`.
+> All 18 individual part STLs live inside [`cad/stl/`](../cad/stl/) if you ever want to tweak and reprint a single iteratable part such as `servo_lift_cam.stl`. Use `python3 cad/pack_bambu_3mf.py` to repack and re-verify with the BambuStudio CLI.
 
 ---
 

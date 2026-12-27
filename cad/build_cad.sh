@@ -45,18 +45,18 @@ export_stl "electronics_case_lid.stl"      "parts/electronics_case.scad"      -D
 export_stl "v2_pen_dock_slot_poc.stl"      "parts/v2_pen_dock_slot.scad"      -D 'PART_MODE="dock"'
 export_stl "v2_pen_collar_puck.stl"        "parts/v2_pen_dock_slot.scad"      -D 'PART_MODE="puck"'
 
-# --- 3 Arranged Bambu Lab A1 (256x256x256 mm) Build Plate STLs ---
-export_stl "plate_1_structural.stl"        "print_plates_bambu_a1.scad"       -D 'PLATE=1'
-export_stl "plate_2_motion_and_tools.stl"  "print_plates_bambu_a1.scad"       -D 'PLATE=2'
-export_stl "plate_3_electronics_case.stl"  "print_plates_bambu_a1.scad"       -D 'PLATE=3'
+# --- 2 Tightly Packed Bambu Lab A1 (256x256x256 mm) Build Plate STLs + 3MFs ---
+python3 "${CAD_DIR}/pack_bambu_3mf.py"
+export_stl "plate_1_tight.stl" "print_plates_bambu_a1.scad" -D 'PLATE=1'
+export_stl "plate_2_tight.stl" "print_plates_bambu_a1.scad" -D 'PLATE=2'
 
-# --- 5 Proof-of-Concept Assembly & Print-Bed PNG Renders ---
+# --- 7 Proof-of-Concept Assembly & Print-Bed PNG Renders ---
 render_png() {
   local out_png="$1"
   local scad_file="$2"
   shift 2
   echo ">> Rendering PNG: ${out_png}"
-  "${OPENSCAD}" --backend=Manifold --imgsize=1600,1100 --colorscheme=Tomorrow \
+  "${OPENSCAD}" --backend=Manifold --imgsize=1600,1100 --colorscheme=ClearSky \
     -o "${IMG_DIR}/${out_png}" "$@" "${CAD_DIR}/${scad_file}"
 }
 
@@ -80,9 +80,16 @@ render_png "poc_v2_a2_multipen_upgrade.png" "assembly.scad" \
   --camera=600,-860,600,0,-40,28 \
   -D 'CONFIG_MODE="A2_V2"' -D 'PEN_ANGLE_MODE=1' -D 'HEAD_X=-35' -D 'HEAD_Y=-45' -D 'Z_LIFT=8'
 
+render_png "bambu_plate_1.png" "print_plates_bambu_a1.scad" \
+  --projection=o --viewall --autocenter \
+  --camera=128,128,900,128,128,0 -D 'PLATE=1'
+
+render_png "bambu_plate_2.png" "print_plates_bambu_a1.scad" \
+  --projection=o --viewall --autocenter \
+  --camera=128,128,900,128,128,0 -D 'PLATE=2'
+
 render_png "bambu_a1_print_plates.png" "print_plates_bambu_a1.scad" \
   --projection=o --viewall --autocenter \
-  --camera=413,128,900,413,128,0 \
-  -D 'PLATE=0'
+  --camera=268,128,900,268,128,0 -D 'PLATE=0'
 
-echo "ALL STL EXPORTS AND PNG RENDERS COMPLETED SUCCESSFULLY."
+echo "ALL STL EXPORTS, 3MF PACKAGES AND PNG RENDERS COMPLETED SUCCESSFULLY."

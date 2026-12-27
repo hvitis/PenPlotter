@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Step-by-Step Build Instructions — A1-Plot CoreXY</title>
-  <meta name="description" content="Interactive 12-page step-by-step carousel guide with localStorage checklists, calculators, Polish BOM sync, and Bambu Lab A1 STL downloads.">
+  <meta name="description" content="Interactive bilingual (PL/EN) 12-page carousel guide with slow 3D action animations, realistic in-plotter wiring, 3MF plate preview, and localStorage checklists.">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -12,38 +12,40 @@
     <div class="nav-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark">A1</span>
-        <span>A1-Plot CoreXY<span class="brand-sub">Interactive Build Guide</span></span>
+        <span>A1-Plot CoreXY<span class="brand-sub" data-i18n="brandSub">v1.0 POC · A3 → A2 · GRBL</span></span>
       </a>
 
       <nav class="nav-pages" aria-label="Primary navigation">
-        <a class="nav-tab" href="index.html">Overview (All-in-One)</a>
-        <a class="nav-tab active" href="instructions.html">Instructions ▸</a>
+        <a class="nav-tab" href="index.html" data-i18n="navOverview">Overview</a>
+        <a class="nav-tab active" href="instructions.html" data-i18n="navInstructions">Instructions ▸</a>
       </nav>
 
       <div class="nav-right">
-        <a class="progress-pill" href="index.html#bom" title="Synced with Overview BOM &amp; STL tables via localStorage">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        </div>
+        <a class="progress-pill" href="index.html#bom" title="Synced with Overview BOM &amp; .3mf checklist via localStorage">
           <span id="nav-progress-text">0/0 (0%)</span>
           <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
         </a>
-        <button class="icon-btn" id="theme-toggle" type="button">Light Mode</button>
       </div>
     </div>
   </header>
 
   <main class="container" id="instructions-root">
-    <!-- Top Progress Stepper + Utilities -->
     <section class="stepper-shell" aria-label="Build progress stepper">
       <div class="stepper-top">
         <div>
-          <span class="kicker" style="margin-bottom:2px;">Auto-Saved in Browser localStorage</span>
-          <h1 style="font-size:1.35rem;" id="overall-progress-text">0 of 0 tasks completed (0%)</h1>
+          <span class="kicker" style="margin-bottom:2px;">localStorage Auto-Save</span>
+          <h1 style="font-size:1.3rem;" id="overall-progress-text">0 / 0 (0%)</h1>
         </div>
         <div class="btn-row">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-next-incomplete">Next Incomplete Step</button>
-          <button type="button" class="btn btn-sm" id="btn-export-progress">Export JSON</button>
-          <button type="button" class="btn btn-sm" id="btn-import-progress">Import JSON</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-next-incomplete" data-i18n="nextIncomplete">Next Incomplete Step</button>
+          <button type="button" class="btn btn-sm" id="btn-export-progress" data-i18n="exportJson">Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-import-progress" data-i18n="importJson">Import JSON</button>
           <input type="file" id="input-import-progress" accept="application/json" style="display:none;">
-          <button type="button" class="btn btn-sm btn-danger" id="btn-reset-progress">Reset</button>
+          <button type="button" class="btn btn-sm btn-danger" id="btn-reset-progress" data-i18n="resetBtn">Reset</button>
         </div>
       </div>
 
@@ -54,7 +56,6 @@
       <div class="stepper-dots" id="stepper-dots"></div>
     </section>
 
-    <!-- Main Left/Right Arrow Carousel Stage -->
     <section class="carousel-shell" aria-label="Step-by-step instruction carousel">
       <button type="button" class="carousel-arrow-side" id="carousel-prev" aria-label="Previous instruction page">‹</button>
       <div id="carousel-stage"></div>
@@ -63,11 +64,12 @@
   </main>
 
   <footer class="site-footer">
-    <span><strong>A1-Plot CoreXY</strong> · Every checkbox, calculator input, current page &amp; note persists locally in your browser.</span>
-    <span><a href="index.html">← Back to All-in-One Overview</a> · <a href="docs/USER_MANUAL.md">Printable USER_MANUAL.md</a></span>
+    <span><strong>A1-Plot CoreXY</strong> · PL/EN · localStorage auto-save</span>
+    <span><a href="index.html">← Overview</a> · <a href="cad/bambu_a1/A1_Plot_CoreXY_Complete_A1_PETG.3mf" download>Complete .3mf</a> · <a href="docs/USER_MANUAL.md">USER_MANUAL.md</a></span>
   </footer>
 
   <script src="assets/plotter-data.js"></script>
+  <script src="assets/step-animations.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

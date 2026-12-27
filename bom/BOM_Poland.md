@@ -11,8 +11,8 @@ Machine-readable CSV copy: [bom.csv](bom.csv)
 | Build Stage | Lifecycle Tag | Estimated Cost (PLN) | Notes |
 | --- | --- | ---: | --- |
 | **Unchanging Bought Core Hardware** | `CORE_UNCHANGING` | **617.50 PLN** | 100% reused in A2 & multi-pen v2 upgrades |
-| **3D-Printed Parts (Consumed ~580 g PETG)** | `PRINTED_BAMBU_A1` | **31.90 PLN** | Buy a 1 kg PETG spool (~55.00 PLN) |
-| **Total v1 A3 POC (Material Cost)** | — | **649.40 PLN** | Out-of-pocket w/ full 1 kg spool: **672.50 PLN** |
+| **3D-Printed Parts (Real 3MF Slice ~653 g PETG)** | `PRINTED_BAMBU_A1` | **35.75 PLN** | Buy a 1 kg PETG spool (~55.00 PLN) |
+| **Total v1 A3 POC (Material Cost)** | — | **653.25 PLN** | Out-of-pocket w/ full 1 kg spool: **672.50 PLN** |
 | **Optional v2 A2 + 4-Pen Dock Upgrade** | `OPTIONAL_V2_UPGRADE` | **70.80 PLN** | Only swaps 2× Y-rails (500 → 800 mm) + dock magnets |
 
 > [!TIP]
@@ -44,15 +44,15 @@ Machine-readable CSV copy: [bom.csv](bom.csv)
 | `HW-18` | Fasteners | M5 Screws & 2020 T-Nuts Kit | `M5×10/16/25/35 mm` + hammer T-nuts | 1 kit | 26.00 | 26.00 | `nakrętki młoteczkowe M5 2020 zestaw śrub` |
 | `HW-19` | Fasteners | M3 & M2.5 Assortment Kit | `DIN 912` bolts + `DIN 934` hex nuts | 1 kit | 18.00 | 18.00 | `zestaw śrub M3 M2.5 nakrętki DIN 912` |
 | `HW-20` | Toolhead | Neodymium Disc Magnets | `6 × 3 mm`, `N35/N52` | 20 pcs | 0.90 | 18.00 | `magnes neodymowy 6x3mm N52` |
-| `HW-21` | Misc | Rubber Feet + Zip-Ties + Leads | Self-adhesive pads + `100 mm` ties + Dupont | 1 kit | 12.00 | 12.00 | `nóżki gumowe samoprzylepne opaski przewody` |
+| `HW-21` | Misc | Servo Extension + Endstop Leads + Feet & Zip-Ties | `1× 100 cm` 3-pin JR/Dupont ext (`130 cm` A2) + `2× 100 cm` 2-pin JST-XH + `20×3 mm` pads + zip-ties | 1 kit | 12.00 | 12.00 | `przedłużacz serwa JR 100cm przewód JST-XH 2pin nóżki gumowe` |
 
 ---
 
-## 2. Bambu Lab A1 Printable Filament (`PRINTED_BAMBU_A1` — 31.90 PLN consumed)
+## 2. Bambu Lab A1 Printable Filament (`PRINTED_BAMBU_A1` — 35.75 PLN consumed)
 
 | ID | Material | Specification | Qty | Unit PLN | Total PLN | Note |
 | --- | --- | --- | ---: | ---: | ---: | --- |
-| `PR-01` | PETG Basic `1.75 mm` | Orange/Black/Any stiff PETG (PLA+ OK) | 0.58 kg | 55.00 | 31.90 | ~580 g est. @ 4 walls + 25% gyroid across 3 A1 plates (`939.6 cm³` solid STL volume) |
+| `PR-01` | PETG Basic `1.75 mm` | Orange/Blue/Any stiff PETG (PLA+ OK) | 0.65 kg | 55.00 | 35.75 | `320.9 g + 332.4 g = 653.4 g` real BambuStudio CLI slice across **2 tight A1 `.3mf` plates** |
 
 ---
 

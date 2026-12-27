@@ -13,7 +13,8 @@ __pycache__/
 .venv/
 venv/
 
-# Temporary CAD / slicer artifacts
+# Temporary CAD / slicer / built Pages artifacts
+_site/
 *.tmp
 *.bak
 *.csg

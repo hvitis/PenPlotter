@@ -67,3 +67,23 @@ If you use a third-party stepper cable, never trust wire colors blindly:
   - MG90S servo peak stall ≈ `0.55 A`
   - **Total ≈ `2.0 A` continuous**, leaving > `2.5×` safety margin on the `5A` brick!
 - Always **unplug the 12V barrel plug** before touching stepper driver sockets, motors, or endstop jumpers.
+
+---
+
+## 5. Complete Wire-by-Wire Harness & Connector Schedule (19 Conductors)
+
+Interactive 3D view (exploded workbench + in-frame routing): open [`instructions.html#step-3`](../instructions.html#step-3) or [`instructions.html#step-9`](../instructions.html#step-9).
+
+| Harness | Conductors | Wire Color & Gauge | Connector (Component End) | Connector (MKS DLC32 End) | From Pin → To Pin | Length (A3 / A2) |
+| --- | :---: | --- | --- | --- | --- | --- |
+| **`W1` Mains + 12V Power** | 4 | Brown `0.75 mm²` · Blue `0.75 mm²` · Red `18 AWG` · Black `18 AWG` | `CEE 7/16` Europlug → Sealed `12V 5A` Brick (`IEC C7`) | `5.5 × 2.1 mm` barrel plug (center `+`) | `L→L`, `N→N`, `+12V→DC IN (+)`, `GND→DC IN (-)` | `120 cm` + `120 cm` (captive) |
+| **`W2` Host USB** | 4 | Red · White · Green · Black (shielded) | Host PC USB-A/C | `USB` port (`CH340`) | `VBUS +5V`, `D-`, `D+`, `GND + Shield` | `150 cm` |
+| **`U1_U2` Drivers & Jumpers** | Stack | Gold shunt caps + `2× TMC2209` | N/A (on-PCB sockets) | `X` & `Y` sockets (`Z` empty) | `MS1=ON, MS2=ON, MS3=OFF` (`1/16`), `EN` top-left, `Vref = 0.85 V` | On-PCB |
+| **`W4` Motor A (Rear-Left)** | 4 | Blue · Red · Green · Black (`22 AWG`) | `6-pin JST-PH 2.0 mm` (pins 2 & 5 empty) | `4-pin JST-XH 2.54 mm` (`J-X`) | `P1[B-]→2B`, `P4[B+]→2A`, `P3[A-]→1A`, `P6[A+]→1B` | `100 cm` stock (`45 cm` min) |
+| **`W5` Motor B (Rear-Right)** | 4 | Blue · Red · Green · Black (`22 AWG`) | `6-pin JST-PH 2.0 mm` (pins 2 & 5 empty) | `4-pin JST-XH 2.54 mm` (`J-Y`) | `P1[B-]→2B`, `P4[B+]→2A`, `P3[A-]→1A`, `P6[A+]→1B` | `100 cm` stock (`65 cm` min) |
+| **`W6` MG90S Servo** | 3 | Orange · Red · Brown (`24 AWG`) | `3-pin JR` female → `+100 cm` JR ext (`HW-21`) | `3× 1-pin` Dupont (`Probe/Servo`) | `Orange→GPIO22 (S)`, `Red→+5V`, `Brown→GND` | `125 cm` / `155 cm` |
+| **`W7` X-Min Endstop** | 2 | White · Black (`24 AWG` twisted) | `KW11` #X spade/solder (`NO` left open) | `3-pin JST-XH` (`X-`, **`V` EMPTY!**) | `NC→GPIO36 (S)`, `COM→GND (G)` | `90 cm` / `120 cm` |
+| **`W8` Y-Min Endstop** | 2 | Green · Black (`24 AWG` twisted) | `KW11` #Y spade/solder (`NO` left open) | `3-pin JST-XH` (`Y-`, **`V` EMPTY!**) | `NC→GPIO35 (S)`, `COM→GND (G)` | `50 cm` / `50 cm` |
+
+> **Important Polarity Check:** Never connect `+5V` (`V` pin) on the `X-` or `Y-` 3-pin JST-XH endstop headers to the microswitch `NC`/`COM` contacts — closing the switch directly shorts `+5V` to `GND`. Always leave the middle `V` pin empty.
+> **Cable Routing:** `W4`, `W5`, and `W8` tuck cleanly along the stationary rear `600 mm` 2020 V-Slot rail. Bundle `W6` (servo) and `W7` (`X-Min`) together in a gentle overhead umbilical loop from the rear electronics case → rear-left corner clip → left Y-carriage strain-relief post → X-carriage.

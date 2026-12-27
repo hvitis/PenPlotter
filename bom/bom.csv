@@ -19,8 +19,8 @@ HW-17,Power (PL),CORE_UNCHANGING,12V 5A (60W) CE AC/DC Adapter,230-240V AC 50Hz 
 HW-18,Fasteners,CORE_UNCHANGING,M5 Screws & Hammer T-Nuts Kit,ISO 7380/DIN 912 M5x10/16/25/35mm + 2020 T-nuts,1,kit,26.00,26.00,"nakrętki młoteczkowe M5 2020 zestaw śrub",V-Slot Polska / Allegro
 HW-19,Fasteners,CORE_UNCHANGING,M3 & M2.5 Assortment Kit,DIN 912 socket bolts + DIN 934 hex nuts,1,kit,18.00,18.00,"zestaw śrub M3 M2.5 nakrętki DIN 912",Botland / Allegro
 HW-20,Toolhead,CORE_UNCHANGING,Neodymium Disc Magnets 6x3mm,N35/N52 nickel plated kinematic coupler,20,pcs,0.90,18.00,"magnes neodymowy 6x3mm N52",Allegro
-HW-21,Surface/Misc,CORE_UNCHANGING,Rubber Feet + Zip-Ties + Dupont Leads,Self-adhesive pads 20x3mm + 100mm ties + cables,1,kit,12.00,12.00,"nóżki gumowe samoprzylepne opaski przewody",Allegro / Botland
-PR-01,3D Filament,PRINTED_BAMBU_A1,PETG 1.75mm Filament (consumed portion),Bambu Lab PETG Basic (~580g across 3 A1 plates),0.58,kg,55.00,31.90,"filament PETG 1.75mm 1kg Bambu Lab",Bambu Store EU / Botland / Allegro
+HW-21,Surface/Misc,CORE_UNCHANGING,Servo Extension + Endstop Leads + Feet & Zip-Ties,1x 100cm 3-pin JR/Dupont servo ext (130cm A2) + 2x 100cm 2-pin JST-XH leads + 20x3mm pads + 100mm zip-ties,1,kit,12.00,12.00,"przedłużacz serwa JR 100cm przewód JST-XH 2pin nóżki gumowe",Allegro / Botland
+PR-01,3D Filament,PRINTED_BAMBU_A1,PETG 1.75mm Filament (real 3MF slice),Bambu Lab PETG Basic (653.4g across 2 tight A1 3MF plates),0.65,kg,55.00,35.75,"filament PETG 1.75mm 1kg Bambu Lab",Bambu Store EU / Botland / Allegro
 UP-01,A2 Expansion,OPTIONAL_V2_UPGRADE,2020 V-Slot Extrusion (A2 Y-Rails),800 mm cut replacing 500 mm rails,2,pcs,25.00,50.00,"profil aluminiowy 2020 V-Slot 800mm",V-Slot Polska / Allegro
 UP-02,Multi-Pen,OPTIONAL_V2_UPGRADE,Extra Neodymium Magnets 6x3mm,For 4-pen front dock bank + 4 collar pucks,12,pcs,0.90,10.80,"magnes neodymowy 6x3mm N52",Allegro
 UP-03,Multi-Pen,OPTIONAL_V2_UPGRADE,Extra M5 T-Nuts & M3 Screws,Mounting 3 additional dock slots to front rail,1,kit,10.00,10.00,"nakrętka młoteczkowa M5 2020",V-Slot Polska / Allegro
