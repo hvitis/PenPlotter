@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step-by-Step Build Instructions — A1-Plot CoreXY</title>
+  <meta name="description" content="Interactive bilingual (PL/EN) 12-page carousel guide with slow 3D action animations, realistic in-plotter wiring, 3MF plate preview, and localStorage checklists.">
+  <link rel="stylesheet" href="assets/styles.css?v=7">
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="corexy-gantry.html">
+        <span class="brand-mark">A1</span>
+        <span>A1-Plot CoreXY<span class="brand-sub" data-i18n="brandSub">Flat · A3 → A2 · GRBL</span></span>
+      </a>
+
+      <nav class="nav-pages" aria-label="Primary navigation">
+        <a class="nav-tab" href="corexy-gantry.html" data-i18n="navOverview">Overview</a>
+        <a class="nav-tab active" href="corexy-gantry-instructions.html" data-i18n="navInstructions">Instructions ▸</a>
+      </nav>
+
+      <div class="version-switch" role="group" aria-label="Plotter models">
+        <a class="ver-pill" href="instructions.html">Wall · Polargraph A2</a>
+        <a class="ver-pill active" href="corexy-gantry-instructions.html">Flat · CoreXY Gantry</a>
+        <a class="ver-pill" href="axidraw-a2-instructions.html">Flat · AxiDraw A2</a>
+      </div>
+
+      <div class="nav-right">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" class="lang-btn" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+        </div>
+        <a class="progress-pill" href="corexy-gantry.html#bom" title="Synced with Overview BOM &amp; .3mf checklist via localStorage">
+          <span id="nav-progress-text">0/0 (0%)</span>
+          <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="instructions-root">
+    <section class="stepper-shell" aria-label="Build progress stepper">
+      <div class="stepper-top">
+        <div>
+          <span class="kicker" style="margin-bottom:2px;">localStorage Auto-Save</span>
+          <h1 style="font-size:1.3rem;" id="overall-progress-text">0 / 0 (0%)</h1>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-next-incomplete" data-i18n="nextIncomplete">Next Incomplete Step</button>
+          <button type="button" class="btn btn-sm" id="btn-export-progress" data-i18n="exportJson">Export JSON</button>
+          <button type="button" class="btn btn-sm" id="btn-import-progress" data-i18n="importJson">Import JSON</button>
+          <input type="file" id="input-import-progress" accept="application/json" style="display:none;">
+          <button type="button" class="btn btn-sm btn-danger" id="btn-reset-progress" data-i18n="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="overall-bar" role="progressbar" aria-label="Overall build completion">
+        <div class="overall-bar-fill" id="overall-bar-fill"></div>
+      </div>
+
+      <div class="stepper-dots" id="stepper-dots"></div>
+    </section>
+
+    <section class="carousel-shell" aria-label="Step-by-step instruction carousel">
+      <button type="button" class="carousel-arrow-side" id="carousel-prev" aria-label="Previous instruction page">‹</button>
+      <div id="carousel-stage"></div>
+      <button type="button" class="carousel-arrow-side" id="carousel-next" aria-label="Next instruction page">›</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span><strong>A1-Plot CoreXY</strong> · PL/EN · localStorage auto-save</span>
+    <span><a href="corexy-gantry.html">← Overview</a> · <a href="cad/bambu_a1/A1_Plot_CoreXY_Complete_A1_PETG.3mf" download>Complete .3mf</a> · <a href="docs/USER_MANUAL.md">USER_MANUAL.md</a></span>
+  </footer>
+
+  <script src="assets/plotter-data.js?v=3"></script>
+  <script src="assets/step-animations.js?v=3"></script>
+  <script src="assets/app.js?v=3"></script>
+</body>
+</html>

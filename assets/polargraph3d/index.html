@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Polargraph A2 build guide</title>
+<meta name="claude:search" content="Interactive 3D build guide for a wall-mounted A2 pen plotter (polargraph, V-plotter). Plays the assembly step by step, and has a cable mode where each of the 19 wires can be picked, followed from end to end and ticked off. Blueprint-navy page with a turning 3D model, in English and Polish.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="guide.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header>
+  <h1><a href="../../index.html" style="color:inherit;text-decoration:none;">← Polargraph A2</a> <span data-t="guide">build guide</span></h1>
+  <div class="seg" role="group" aria-label="Language">
+    <button id="lang-en" type="button" lang="en">EN</button><button id="lang-pl" type="button" lang="pl">PL</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage" aria-label="3D model">
+    <div class="view" id="view">
+      <canvas id="canvas"></canvas>
+      <svg id="leaders" aria-hidden="true"></svg>
+      <div id="labels" aria-hidden="true"></div>
+      <p id="load" role="status">Loading the 3D model…</p>
+      <button id="follow" type="button" hidden data-t="follow">Back to guided view</button>
+    </div>
+    <div class="player" id="player">
+      <button id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path id="play-icon" d="M8 5l11 7-11 7z"/></svg></button>
+      <button id="next" type="button" aria-label="Next step"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="track"><div id="ticks"></div><input id="scrub" type="range" min="0" max="100" step="0.01" value="0" aria-label="Position in the build"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="seg wide" role="group" aria-label="Mode">
+      <button id="mode-build" type="button" data-t="build">Build steps</button><button id="mode-cables" type="button" data-t="cables">Cables</button>
+    </div>
+    <div id="panel-build">
+      <div class="now" aria-live="polite"><h2 id="step-title"></h2><p id="step-note"></p></div>
+      <label class="check"><input type="checkbox" id="hold"><span data-t="hold">Stop after each step</span></label>
+      <ol id="steps"></ol>
+    </div>
+    <div id="panel-cables" hidden>
+      <p class="lead"><span data-t="pick">Pick a wire to follow it. Tick it when it is connected.</span> <b id="count"></b></p>
+      <div id="ends" class="seg wide" role="group" aria-label="Camera">
+        <button type="button" data-v="start" data-t="vstart">Start</button><button type="button" data-v="all" data-t="vall">Whole wire</button><button type="button" data-v="end" data-t="vend">End</button>
+      </div>
+      <div id="cables"></div>
+    </div>
+  </aside>
+</main>
+
+<section class="facts">
+  <div>
+    <h2 data-t="ftitle">What was costing accuracy at A2 size</h2>
+    <p data-t="flead">Largest error on the sheet from each cause, before and after this update. These figures are calculated and simulated, not measured on a built machine.</p>
+  </div>
+  <div id="bars"></div>
+</section>
+<script type="module" src="guide.js"></script>
+</body>
+</html>

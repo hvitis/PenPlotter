@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="800" viewBox="0 0 1240 800" font-family="system-ui,sans-serif" font-size="17" fill="#123245">
+<title>Polargraph A2 wiring: 12 V, two motors, servo and USB</title>
+<rect width="1240" height="800" fill="#f5f8fa"/>
+<text x="40" y="46" font-size="24" font-weight="700">Polargraph A2 wiring</text><text x="40" y="74" fill="#41606f">Drawn logically, not to scale. Connect in the order 1 to 5. Follow the printed labels on your own boards.</text>
+<path d="M250 190H330" fill="none" stroke="#cf2a1e" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M250 230H330V330" fill="none" stroke="#1b1f23" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M470 170H560V170H640" fill="none" stroke="#cf2a1e" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M470 340H540V210H640" fill="none" stroke="#1b1f23" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M400 210V285H510V610H640" fill="none" stroke="#cf2a1e" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M400 390V650H640" fill="none" stroke="#1b1f23" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 150H1010" fill="none" stroke="#1b1f23" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 290H1010" fill="none" stroke="#1b1f23" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 174H1010" fill="none" stroke="#148a4c" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 314H1010" fill="none" stroke="#148a4c" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 198H1010" fill="none" stroke="#cf2a1e" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 338H1010" fill="none" stroke="#cf2a1e" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 222H1010" fill="none" stroke="#1f5fd0" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 362H1010" fill="none" stroke="#1f5fd0" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 440H960V560H1010" fill="none" stroke="#ef7d12" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 610H1010" fill="none" stroke="#cf2a1e" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M900 650H1010" fill="none" stroke="#6b3f22" stroke-width="4.5" stroke-linejoin="round" />
+<path d="M250 470H640" fill="none" stroke="#5b6771" stroke-width="4.5" stroke-linejoin="round" stroke-dasharray="9 6"/>
+<rect x="40" y="130" width="210" height="130" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="56" y="160" font-weight="700">12 V 2.5 A supply</text>
+<text x="56" y="183" font-size="15" fill="#41606f">5.5/2.1 plug and jack</text>
+<text x="234" y="196" font-size="15" font-weight="600" text-anchor="end">+</text>
+<text x="234" y="236" font-size="15" font-weight="600" text-anchor="end">−</text>
+<rect x="330" y="130" width="140" height="80" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="346" y="160" font-weight="700">WAGO +12 V</text>
+<text x="346" y="183" font-size="15" fill="#41606f">red</text>
+<rect x="330" y="310" width="140" height="80" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="346" y="340" font-weight="700">WAGO GND</text>
+<text x="346" y="363" font-size="15" fill="#41606f">black</text>
+<rect x="40" y="430" width="210" height="80" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="56" y="460" font-weight="700">Computer</text>
+<text x="56" y="483" font-size="15" fill="#41606f">USB cable</text>
+<rect x="640" y="110" width="260" height="400" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="656" y="140" font-weight="700"></text>
+<text x="656" y="138" font-weight="700">CNC Shield V3 on the Uno</text>
+<text x="656" y="176" font-size="15" font-weight="600" text-anchor="start">12–36 V +</text>
+<text x="656" y="216" font-size="15" font-weight="600" text-anchor="start">12–36 V −</text>
+<text x="656" y="476" font-size="15" font-weight="600" text-anchor="start">USB on the Uno</text>
+<text x="884" y="156" font-size="15" font-weight="600" text-anchor="end">X pin 1</text>
+<text x="884" y="296" font-size="15" font-weight="600" text-anchor="end">Y pin 1</text>
+<text x="884" y="180" font-size="15" font-weight="600" text-anchor="end">X pin 2</text>
+<text x="884" y="320" font-size="15" font-weight="600" text-anchor="end">Y pin 2</text>
+<text x="884" y="204" font-size="15" font-weight="600" text-anchor="end">X pin 3</text>
+<text x="884" y="344" font-size="15" font-weight="600" text-anchor="end">Y pin 3</text>
+<text x="884" y="228" font-size="15" font-weight="600" text-anchor="end">X pin 4</text>
+<text x="884" y="368" font-size="15" font-weight="600" text-anchor="end">Y pin 4</text>
+<text x="884" y="446" font-size="15" font-weight="600" text-anchor="end">Z+ signal (D11)</text>
+<rect x="640" y="560" width="260" height="120" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="656" y="590" font-weight="700">LM2596S converter</text>
+<text x="656" y="616" font-size="15" font-weight="600" text-anchor="start">IN+</text>
+<text x="656" y="656" font-size="15" font-weight="600" text-anchor="start">IN−</text>
+<text x="884" y="616" font-size="15" font-weight="600" text-anchor="end">OUT+ 5.00 V</text>
+<text x="884" y="656" font-size="15" font-weight="600" text-anchor="end">OUT−</text>
+<rect x="1010" y="130" width="195" height="115" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="1026" y="160" font-weight="700">Left motor</text>
+<text x="1026" y="183" font-size="15" fill="#41606f">17HM15-0904S</text>
+<rect x="1010" y="270" width="195" height="115" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="1026" y="300" font-weight="700">Right motor</text>
+<text x="1026" y="323" font-size="15" fill="#41606f">17HM15-0904S</text>
+<rect x="1010" y="530" width="195" height="150" rx="8" fill="#fff" stroke="#7d9bab" stroke-width="2"/><text x="1026" y="560" font-weight="700">Pen servo</text>
+<text x="1026" y="591" font-size="15" font-weight="600" text-anchor="start">orange: signal</text>
+<text x="1026" y="620" font-size="15" font-weight="600" text-anchor="start">red: + 5 V</text>
+<text x="1026" y="658" font-size="15" font-weight="600" text-anchor="start">brown: −</text>
+<text x="1026" y="222" font-size="15" fill="#41606f">black green = coil A</text><text x="1026" y="238" font-size="15" fill="#41606f">red blue = coil B</text>
+<circle cx="290" cy="162" r="15" fill="#123f55"/><text x="290" y="168" text-anchor="middle" fill="#fff" font-weight="700">1</text>
+<circle cx="955" cy="128" r="15" fill="#123f55"/><text x="955" y="134" text-anchor="middle" fill="#fff" font-weight="700">2</text>
+<circle cx="955" cy="268" r="15" fill="#123f55"/><text x="955" y="274" text-anchor="middle" fill="#fff" font-weight="700">3</text>
+<circle cx="960" cy="500" r="15" fill="#123f55"/><text x="960" y="506" text-anchor="middle" fill="#fff" font-weight="700">4</text>
+<circle cx="290" cy="445" r="15" fill="#123f55"/><text x="290" y="451" text-anchor="middle" fill="#fff" font-weight="700">5</text>
+<text x="40" y="738" font-weight="700">Before cables 2, 3 and 4: set the converter to 5.00 V and both TMC2209 to Vref 1.05 V, then unplug 12 V.</text>
+<text x="40" y="766" fill="#41606f">Jumpers under X and Y: M0 on, M1 on, M2 off. USB goes in first, 12 V last. Never unplug a motor while 12 V is on.</text>
+<text x="40" y="710" fill="#41606f">Servo positions: M3 S136 both pens up, M3 S72 pen 1 (left) down, M3 S199 pen 2 (right) down.</text></svg>

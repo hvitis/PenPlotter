@@ -6,6 +6,7 @@
 
   const DATA = window.PLOTTER_DATA;
   if (!DATA) return;
+  const polargraph = DATA.meta?.variant === "polargraph_a2";
 
   const STORAGE_KEY = (DATA.meta && DATA.meta.storageKey) || "a1_plot_corexy_state_v2";
   const LANG_KEY = "penplotter_lang_pref";
@@ -47,8 +48,8 @@
       railR: "28.1",
       hzA: "86",
       hzB: "85",
-      vrefX: "0.85",
-      vrefY: "0.85",
+      vrefX: polargraph ? "1.05" : "0.85",
+      vrefY: polargraph ? "1.05" : "0.85",
       measX: "100.00",
       measY: "100.00",
     },
@@ -186,7 +187,9 @@
     const hp = document.getElementById("hero-print-stat");
     if (hp && DATA.meta.totalSlicedGrams) {
       const pc = (DATA.bambu3mf && DATA.bambu3mf.plates && DATA.bambu3mf.plates.length) || 2;
-      hp.textContent = isPl() ? `${pc} płyty · ${Math.round(DATA.meta.totalSlicedGrams)} g` : `${pc} Plates · ${Math.round(DATA.meta.totalSlicedGrams)} g`;
+      hp.textContent = isPl()
+        ? `${pc} ${pc === 1 ? "płyta" : "płyty"} · ${Math.round(DATA.meta.totalSlicedGrams)} g`
+        : `${pc} ${pc === 1 ? "Plate" : "Plates"} · ${Math.round(DATA.meta.totalSlicedGrams)} g`;
     }
     const hc = document.getElementById("hero-core-stat");
     if (hc && DATA.meta.totalCorePln) {
@@ -299,7 +302,9 @@
   function initOverviewPage() {
     const root = document.getElementById("overview-root");
     if (!root) return;
-    if (DATA.meta && DATA.meta.variant === "axidraw_a2" && window.PlotterVisuals.initHeroAxiDrawA2) {
+    if (polargraph) {
+      window.initPolargraph(DATA.geometry);
+    } else if (DATA.meta && DATA.meta.variant === "axidraw_a2" && window.PlotterVisuals.initHeroAxiDrawA2) {
       window.PlotterVisuals.initHeroAxiDrawA2(() => state.lang, () => state.controller);
     } else {
       window.PlotterVisuals.initHeroArch3D(() => state.lang);
@@ -372,7 +377,12 @@
         const q = (bomSearch ? bomSearch.value : "").trim().toLowerCase();
         const sp = getBomStats();
         if (bomSummary) {
-          bomSummary.innerHTML = pl
+          if (polargraph) {
+            const bought = DATA.bom.reduce((sum, r) => sum + (state.checked[bomCheckId(r.id)] ? r.totalPln : 0), 0);
+            bomSummary.innerHTML = pl
+              ? `<span><strong>Nowy komplet PL:</strong> ${sp.tv1.toFixed(2)} zł</span><span><strong>Kupione:</strong> ${bought.toFixed(2)} zł</span><span><strong>Pozostało:</strong> ${Math.max(0, sp.tv1 - bought).toFixed(2)} zł</span>`
+              : `<span><strong>Full new PL build:</strong> ${sp.tv1.toFixed(2)} PLN</span><span><strong>Bought:</strong> ${bought.toFixed(2)} PLN</span><span><strong>Remaining:</strong> ${Math.max(0, sp.tv1 - bought).toFixed(2)} PLN</span>`;
+          } else bomSummary.innerHTML = pl
             ? `<span><strong>Kupiony rdzeń:</strong> ${sp.bc.toFixed(2)} / ${sp.tc.toFixed(2)} zł</span><span><strong>Zostało:</strong> ${Math.max(0, sp.tc - sp.bc).toFixed(2)} zł</span><span><strong>Koszt v1 (zużycie):</strong> ${sp.tv1.toFixed(2)} zł <span class="muted">(szpula 1 kg: ${DATA.meta.totalSpoolPln.toFixed(2)} zł)</span></span><span><strong>Opcja v2:</strong> ${sp.bo.toFixed(2)} / ${sp.to.toFixed(2)} zł</span>`
             : `<span><strong>Core Bought:</strong> ${sp.bc.toFixed(2)} / ${sp.tc.toFixed(2)} PLN</span><span><strong>Remaining:</strong> ${Math.max(0, sp.tc - sp.bc).toFixed(2)} PLN</span><span><strong>v1 Consumed:</strong> ${sp.tv1.toFixed(2)} PLN <span class="muted">(1 kg spool: ${DATA.meta.totalSpoolPln.toFixed(2)} PLN)</span></span><span><strong>Optional v2:</strong> ${sp.bo.toFixed(2)} / ${sp.to.toFixed(2)} PLN</span>`;
         }
@@ -384,7 +394,8 @@
         bomBody.innerHTML = rows.map((r) => {
           const cid = bomCheckId(r.id), chk = !!state.checked[cid];
           const bCls = r.tag === "CORE_UNCHANGING" ? "badge-core" : r.tag === "PRINTED_BAMBU_A1" ? "badge-print" : "badge-v2";
-          const bTxt = r.tag === "CORE_UNCHANGING" ? "CORE" : r.tag === "PRINTED_BAMBU_A1" ? "PETG" : "V2 OPT";
+          const bTxt = r.groupLabel ? (pl ? r.groupLabel.pl : r.groupLabel.en) :
+            r.tag === "CORE_UNCHANGING" ? "CORE" : r.tag === "PRINTED_BAMBU_A1" ? "PETG" : "V2 OPT";
           return `
             <tr class="${chk ? "is-done" : ""}">
               <td><input type="checkbox" class="chk" data-check-id="${esc(cid)}" ${chk ? "checked" : ""}></td>
@@ -538,6 +549,12 @@
         const ok = vx >= 0.75 && vx <= 0.98 && vy >= 0.75 && vy <= 0.98;
         return `<div class="calc-box"><strong>${pl ? "Kalkulator prądu TMC2209 (Vref)" : "TMC2209 Vref → RMS Current"}</strong><div class="calc-row"><div class="calc-field"><label>Vref X (V)</label><input data-calc="vrefX" class="calc-input" type="number" step="0.01" value="${esc(state.calc.vrefX)}"></div><div class="calc-field"><label>Vref Y (V)</label><input data-calc="vrefY" class="calc-input" type="number" step="0.01" value="${esc(state.calc.vrefY)}"></div></div><div class="calc-result" style="color:${ok ? "var(--success)" : "var(--warning)"};">X: ${ix.toFixed(2)} A · Y: ${iy.toFixed(2)} A · ${ok ? "PASS" : (pl ? "Celuj w 0,85 V" : "Target 0.85 V")}</div></div>`;
       }
+      if (type === "vref_btt") {
+        // BTT TMC2209 v1.3: 0.11 ohm sense resistors, I_rms = 0.325 / (0.11 + 0.02) / sqrt(2) * Vref / 2.5
+        const vx = parseFloat(state.calc.vrefX) || 1.05, vy = parseFloat(state.calc.vrefY) || 1.05;
+        const amps = (v) => 0.325 / 0.13 / Math.SQRT2 * v / 2.5, ok = [vx, vy].every((v) => v >= 0.9 && v <= 1.15);
+        return `<div class="calc-box"><strong>${pl ? "Prąd silnika z Vref (BTT TMC2209 v1.3)" : "Motor current from Vref (BTT TMC2209 v1.3)"}</strong><div class="calc-row"><div class="calc-field"><label>Vref X (V)</label><input data-calc="vrefX" class="calc-input" type="number" step="0.01" value="${esc(state.calc.vrefX)}"></div><div class="calc-field"><label>Vref Y (V)</label><input data-calc="vrefY" class="calc-input" type="number" step="0.01" value="${esc(state.calc.vrefY)}"></div></div><div class="calc-result" style="color:${ok ? "var(--success)" : "var(--warning)"};">X: ${amps(vx).toFixed(2)} A · Y: ${amps(vy).toFixed(2)} A · ${ok ? "OK" : (pl ? "Ustaw ok. 1,05 V (0,75 A)" : "Set about 1.05 V (0.75 A)")}</div></div>`;
+      }
       if (type === "steps") {
         const mx = parseFloat(state.calc.measX) || 100, my = parseFloat(state.calc.measY) || 100;
         return `<div class="calc-box"><strong>${pl ? "Kalibracja steps_per_mm z kwadratu 100 mm" : "100 mm Square → steps_per_mm"}</strong><div class="calc-row"><div class="calc-field"><label>X (mm)</label><input data-calc="measX" class="calc-input" type="number" step="0.05" value="${esc(state.calc.measX)}"></div><div class="calc-field"><label>Y (mm)</label><input data-calc="measY" class="calc-input" type="number" step="0.05" value="${esc(state.calc.measY)}"></div></div><div class="calc-result" style="color:var(--accent);">X: ${(8000 / mx).toFixed(3)} · Y: ${(8000 / my).toFixed(3)} steps/mm</div></div>`;
@@ -648,7 +665,7 @@
 
           ${sl.callout ? `<div class="${callCls}"><strong>${esc(pl ? sl.callout.titlePl : sl.callout.title)}:</strong> ${esc(pl ? sl.callout.textPl : sl.callout.text)}</div>` : ""}
 
-          <!-- SLOW 3D PLAN & ACTION ANIMATION -->
+          ${sl.diagramOnly ? "" : `
           <section class="step3d-panel" aria-label="3D step animation">
             <div class="step3d-controls">
               <div class="btn-row">
@@ -673,7 +690,7 @@
               <span id="s3d-pct" style="font-family:var(--font-mono);font-weight:700;min-width:38px;text-align:right;">8%</span>
             </div>
             <div class="step3d-phase-text" id="s3d-phase-text"></div>
-          </section>
+          </section>`}
 
           ${sl.wiring3d ? renderWiringExtras(sl) : ""}
           ${sl.plate3mf ? `<div id="step4-3mf-preview"></div>` : ""}
@@ -681,7 +698,7 @@
 
           ${(sl.downloads && sl.downloads.length) || sl.copySnippet ? `
             <div class="btn-row">
-              ${(sl.downloads || []).map((d) => `<a class="btn btn-sm" href="${esc(d.file)}" download>↓ ${esc(d.label)}</a>`).join("")}
+              ${(sl.downloads || []).map((d) => `<a class="btn btn-sm" href="${esc(d.file)}"${/\.html/.test(d.file) ? ">" : " download>↓ "}${esc(d.label)}</a>`).join("")}
               ${sl.copySnippet ? `<button class="btn btn-primary btn-sm" type="button" data-copy-inline="${esc(sl.copySnippet.text)}">${esc(pl && sl.copySnippet.labelPl ? sl.copySnippet.labelPl : sl.copySnippet.label)}</button>` : ""}
             </div>` : ""}
 
@@ -724,7 +741,7 @@
           state.checked[cid] = val; saveState(); renderDots();
         });
       }
-      window.PlotterVisuals.initStep3DPlan(sl, state, DATA, (cid, val) => {
+      if (!sl.diagramOnly) window.PlotterVisuals.initStep3DPlan(sl, state, DATA, (cid, val) => {
         state.checked[cid] = val; saveState(); renderDots();
       });
     }
@@ -807,7 +824,10 @@
     document.getElementById("btn-export-progress")?.addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const u = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = u; a.download = (DATA.meta && DATA.meta.variant === "axidraw_a2") ? "axidraw-a2-progress.json" : "a1-plot-progress.json"; a.click(); URL.revokeObjectURL(u);
+      a.href = u;
+      a.download = polargraph ? "polargraph-a2-progress.json" :
+        DATA.meta?.variant === "axidraw_a2" ? "axidraw-a2-progress.json" : "a1-plot-progress.json";
+      a.click(); URL.revokeObjectURL(u);
     });
     const imp = document.getElementById("input-import-progress");
     document.getElementById("btn-import-progress")?.addEventListener("click", () => imp && imp.click());

@@ -6,7 +6,7 @@
   "scripts": {
     "build": "python3 scripts/build_site.py",
     "serve": "python3 scripts/serve.py --build --port 8000",
-    "verify": "python3 tests/verify_poc.py",
+    "verify": "python3 tests/verify_poc.py && python3 tests/verify_polargraph.py",
     "pack:3mf": "python3 cad/pack_bambu_3mf.py && python3 cad/axidraw_a2/pack_bambu_3mf.py",
     "check:js": "node --check assets/plotter-data.js && node --check assets/axidraw-a2-data.js && node --check assets/step-animations.js && node --check assets/app.js"
   }

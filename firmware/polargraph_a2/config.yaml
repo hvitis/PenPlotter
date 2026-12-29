@@ -1,0 +1,65 @@
+# Polargraph A2, MKS DLC32 v2.1, standalone drivers at 1/16.
+# X and Y are signed belt payout from the dock. Only send plot.py output.
+# Z tilts the pen rocker: 0 = both pens up (also after power-on), -3 = pen 1 down, 3 = pen 2 down.
+board: MKS-DLC32 V2.1
+name: Polargraph A2 belts
+kinematics:
+  Cartesian: {}
+i2so:
+  bck_pin: gpio.16
+  data_pin: gpio.21
+  ws_pin: gpio.17
+stepping:
+  engine: I2S_STATIC
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 2
+  disable_delay_us: 0
+axes:
+  shared_stepper_disable_pin: i2so.0
+  x:
+    steps_per_mm: 160
+    max_rate_mm_per_min: 4200
+    acceleration_mm_per_sec2: 180
+    max_travel_mm: 800
+    soft_limits: false
+    homing:
+      cycle: -1
+      mpos_mm: 0
+    motor0:
+      standard_stepper:
+        step_pin: i2so.1
+        direction_pin: i2so.2
+  y:
+    steps_per_mm: 160
+    max_rate_mm_per_min: 4200
+    acceleration_mm_per_sec2: 180
+    max_travel_mm: 800
+    soft_limits: false
+    homing:
+      cycle: -1
+      mpos_mm: 0
+    motor0:
+      standard_stepper:
+        step_pin: i2so.5
+        direction_pin: i2so.6:low
+  z:
+    steps_per_mm: 100
+    max_rate_mm_per_min: 1800
+    acceleration_mm_per_sec2: 600
+    max_travel_mm: 6
+    soft_limits: true
+    homing:
+      cycle: -1
+      positive_direction: true
+      mpos_mm: 3
+    motor0:
+      rc_servo:
+        output_pin: gpio.22
+        pwm_hz: 50
+        min_pulse_us: 1280
+        max_pulse_us: 1792
+start:
+  must_home: false
+  deactivate_parking: true
+  check_limits: false

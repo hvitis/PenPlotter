@@ -3,35 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>A1-Plot CoreXY — Architectural DIY Pen Plotter (Bambu Lab A1)</title>
-  <meta name="description" content="Open-hardware DIY CoreXY pen plotter printable on 2 tightly packed Bambu Lab A1 .3mf plates. Bilingual PL/EN guide with GRBL FluidNC, Polish BOM, and interactive 3D animations.">
-  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <title>Polargraph A2 — Framed Wall-Mounted Drawing Robot</title>
+  <meta name="description" content="A framed wooden vertical pen plotter that hangs on your wall and draws A2 artwork (594×420 mm) with two self-switching pens. Complete build film, 3D guide, Bambu Lab A1 plates, and parts list.">
+  <link rel="stylesheet" href="assets/styles.css?v=7">
 </head>
 <body>
   <header class="navbar">
     <div class="nav-inner">
       <a class="brand" href="index.html">
-        <span class="brand-mark">A1</span>
-        <span>A1-Plot CoreXY<span class="brand-sub" data-i18n="brandSub">v1.0 POC · A3 → A2 · GRBL</span></span>
+        <span class="brand-mark">PG</span>
+        <span>Polargraph A2<span class="brand-sub" data-i18n="brandSub">Wall A2 · Framed Wood · 507 PLN</span></span>
       </a>
 
       <nav class="nav-pages" aria-label="Primary navigation">
         <a class="nav-tab active" href="index.html" data-i18n="navOverview">Overview</a>
         <a class="nav-tab" href="instructions.html" data-i18n="navInstructions">Instructions ▸</a>
+        <a class="nav-tab" href="assets/polargraph3d/index.html" data-i18n="nav3dGuide">3D Guide</a>
       </nav>
 
-      <div class="version-switch" role="group" aria-label="Project version switcher">
-        <a class="ver-pill active" href="index.html" data-i18n="verGantry">v1 · CoreXY Gantry</a>
-        <a class="ver-pill" href="axidraw-a2.html" data-i18n="verAxiDraw">v2 · AxiDraw A2 Arm</a>
+      <div class="version-switch" role="group" aria-label="Plotter models">
+        <a class="ver-pill active" href="index.html" data-i18n="verPolargraph">Wall · Polargraph A2</a>
+        <a class="ver-pill" href="corexy-gantry.html" data-i18n="verGantry">Flat · CoreXY Gantry</a>
+        <a class="ver-pill" href="axidraw-a2.html" data-i18n="verAxiDraw">Flat · AxiDraw A2</a>
       </div>
 
       <nav class="nav-jumps" aria-label="Page sections">
-        <a href="#gallery" data-i18n="navGallery">Renders</a>
-        <a href="#stls" data-i18n="nav3mf">3MF Plates</a>
-        <a href="#bom" data-i18n="navBom">Polish BOM</a>
+        <a href="#film" data-i18n="navFilm">Film</a>
+        <a href="#gallery" data-i18n="navGallery">Gallery</a>
+        <a href="#stls" data-i18n="nav3mf">3MF</a>
+        <a href="#bom" data-i18n="navBom">BOM</a>
         <a href="#electronics" data-i18n="navWiring">Wiring</a>
         <a href="#firmware" data-i18n="navFirmware">Firmware</a>
-        <a href="#upgrades" data-i18n="navV2">v2</a>
       </nav>
 
       <div class="nav-right">
@@ -48,135 +50,222 @@
   </header>
 
   <main class="container" id="overview-root">
-    <!-- HERO -->
+    <!-- PRODUCT LANDING HERO WITH LIVE VIDEO -->
     <section class="hero">
       <div class="hero-copy">
         <div>
-          <span class="kicker" data-i18n="heroKicker">Open-Hardware Architectural Plotter · Bambu Lab A1</span>
-          <h1>A1-Plot CoreXY</h1>
+          <span class="kicker" data-i18n="heroKicker">Framed Wall Drawing Robot · Full ISO A2 · Bambu Lab A1</span>
+          <h1 data-i18n="heroTitle">A drawing robot built like framed art.</h1>
           <p class="lead" data-i18n="heroLead"></p>
         </div>
 
         <div class="stat-strip">
           <div>
-            <div class="stat-label" data-i18n="statTravel">v1 Travel (A3 → A2)</div>
-            <div class="stat-val">440 × 320 mm</div>
+            <div class="stat-label" data-i18n="statTravel">Drawing Area</div>
+            <div class="stat-val">594×420 mm (A2)</div>
           </div>
           <div>
             <div class="stat-label" data-i18n="statRes">Step Resolution</div>
-            <div class="stat-val">0.0125 mm/step</div>
+            <div class="stat-val">0.00625 mm</div>
           </div>
           <div>
-            <div class="stat-label" data-i18n="statCore">Core Hardware (PL)</div>
-            <div class="stat-val">617.50 PLN</div>
+            <div class="stat-label" data-i18n="statCore">Full New Build (PL)</div>
+            <div class="stat-val" id="hero-core-stat">507 PLN</div>
           </div>
           <div>
             <div class="stat-label" data-i18n="statPrint">Bambu A1 .3mf Pack</div>
-            <div class="stat-val" id="hero-print-stat">2 Plates · 653 g</div>
+            <div class="stat-val" id="hero-print-stat">2 plates · 267 g</div>
           </div>
         </div>
 
         <div class="btn-row">
-          <a class="btn btn-primary" href="instructions.html" data-i18n="ctaStart">Start Step-by-Step Guide →</a>
-          <a class="btn" href="axidraw-a2.html" data-i18n="ctaSwitchAxiDraw">AxiDraw A2 Cantilever Version ▸</a>
-          <a class="btn" href="#stls" data-i18n="cta3mf">Download .3mf Plates</a>
-          <a class="btn" href="#bom" data-i18n="ctaBom">Polish BOM</a>
-          <a class="btn" href="docs/USER_MANUAL.md" data-i18n="ctaManual">USER_MANUAL.md</a>
+          <a class="btn btn-primary" href="#film" data-i18n="ctaWatchFilm">Watch the build film ↓</a>
+          <a class="btn" href="assets/polargraph3d/index.html" data-i18n="cta3dGuide">Open 3D build guide</a>
+          <a class="btn" href="instructions.html" data-i18n="ctaStart">Build checklist →</a>
+          <a class="btn" href="#bom" data-i18n="ctaBom">Parts list</a>
         </div>
       </div>
 
-      <div class="viewer-frame">
-        <div class="viewer-toolbar">
-          <div class="btn-row">
-            <button id="v3d-iso" class="btn btn-sm active" type="button">Iso</button>
-            <button id="v3d-top" class="btn btn-sm" type="button">Top</button>
-            <button id="v3d-head" class="btn btn-sm" type="button">Z-Head</button>
+      <div class="hero-video-frame" aria-label="Polargraph A2 hero showcase video">
+        <div class="hero-video-inner">
+          <video id="hero-video" src="docs/images/polargraph_a2/hero_loop.mp4" poster="docs/images/polargraph_a2/wall.jpg" autoplay muted loop playsinline preload="auto"></video>
+          <div class="hero-video-overlay">
+            <span class="hero-video-pill" style="cursor:default;">A2 · 594 × 420 mm · Dual-pen</span>
+            <button type="button" class="hero-video-pill" id="hero-video-toggle" aria-label="Pause hero video">Pause</button>
           </div>
-          <div class="btn-row">
-            <button id="v3d-cfg" class="btn btn-sm" type="button">v1: A3 (600×500)</button>
-            <button id="v3d-angle" class="btn btn-sm" type="button">Pen: 90° Collet</button>
-            <button id="v3d-anim" class="btn btn-sm active" type="button">Pause</button>
-          </div>
-        </div>
-        <div class="viewer-canvas-wrap">
-          <canvas id="hero-cad-canvas"></canvas>
-          <div class="viewer-hud">
-            <span id="v3d-hud-mode">v1 POC · A3 (600×500 mm)</span>
-            <span id="v3d-hud-coords">X:220.0 Y:160.0 Z:DOWN</span>
-          </div>
-        </div>
-        <div class="viewer-legend">
-          <span><span class="dot" style="background:#2563eb"></span>Bambu A1 PETG</span>
-          <span><span class="dot" style="background:#cbd5e1"></span>2020 V-Slot</span>
-          <span><span class="dot" style="background:#1d4ed8"></span>Belt A (Z=62)</span>
-          <span><span class="dot" style="background:#4f46e5"></span>Belt B (Z=70)</span>
-          <span><span class="dot" style="background:#16a34a"></span>MKS DLC32</span>
-          <span style="margin-left:auto;">Drag · Scroll</span>
         </div>
       </div>
     </section>
 
-    <!-- OPENSCAD RENDERS -->
+    <!-- VALUE PILLARS -->
+    <section class="grid-3" style="margin-top:34px;" aria-label="Key product highlights">
+      <div class="pillar-card">
+        <h3>Framed in Warm Wood</h3>
+        <p class="muted" style="font-size:0.88rem;margin:0;">
+          A birch plywood panel in a mitered oak frame with warm taupe hardware and linen paper mount — hangs cleanly above a desk or couch with zero desk footprint.
+        </p>
+      </div>
+      <div class="pillar-card">
+        <h3>Two Self-Switching Pens</h3>
+        <p class="muted" style="font-size:0.88rem;margin:0;">
+          Both tips converge on the exact bearing pivot axis. A single micro-servo rocks smoothly between charcoal ink and warm sepia or white blueprint ink in one plot.
+        </p>
+      </div>
+      <div class="pillar-card">
+        <h3>Physics-Corrected Precision</h3>
+        <p class="muted" style="font-size:0.88rem;margin:0;">
+          Two 0.9° direct-drive motors with counterweights. <span class="inline-code">plot.py</span> corrects pulley tangents, belt sag, stretch, and your real measured wall geometry.
+        </p>
+      </div>
+    </section>
+
+    <!-- RENDERED BUILD MOVIE ON FRONT PAGE -->
+    <section class="section" id="film">
+      <div class="section-header">
+        <div>
+          <span class="kicker" data-i18n="filmKicker">Rendered in Blender · Warm Wood Edition · EN / PL</span>
+          <h2><span class="film-en">Build film: every part and cable, step by step</span></h2>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-sm" href="assets/polargraph3d/index.html#cables" data-i18n="ctaCables3d">Follow cables in 3D</a>
+          <a class="btn btn-sm" href="instructions.html" data-i18n="ctaOpenChecklist">Checklist →</a>
+        </div>
+      </div>
+      <div class="wood-film-frame">
+        <video id="build-film" controls preload="metadata" playsinline poster="docs/images/polargraph_a2/wall.jpg"></video>
+      </div>
+      <script>
+        (function () {
+          const heroVid = document.getElementById("hero-video");
+          const heroBtn = document.getElementById("hero-video-toggle");
+          if (heroVid && heroBtn) {
+            heroBtn.addEventListener("click", () => {
+              if (heroVid.paused) {
+                heroVid.play();
+                heroBtn.textContent = "Pause";
+              } else {
+                heroVid.pause();
+                heroBtn.textContent = "Play";
+              }
+            });
+          }
+          const film = document.getElementById("build-film");
+          const title = document.querySelector("#film .film-en");
+          function pick() {
+            const pl = document.documentElement.lang === "pl";
+            const base = "docs/images/polargraph_a2/build_" + (pl ? "pl" : "en");
+            title.textContent = pl
+              ? "Film z montażu: każda część i każdy kabel, krok po kroku"
+              : "Build film: every part and cable, step by step";
+            if (film.dataset.base === base) return;
+            film.dataset.base = base;
+            film.poster = "docs/images/polargraph_a2/wall.jpg";
+            film.src = base + ".mp4";
+          }
+          pick();
+          new MutationObserver(pick).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+        })();
+      </script>
+    </section>
+
+    <!-- GALLERY -->
     <section class="section" id="gallery">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="galleryKicker">OpenSCAD 2026.10 Manifold Renders</span>
-          <h2 data-i18n="galleryTitle">Proof-of-Concept CAD Views</h2>
+          <span class="kicker" data-i18n="galleryKicker">Blender renders · Warm Birch &amp; Oak</span>
+          <h2 data-i18n="galleryTitle">How it looks and how it is wired</h2>
         </div>
         <span class="muted" style="font-size:0.82rem;" data-i18n="galleryHint">Click any image to zoom</span>
       </div>
       <div class="gallery-grid" id="gallery-grid"></div>
     </section>
 
-    <!-- SPECS & IMMUTABLE CORE -->
+    <!-- INTERACTIVE KINEMATICS PLAYGROUND -->
+    <section class="section" id="kinematics">
+      <div class="section-header">
+        <div>
+          <span class="kicker">Interactive Preview · Live Belt Tension &amp; Torque</span>
+          <h2>Try the kinematics across the full A2 sheet</h2>
+        </div>
+      </div>
+      <div class="viewer-frame">
+        <div class="viewer-toolbar">
+          <div class="btn-row">
+            <button id="pg-play" class="btn btn-sm active" type="button">Pause</button>
+            <button id="pg-reset" class="btn btn-sm" type="button">Reset Ink</button>
+            <button id="pg-feet" class="btn btn-sm active" type="button">PTFE Feet</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm" type="button" data-pg-jump="0,0">Top-L</button>
+            <button class="btn btn-sm" type="button" data-pg-jump="297,210">Centre</button>
+            <button class="btn btn-sm" type="button" data-pg-jump="594,420">Bot-R</button>
+          </div>
+        </div>
+        <div class="viewer-canvas-wrap">
+          <canvas id="hero-cad-canvas"></canvas>
+          <div class="viewer-hud">
+            <span id="v3d-hud-mode">A2 Wall Polargraph</span>
+            <span id="v3d-hud-coords">X:297.0 Y:210.0</span>
+          </div>
+        </div>
+        <div class="viewer-legend">
+          <span><span class="dot" style="background:#fcf8f0;border:1px solid #c9b597"></span>A2 Cotton Sheet</span>
+          <span><span class="dot" style="background:#9c8469"></span>Taupe Mounts &amp; Gondola</span>
+          <span><span class="dot" style="background:#8c6239"></span>135 g Counterweights</span>
+          <span><span class="dot" style="background:#b8884e"></span>Coaxial Swivels</span>
+          <span style="margin-left:auto;">Click / Drag on sheet</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENGINEERING SPECS -->
     <section class="section" id="specs">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="specsKicker">Verified Engineering · tests/verify_poc.py</span>
-          <h2 data-i18n="specsTitle">Specifications &amp; Immutable Core Boundary</h2>
+          <span class="kicker" data-i18n="specsKicker">Verified Physics &amp; Kinematics · tests/verify_polargraph.py</span>
+          <h2 data-i18n="specsTitle">What decides accuracy on A2</h2>
         </div>
-        <span class="badge badge-ok">20 STLs + 3 .3mf · 0 Errors</span>
       </div>
 
       <div class="grid-3">
         <div class="arch-block">
-          <h3>Immutable Bought Core</h3>
+          <h3>Belt sag and stretch</h3>
           <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">
-            2020 V-Slot rails, 9× POM V-wheels, 2× NEMA 17, MKS DLC32 v2.1 (FluidNC GRBL), 2× TMC2209 (Z socket free for v3), MG90S servo, 2× 6×80 mm shafts + LM6UU, and CE 12V 5A brick never change between v1 and v2.
+            At A2 size about 1 m of belt hangs free. Ignoring its weight and stretch costs up to 0.26 mm at the lower corners. <code>plot.py</code> now computes both for every point.
           </p>
         </div>
         <div class="arch-block">
-          <h3>Tightly Packed Bambu A1 .3mf</h3>
+          <h3>Your wall, measured</h3>
           <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">
-            All 21 part instances pack cleanly onto <strong>2 Bambu Lab A1 plates</strong> (0 supports, PETG Basic 0.20 mm, 4 walls, 25% gyroid). Swap cams, collets, or dock forks anytime without replacing bought hardware.
+            Plot one sheet, measure 12 distances with a steel rule and run <code>calibrate.py</code>. In 120 simulated builds the largest error fell from 2.12 mm to 0.36 mm (median).
           </p>
         </div>
         <div class="arch-block">
-          <h3>Verified Clearances &amp; Stiffness</h3>
+          <h3>Checked values</h3>
           <ul class="file-group-list">
-            <li><span>600 mm X-bridge deflection (2.5 N)</span><strong>0.0189 mm</strong></li>
-            <li><span>CoreXY Belt A / B vertical gap</span><strong>2.0000 mm</strong></li>
-            <li><span>Lower Belt A above X-bridge</span><strong>3.0000 mm</strong></li>
-            <li><span>Elevated front rail paper slot</span><strong>14.0000 mm</strong></li>
+            <li><span>Motor torque reserve, with counterweights</span><strong>17×</strong></li>
+            <li><span>Step size, 160 steps/mm</span><strong>0.00625 mm</strong></li>
+            <li><span>Error of a line between two computed points</span><strong>0.002 mm</strong></li>
+            <li><span>Feet on ink younger than 25 s in 04_detail</span><strong>0</strong></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- INTERACTIVE 2-PLATE BAMBU .3MF PREVIEW + 18 STLs -->
+    <!-- BAMBU .3MF PREVIEW + STLs -->
     <section class="section" id="stls">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="stlsKicker">Tightly Packed · 21 Part Instances · 0 Supports · PETG Basic</span>
-          <h2 data-i18n="stlsTitle">Bambu Lab A1 .3mf Plates &amp; Interactive Bed Preview</h2>
+          <span class="kicker" data-i18n="stlsKicker">2 plates · 17 parts · 267 g PETG · no supports</span>
+          <h2 data-i18n="stlsTitle">Bambu Lab A1 plates</h2>
         </div>
-        <span class="badge badge-core" id="stl-count">0/18 printed</span>
+        <span class="badge badge-core" id="stl-count">0/12 printed</span>
       </div>
 
       <div id="overview-3mf-preview" style="margin-bottom:24px;"></div>
 
       <div class="filter-bar">
-        <strong style="font-size:0.88rem;">18 Individual Source STLs (synced to Instructions checklist)</strong>
+        <strong style="font-size:0.88rem;" data-i18n="stlTableTitle">12 STL files, 17 printed parts</strong>
         <input class="search-input" id="stl-search" type="search" data-i18n-ph="searchStl" placeholder="Search STL..." style="min-width:210px;">
       </div>
       <div class="table-wrap">
@@ -200,12 +289,12 @@
     <section class="section" id="bom">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="bomKicker">2026 Polish Retail · V-Slot PL · Botland · EBMiA · Allegro</span>
-          <h2 data-i18n="bomTitle">Interactive Polish Bill of Materials</h2>
+          <span class="kicker" data-i18n="bomKicker">Estimated Polish prices, December 2026</span>
+          <h2 data-i18n="bomTitle">Parts list (507.40 PLN)</h2>
         </div>
         <div class="btn-row">
-          <a class="btn btn-sm" href="bom/bom.csv" download>↓ bom.csv</a>
-          <a class="btn btn-sm" href="bom/BOM_Poland.md">BOM_Poland.md</a>
+          <a class="btn btn-sm" href="bom/polargraph_a2/bom.csv" download>↓ bom.csv</a>
+          <a class="btn btn-sm" href="bom/polargraph_a2/BOM_Poland.md">BOM_Poland.md</a>
         </div>
       </div>
 
@@ -213,10 +302,9 @@
 
       <div class="filter-bar">
         <div class="btn-row">
-          <button class="chip active" type="button" data-bom-filter="ALL" data-i18n="filterAll">All (25)</button>
-          <button class="chip" type="button" data-bom-filter="CORE_UNCHANGING" data-i18n="filterCore">Core Unchanging</button>
+          <button class="chip active" type="button" data-bom-filter="ALL" data-i18n="filterAll">All (17)</button>
+          <button class="chip" type="button" data-bom-filter="CORE_UNCHANGING" data-i18n="filterCore">Hardware &amp; Board</button>
           <button class="chip" type="button" data-bom-filter="PRINTED_BAMBU_A1" data-i18n="filterPrint">PETG Filament</button>
-          <button class="chip" type="button" data-bom-filter="OPTIONAL_V2_UPGRADE" data-i18n="filterV2">Optional v2</button>
         </div>
         <input class="search-input" id="bom-search" type="search" data-i18n-ph="searchBom" placeholder="Search part or Polish query..." style="min-width:220px;">
       </div>
@@ -230,7 +318,7 @@
               <th style="width:48px;" data-i18n="colDone">Done</th>
               <th data-i18n="colId">ID</th>
               <th data-i18n="colItem">Item &amp; Specification</th>
-              <th data-i18n="colTag">Tag</th>
+              <th data-i18n="colTag">Group</th>
               <th class="num" data-i18n="colQty">Qty</th>
               <th class="num" data-i18n="colTotal">PLN</th>
               <th data-i18n="colSearch">Search</th>
@@ -241,22 +329,21 @@
       </div>
     </section>
 
-    <!-- ELECTRONICS & SCHEMATIC -->
+    <!-- ELECTRONICS -->
     <section class="section" id="electronics">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="elecKicker">230–240V AC PL → Sealed 12V 5A DC Brick → MKS DLC32 v2.1</span>
-          <h2 data-i18n="elecTitle">Wiring Schematic &amp; Pinout</h2>
+          <span class="kicker" data-i18n="elecKicker">12 V 2.5 A → Uno + CNC Shield V3 + 2× TMC2209 + 5 V converter</span>
+          <h2 data-i18n="elecTitle">Wiring</h2>
         </div>
         <div class="btn-row">
-          <a class="btn btn-sm" href="instructions.html#step-9">3D In-Plotter Wiring ▸</a>
-          <a class="btn btn-sm" href="electronics/wiring_schematic.svg" download>↓ SVG</a>
-          <a class="btn btn-sm" href="electronics/pinout_reference.md">pinout_reference.md</a>
+          <a class="btn btn-sm" href="electronics/polargraph_a2.svg" download>↓ SVG</a>
+          <a class="btn btn-sm" href="electronics/polargraph_a2_pinout_reference.md">polargraph_a2_pinout_reference.md</a>
         </div>
       </div>
 
       <div class="schematic-box" style="margin-bottom:18px;">
-        <img src="electronics/wiring_schematic.svg" alt="MKS DLC32 v2.1 Electrical Wiring Schematic" data-zoomable>
+        <img src="electronics/polargraph_a2.svg" alt="Polargraph A2 Arduino Uno + CNC Shield V3 Wiring Schematic" data-zoomable>
       </div>
 
       <div class="table-wrap">
@@ -264,8 +351,8 @@
           <thead>
             <tr>
               <th>Function</th>
-              <th>FluidNC Pin</th>
-              <th>Connector</th>
+              <th>Arduino Pin</th>
+              <th>Header</th>
               <th>Notes</th>
             </tr>
           </thead>
@@ -278,10 +365,10 @@
     <section class="section" id="firmware">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="fwKicker">FluidNC v3.x · GRBL 1.1 Protocol · USB &amp; Wi-Fi</span>
-          <h2 data-i18n="fwTitle">Firmware &amp; Verification G-Code</h2>
+          <span class="kicker" data-i18n="fwKicker">GRBL 1.1 on the Uno, Python on the computer</span>
+          <h2 data-i18n="fwTitle">Firmware, calibration and test plots</h2>
         </div>
-        <span class="badge badge-ok">0.0000 mm drift</span>
+        <span class="badge badge-ok">160 steps/mm</span>
       </div>
 
       <div class="tabs" id="fw-tabs"></div>
@@ -289,41 +376,64 @@
         <span id="fw-desc" class="muted" style="font-size:0.84rem;"></span>
         <div class="btn-row">
           <button class="btn btn-sm" type="button" id="fw-copy" data-i18n="copyBtn">Copy</button>
-          <a class="btn btn-primary btn-sm" id="fw-download" href="firmware/fluidnc_config_a3.yaml" download>↓ Download</a>
+          <a class="btn btn-primary btn-sm" id="fw-download" href="firmware/polargraph_a2/grbl_settings_polargraph_a2.gcode" download>↓ Download</a>
         </div>
       </div>
       <pre><code id="fw-code"></code></pre>
     </section>
 
-    <!-- V2 UPGRADES: WHAT STAYS, CHANGES & WHAT'S NEW -->
+    <!-- COMPARISON & FLAT SUBPAGES -->
     <section class="section" id="upgrades">
       <div class="section-header">
         <div>
-          <span class="kicker" data-i18n="v2Kicker">Zero Core Parts Replaced · +70.80 PLN Delta</span>
-          <h2 data-i18n="v2Title">v2 Upgrade: What Stays, What Changes &amp; What's New</h2>
+          <span class="kicker" data-i18n="v2Kicker">What changed for the A2 size</span>
+          <h2 data-i18n="v2Title">Accuracy and cost</h2>
         </div>
-        <a class="btn btn-sm" href="instructions.html#step-12">3D v2 Animation ▸</a>
       </div>
 
       <div id="overview-v2-section"></div>
 
+      <div style="margin-top:34px;">
+        <span class="kicker">Desktop Alternatives · Flat Plotter Subpages</span>
+        <h2 style="margin-bottom:16px;">Looking for a flat desk plotter instead?</h2>
+        <div class="subpage-grid">
+          <a class="subpage-card" href="corexy-gantry.html">
+            <span class="subpage-meta">Subpage · Flat Closed-Frame</span>
+            <h3>CoreXY Gantry (A3 → A2)</h3>
+            <p class="muted" style="font-size:0.88rem;margin:0;">
+              Rigid 2020 V-Slot desktop frame with dual-plane CoreXY belts, MKS DLC32 Wi-Fi controller, 440×320 mm travel (upgradeable to A2), and 2 Bambu Lab A1 plates.
+            </p>
+            <span style="font-weight:700;color:var(--accent);font-size:0.86rem;">Open CoreXY Gantry page →</span>
+          </a>
+          <a class="subpage-card" href="axidraw-a2.html">
+            <span class="subpage-meta">Subpage · Flat Cantilever Arm</span>
+            <h3>AxiDraw A2 Arm (610 × 440 mm)</h3>
+            <p class="muted" style="font-size:0.88rem;margin:0;">
+              Open-front cantilever desk arm with twin MGN12H linear rails, single-plane zero-crossing CoreXY belt, and full ISO A2 landscape reach.
+            </p>
+            <span style="font-weight:700;color:var(--accent);font-size:0.86rem;">Open AxiDraw A2 page →</span>
+          </a>
+        </div>
+      </div>
+
       <div class="cta-strip" style="margin-top:28px;">
         <div>
-          <h2 data-i18n="ctaBannerTitle">Ready to build? Open the 12-Step Interactive Carousel</h2>
+          <h2 data-i18n="ctaBannerTitle">Ready to build? Open the checklist</h2>
           <p class="muted" style="margin:6px 0 0;font-size:0.9rem;max-width:66ch;" data-i18n="ctaBannerSub"></p>
         </div>
-        <a class="btn btn-primary" href="instructions.html" data-i18n="ctaStart">Start Step-by-Step Guide →</a>
+        <a class="btn btn-primary" href="instructions.html" data-i18n="ctaStart">Build checklist, 10 steps →</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <span><strong>A1-Plot CoreXY</strong> · GitHub Pages Static Site (`./serve.sh` · `.github/workflows/pages.yml`)</span>
-    <span><a href="cad/bambu_a1/A1_Plot_CoreXY_Complete_A1_PETG.3mf" download>Complete .3mf</a> · <a href="cad/params.scad">params.scad</a> · <a href="cad/pack_bambu_3mf.py">pack_bambu_3mf.py</a> · <a href="tests/verify_poc.py">verify_poc.py</a></span>
+    <span><strong>Polargraph A2</strong> · framed wall-mounted A2 drawing robot</span>
+    <span><a href="cad/polargraph_a2/bambu_a1/Polargraph_A2_A1_PETG.3mf" download>.3mf</a> · <a href="cad/polargraph_a2/parts.py">parts.py</a> · <a href="firmware/polargraph_a2/plot.py">plot.py</a> · <a href="corexy-gantry.html">Flat CoreXY</a> · <a href="axidraw-a2.html">Flat AxiDraw A2</a></span>
   </footer>
 
-  <script src="assets/plotter-data.js?v=3"></script>
-  <script src="assets/step-animations.js?v=3"></script>
-  <script src="assets/app.js?v=3"></script>
+  <script src="assets/polargraph-a2-data.js?v=7"></script>
+  <script src="assets/step-animations.js?v=7"></script>
+  <script src="assets/polargraph-viewer.js?v=7"></script>
+  <script src="assets/app.js?v=7"></script>
 </body>
 </html>

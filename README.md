@@ -8,29 +8,28 @@ Built around an **Immutable Core Hardware / Iteratable Printed Modules** archite
 
 ---
 
-## Two Open-Hardware Versions Sharing 100% of the Electronics & Z-Head Core
+## Three Open-Hardware Versions (CoreXY Gantry · AxiDraw A2 Arm · Wall Polargraph A2)
 
-| Specification | v1 · CoreXY Gantry (A3 → A2) | v2 · AxiDraw-Style CoreXY Cantilever Arm (A2) |
-| --- | --- | --- |
-| **Architecture** | Closed 4-rail 2020 V-Slot rectangular gantry | **Open 3-sided AxiDraw cantilever arm** (`Ramię wspornikowe CoreXY`) |
-| **Usable Plot Travel** | **`440 × 320 mm`** (A3) → **`440 × 620 mm`** (A2 Portrait) | **`610 × 440 mm`** (Full ISO A2 Landscape `594 × 420 mm`) |
-| **Workspace Clearance** | `14.0 mm` clear gap under front `600 mm` bar | **100% open on 3 sides** (`88 mm` under sliding arm — books, canvases!) |
-| **Linear Motion** | 2020 V-Slot + `9×` POM V-wheels | `900 mm` `4040` + `640 mm` upright `2040` + **Twin `MGN12H` rails (`800 + 600 mm`)** |
-| **Step Resolution** | **`0.0125 mm/step`** (`80.000 steps/mm`, `1/16` TMC2209) | Same (`80.000 steps/mm`, `0.0125 mm/step`) |
-| **CoreXY Belt Layout** | Stacked dual-plane (`Z=62 / Z=70 mm`, `10` idlers) | **Single zero-crossing plane (`Z=60 mm`, `6` idlers, symmetric pull)** |
-| **Pen Lifter & Toolheads** | MG90S servo + cam + `2× 6×80 mm` shafts / `LM6UU` + `90°/55°` magnetic | **100% identical shared Z-slider, cam & magnetic toolhead STLs!** |
-| **Controller & Power (PL)** | **MKS DLC32 v2.1 (FluidNC GRBL)** + sealed CE `240V→12V 5A` brick | **100% identical shared electronics & power brick!** |
-| **Bambu Lab A1 Print Load** | **2 Tight `.3mf` Plates (`653.4 g` PETG, `21` parts, `0` supports)** | **3 Balanced `.3mf` Plates (`682.2 g` PETG, `22` parts, `0` supports)** |
-| **Estimated Cost (Poland)** | **653.25 PLN** A3 (`+70.80 PLN` for A2 + 4-pen dock) | **779.30 PLN** consumed (`796.90 PLN` w/ 1 kg spool) |
-| **Interactive Site & Docs** | [index.html](index.html) · [instructions.html](instructions.html) · [USER_MANUAL.md](docs/USER_MANUAL.md) | [axidraw-a2.html](axidraw-a2.html) · [axidraw-a2-instructions.html](axidraw-a2-instructions.html) · [AXIDRAW_A2_MANUAL.md](docs/AXIDRAW_A2_MANUAL.md) |
+| Specification | v1 · CoreXY Gantry (A3 → A2) | v2 · AxiDraw-Style CoreXY Cantilever Arm (A2) | v3 · Wall-Mounted Polargraph A2 |
+| --- | --- | --- | --- |
+| **Architecture** | Closed 4-rail 2020 V-Slot rectangular gantry | **Open 3-sided AxiDraw cantilever arm** (`Ramię wspornikowe CoreXY`) | **Wall-mounted 8° hanging GT2 polargraph** w/ two pens on coaxial `6808 ZZ` pivots, switched by one servo |
+| **Usable Plot Travel** | **`440 × 320 mm`** (A3) → **`440 × 620 mm`** (A2 Portrait) | **`610 × 440 mm`** (Full ISO A2 Landscape `594 × 420 mm`) | **`594 × 420 mm` edge-to-edge + `8 mm` bleed** (flush `754×580` surround) |
+| **Workspace / Footprint** | `600 × 540 mm` desk (`14 mm` front slot) | **100% open on 3 sides** (`88 mm` under arm) | **Zero desk space** (`1080 × 890 mm` wall panel, everything on the front, `20 mm` top gap) |
+| **Linear / Belt Motion** | 2020 V-Slot + `9×` POM V-wheels | Twin `MGN12H` rails (`800 + 600 mm`) | `2× 17HM15-0904S` (0.9°) on GT2 belts + `40×40` PVC weight channels |
+| **Accuracy / Anti-Smudge** | **`0.0125 mm/step`** (`80 steps/mm`) | Same (`80 steps/mm`, `0.0125 mm/step`) | **`0.00625 mm/step`** (`160 steps/mm`), belt sag and stretch corrected, calibration from 12 ruler readings, index dock, wet-ink guard |
+| **Pen Holder** | MG90S cam + `LM6UU` + `90°/55°` magnetic | 100% shared v1 Z-head | Two zero-play `10 mm` sleeves in a V (`--barrel` for others) + `SG90` rocker + PTFE feet |
+| **Controller & Power (PL)** | MKS DLC32 v2.1 + `2× TMC2209` + `12V 5A` | Shared DLC32 or Arduino Uno CNC V3 | Arduino Uno + CNC Shield V3 + `2× TMC2209` + LM2596S `5 V` + `12 V 2.5 A` |
+| **Bambu Lab A1 Print Load** | **2 Plates (`653.4 g` PETG, `21` parts)** | **3 Plates (`682.2 g` PETG, `22` parts)** | **2 Plates (`267.5 g` PETG, `17` parts)** |
+| **Estimated Cost (Poland)** | **653.25 PLN** A3 (`+70.80 PLN` A2) | **779.30 PLN** (765.40 PLN Arduino) | **507.40 PLN** (estimate) |
+| **Interactive Site & Docs** | [index.html](index.html) · [instructions.html](instructions.html) · [USER_MANUAL.md](docs/USER_MANUAL.md) | [axidraw-a2.html](axidraw-a2.html) · [axidraw-a2-instructions.html](axidraw-a2-instructions.html) · [AXIDRAW_A2_MANUAL.md](docs/AXIDRAW_A2_MANUAL.md) | [polargraph-a2.html](polargraph-a2.html) · [3D build guide](assets/polargraph3d/index.html) · [polargraph-a2-instructions.html](polargraph-a2-instructions.html) · [POLARGRAPH_A2_MANUAL.md](docs/POLARGRAPH_A2_MANUAL.md) |
 
 ---
 
-## Proof-of-Concept Visuals (Both Versions)
+## Proof-of-Concept Visuals (All Three Versions)
 
-| v1 CoreXY Gantry (A3 → A2) | v2 A2-AxiDraw CoreXY Cantilever Arm | A2-AxiDraw Top Single-Plane CoreXY |
+| v1 CoreXY Gantry (A3 → A2) | v2 A2-AxiDraw CoreXY Cantilever Arm | v3 Wall-Mounted Polargraph A2 |
 | :---: | :---: | :---: |
-| ![v1 Gantry](docs/images/poc_assembly_a3_iso.png) | ![A2-AxiDraw Iso](docs/images/axidraw_a2/axidraw_a2_iso.png) | ![A2-AxiDraw Top](docs/images/axidraw_a2/axidraw_a2_top_corexy.png) |
+| ![v1 Gantry](docs/images/poc_assembly_a3_iso.png) | ![A2-AxiDraw Iso](docs/images/axidraw_a2/axidraw_a2_iso.png) | ![v3 Polargraph A2](docs/images/polargraph_a2/wall.jpg) |
 
 ---
 
@@ -48,7 +47,10 @@ Built around an **Immutable Core Hardware / Iteratable Printed Modules** archite
 ├── instructions.html               # v1 12-step interactive carousel w/ slow 3D animations
 ├── axidraw-a2.html                 # v2 A2-AxiDraw CoreXY Cantilever overview (EN | PL)
 ├── axidraw-a2-instructions.html    # v2 12-step interactive carousel w/ A2 cantilever 3D anims
+├── polargraph-a2.html              # v3 wall plotter overview, build film, parts list (EN | PL)
+├── polargraph-a2-instructions.html # v3 10-step build checklist
 ├── assets/
+│   ├── polargraph3d/               # v3 interactive 3D build and cable guide (three.js)
 │   ├── styles.css                  # White construction/architectural theme + version switcher
 │   ├── plotter-data.js             # Generated bilingual (EN/PL) v1 Gantry site data bundle
 │   ├── axidraw-a2-data.js          # Generated bilingual (EN/PL) v2 AxiDraw A2 site data bundle

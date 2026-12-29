@@ -41,11 +41,16 @@ jobs:
         run: |
           node --check assets/plotter-data.js
           node --check assets/axidraw-a2-data.js
+          node --check assets/polargraph-a2-data.js
+          node --check assets/polargraph-viewer.js
+          node --check --input-type=module < assets/polargraph3d/guide.js
           node --check assets/step-animations.js
           node --check assets/app.js
 
-      - name: Run automated POC verification suite
-        run: python3 tests/verify_poc.py
+      - name: Run automated POC & Polargraph verification suites
+        run: |
+          python3 tests/verify_poc.py
+          python3 tests/verify_polargraph.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
