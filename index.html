@@ -3,202 +3,445 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Polargraph A2 — Framed Wall-Mounted Drawing Robot</title>
-  <meta name="description" content="A framed wooden vertical pen plotter that hangs on your wall and draws A2 artwork (594×420 mm) with two self-switching pens. Complete build film, 3D guide, Bambu Lab A1 plates, and parts list.">
-  <link rel="stylesheet" href="assets/styles.css?v=7">
+  <title>Polargraph A2 | Wall Mounted Dual Pen Drawing Robot</title>
+  <meta name="description" content="Build a vertical A2 pen plotter for 510.70 PLN with two automatic pens, physics corrected belt kinematics, 2 Bambu Lab A1 plates, interactive 3D cable guide, and a 10 step checklist.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Polargraph A2 | Wall Mounted Dual Pen Drawing Robot">
+  <meta property="og:description" content="An A2 drawing robot hung like framed art. Full 594 by 420 mm reach, automatic dual pen switching, and complete open hardware files for 510.70 PLN.">
+  <meta property="og:image" content="docs/images/polargraph_a2/wall.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Polargraph A2 | Wall Mounted Dual Pen Drawing Robot">
+  <meta name="twitter:description" content="Build a vertical dual pen A2 drawing robot for 510.70 PLN with 2 Bambu Lab A1 plates and a 10 step checklist.">
+  <meta name="twitter:image" content="docs/images/polargraph_a2/wall.jpg">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="assets/landing.css?v=2">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How much does the complete Polargraph A2 cost to build?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The full Polish parts list totals 510.70 PLN for all 17 off the shelf hardware items, electronics, and PETG filament consumed across two Bambu Lab A1 plates, excluding shipping."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need a Bambu Lab A1, or will another 3D printer work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Any FDM printer with a 240 by 240 mm bed can print the 12 standalone STL files in PETG without supports. Bambu Lab A1 owners get prepacked 3MF plates ready to slice immediately."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the wooden outer frame required for the plotter to work?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Both the outer wooden frame and the ornamented motor caps are optional visual additions. Nothing touches a moving part, so the plotter and its calibration math stay identical without them."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How hard is the wiring, and do I have to touch mains electricity?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You never touch 230 V mains wiring. A sealed 12 V 2.5 A power brick feeds an Arduino Uno with CNC Shield V3 and a 5 V buck converter through two WAGO connectors, guided wire by wire in the 3D cable viewer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What pens fit in the dual pen carriage?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The default printed sleeves clamp 10 mm barrels with zero play using a V seat and sprung tongue, and parts.py supports custom barrel diameters. Both tips converge on the central bearing pivot axis."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How accurate is a hanging belt plotter on full A2 paper?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Step resolution is 0.00625 mm using 0.9 degree motors at 160 steps per mm. Python planning corrects pulley tangents, belt sag, and elastic stretch, and 12 steel ruler calibration readings cut median worst error from 2.12 mm to 0.36 mm across 120 simulated builds."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it smudge slow drying white gel ink on dark paper?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The three PTFE skids sit away from the cardinal X and Y axes and plot.py tracks ink drying time, verifying zero foot contacts on ink younger than 25 seconds on the 04_detail test sheet."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What software do I need on my computer to draw an SVG?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Flash the ready GRBL 1.1 servo hex onto the Arduino Uno, then run the included zero dependency Python script plot.py to convert any SVG into belt G code and stream it over USB."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">PG</span>
-        <span>Polargraph A2<span class="brand-sub" data-i18n="brandSub">Wall A2 · Framed Wood · 507 PLN</span></span>
+  <a class="skip-link button-sm" href="#overview-root" data-i18n="skipToContent">Skip to main content</a>
+
+  <!-- FLOATING TRANSLUCENT NAVIGATION BAR (B7) -->
+  <header class="nav-shell">
+    <nav class="nav-bar" aria-label="Primary navigation">
+      <a class="brand-link title-4" href="index.html">
+        <span class="brand-mark caption-3" aria-hidden="true">PG</span>
+        <span>Polargraph A2</span>
       </a>
 
-      <nav class="nav-pages" aria-label="Primary navigation">
-        <a class="nav-tab active" href="index.html" data-i18n="navOverview">Overview</a>
-        <a class="nav-tab" href="instructions.html" data-i18n="navInstructions">Instructions ▸</a>
-        <a class="nav-tab" href="assets/polargraph3d/index.html" data-i18n="nav3dGuide">3D Guide</a>
-      </nav>
+      <ul class="nav-links">
+        <li><a class="nav-link title-4" href="index.html" aria-current="page" data-i18n="navOverview">Overview</a></li>
+        <li><a class="nav-link title-4" href="#benefits" data-i18n="navBenefits">Benefits</a></li>
+        <li><a class="nav-link title-4" href="#how-it-works" data-i18n="navHow">How it works</a></li>
+        <li><a class="nav-link title-4" href="#proof" data-i18n="navProof">Proof</a></li>
+        <li><a class="nav-link title-4" href="#upgrades" data-i18n="navV2">Compare</a></li>
+        <li><a class="nav-link title-4" href="#faq" data-i18n="navFaq">FAQ</a></li>
+        <li><a class="nav-link title-4" href="instructions.html#stls" data-i18n="navFiles">Files</a></li>
+      </ul>
 
-      <div class="version-switch" role="group" aria-label="Plotter models">
-        <a class="ver-pill active" href="index.html" data-i18n="verPolargraph">Wall · Polargraph A2</a>
-        <a class="ver-pill" href="corexy-gantry.html" data-i18n="verGantry">Flat · CoreXY Gantry</a>
-        <a class="ver-pill" href="axidraw-a2.html" data-i18n="verAxiDraw">Flat · AxiDraw A2</a>
-      </div>
-
-      <nav class="nav-jumps" aria-label="Page sections">
-        <a href="#film" data-i18n="navFilm">Film</a>
-        <a href="#gallery" data-i18n="navGallery">Gallery</a>
-        <a href="#stls" data-i18n="nav3mf">3MF</a>
-        <a href="#bom" data-i18n="navBom">BOM</a>
-        <a href="#electronics" data-i18n="navWiring">Wiring</a>
-        <a href="#firmware" data-i18n="navFirmware">Firmware</a>
-      </nav>
-
-      <div class="nav-right">
+      <div class="nav-actions">
         <div class="lang-switch" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn" data-lang="pl">PL</button>
-          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn caption-3" data-lang="pl">PL</button>
+          <button type="button" class="lang-btn caption-3 active" data-lang="en">EN</button>
         </div>
-        <a class="progress-pill" href="instructions.html" title="Saved in browser localStorage">
+
+        <a class="progress-pill progress-pill-desktop caption-4 mono" href="instructions.html" title="Build progress saved in browser storage">
           <span id="nav-progress-text">0/0 (0%)</span>
-          <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
+          <span class="progress-mini-bar" aria-hidden="true"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
         </a>
+
+        <a class="btn btn-primary button-sm nav-cta-desktop" href="instructions.html" data-i18n="navChecklistCta">Start checklist</a>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-menu-panel"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="menu-toggle-lines" aria-hidden="true">
+            <span class="menu-toggle-line"></span>
+            <span class="menu-toggle-line"></span>
+          </span>
+        </button>
       </div>
-    </div>
+    </nav>
   </header>
 
-  <main class="container" id="overview-root">
-    <!-- PRODUCT LANDING HERO WITH LIVE VIDEO -->
-    <section class="hero">
-      <div class="hero-copy">
-        <div>
-          <span class="kicker" data-i18n="heroKicker">Framed Wall Drawing Robot · Full ISO A2 · Bambu Lab A1</span>
-          <h1 data-i18n="heroTitle">A drawing robot built like framed art.</h1>
-          <p class="lead" data-i18n="heroLead"></p>
-        </div>
+  <!-- FULL HEIGHT MOBILE MENU PANEL (B7) -->
+  <div class="mobile-panel" id="mobile-menu-panel" aria-hidden="true">
+    <ul class="mobile-panel-list">
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="index.html" aria-current="page" data-i18n="navOverview">Overview</a>
+      </li>
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="#benefits" data-i18n="navBenefits">Benefits</a>
+      </li>
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="#how-it-works" data-i18n="navHow">How it works</a>
+      </li>
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="#proof" data-i18n="navProof">Proof</a>
+      </li>
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="#upgrades" data-i18n="navV2">Compare</a>
+      </li>
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="#faq" data-i18n="navFaq">FAQ</a>
+      </li>
+      <li class="mobile-panel-item">
+        <a class="mobile-panel-link title-2" href="instructions.html#stls" data-i18n="navFiles">Files</a>
+      </li>
+    </ul>
 
-        <div class="stat-strip">
-          <div>
-            <div class="stat-label" data-i18n="statTravel">Drawing Area</div>
-            <div class="stat-val">594×420 mm (A2)</div>
-          </div>
-          <div>
-            <div class="stat-label" data-i18n="statRes">Step Resolution</div>
-            <div class="stat-val">0.00625 mm</div>
-          </div>
-          <div>
-            <div class="stat-label" data-i18n="statCore">Full New Build (PL)</div>
-            <div class="stat-val" id="hero-core-stat">507 PLN</div>
-          </div>
-          <div>
-            <div class="stat-label" data-i18n="statPrint">Bambu A1 .3mf Pack</div>
-            <div class="stat-val" id="hero-print-stat">2 plates · 267 g</div>
-          </div>
-        </div>
+    <div class="mobile-panel-footer">
+      <a class="btn btn-primary button-md" href="instructions.html" data-i18n="heroPrimaryCta">Start the 10 step build checklist</a>
+      <div class="btn-row">
+        <a class="btn button-sm" href="corexy-gantry.html" data-i18n="verGantry">Flat CoreXY gantry</a>
+        <a class="btn button-sm" href="axidraw-a2.html" data-i18n="verAxiDraw">Flat AxiDraw A2</a>
+      </div>
+    </div>
+  </div>
 
-        <div class="btn-row">
-          <a class="btn btn-primary" href="#film" data-i18n="ctaWatchFilm">Watch the build film ↓</a>
-          <a class="btn" href="assets/polargraph3d/index.html" data-i18n="cta3dGuide">Open 3D build guide</a>
-          <a class="btn" href="instructions.html" data-i18n="ctaStart">Build checklist →</a>
-          <a class="btn" href="#bom" data-i18n="ctaBom">Parts list</a>
+  <main class="page-main" id="overview-root">
+    <!-- 1. ABOVE THE FOLD HERO (A2, B5: max-width 680px, one primary CTA) -->
+    <section class="hero-section" aria-labelledby="hero-heading">
+      <div class="hero-header">
+        <span class="hero-badge caption-4 mono">
+          <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H216a8,8,0,0,0,0-16H115.32l112-112A16,16,0,0,0,227.32,73.37ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.69,147.32,64l24-24L216,84.69Z"/></svg>
+          <span data-i18n="heroKicker">Open hardware wall plotter · Full ISO A2 · Bambu Lab A1</span>
+        </span>
+
+        <h1 id="hero-heading" class="heading-1 hero-title">
+          <span data-i18n="heroTitleLine1">An A2 drawing robot</span><br>
+          <span data-i18n="heroTitleLine2">hung like framed art</span>
+        </h1>
+
+        <p class="body-3 hero-sub" data-i18n="heroLead">
+          Build a vertical dual pen plotter for 510.70 PLN that draws edge to edge across full 594 by 420 mm sheets. Every cable, motor, and 3D printed part mounts on the front of one flat panel.
+        </p>
+
+        <!-- ONE primary CTA above the fold (A4) -->
+        <div class="hero-cta-block">
+          <a class="btn btn-primary button-md" href="instructions.html">
+            <span data-i18n="heroPrimaryCta">Start the 10 step build checklist</span>
+            <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+          </a>
+          <p class="caption-2 subtle" data-i18n="heroProofNote">
+            Free open hardware files · No exposed 230 V wiring · Verified by automated physics tests
+          </p>
         </div>
       </div>
 
-      <div class="hero-video-frame" aria-label="Polargraph A2 hero showcase video">
-        <div class="hero-video-inner">
-          <video id="hero-video" src="docs/images/polargraph_a2/hero_loop.mp4" poster="docs/images/polargraph_a2/wall.jpg" autoplay muted loop playsinline preload="auto"></video>
-          <div class="hero-video-overlay">
-            <span class="hero-video-pill" style="cursor:default;">A2 · 594 × 420 mm · Dual-pen</span>
-            <button type="button" class="hero-video-pill" id="hero-video-toggle" aria-label="Pause hero video">Pause</button>
+      <!-- Proof signal strip right above the hero visual (A2) -->
+      <div class="hero-proof-strip" aria-label="Verified hardware specifications">
+        <div class="proof-cell">
+          <span class="caption-4 mono subtle" data-i18n="statTravel">Drawing area</span>
+          <span class="heading-6 mono">594 × 420 mm</span>
+        </div>
+        <div class="proof-cell">
+          <span class="caption-4 mono subtle" data-i18n="statCore">Parts total (PL)</span>
+          <span class="heading-6 mono" id="hero-core-stat">510.70 PLN</span>
+        </div>
+        <div class="proof-cell">
+          <span class="caption-4 mono subtle" data-i18n="statPrint">Bambu A1 plates</span>
+          <span class="heading-6 mono" id="hero-print-stat">2 plates · 327 g</span>
+        </div>
+        <div class="proof-cell">
+          <span class="caption-4 mono subtle" data-i18n="statRes">Step resolution</span>
+          <span class="heading-6 mono">0.00625 mm</span>
+        </div>
+      </div>
+
+      <!-- Hero visual: live looping showcase video with Pause/Play control -->
+      <div class="hero-media-frame" aria-label="Polargraph A2 wall showcase video">
+        <div class="hero-media-inner">
+          <video
+            id="hero-video"
+            src="docs/images/polargraph_a2/hero_loop.mp4"
+            poster="docs/images/polargraph_a2/wall.jpg"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+          ></video>
+          <div class="hero-media-bar">
+            <span class="media-pill media-pill-static caption-4 mono" data-i18n="heroVideoBadge">Full A2 · Dual pen · Optional wood frame</span>
+            <button type="button" class="media-pill button-xsm mono" id="hero-video-toggle" aria-label="Pause showcase video">Pause</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VALUE PILLARS -->
-    <section class="grid-3" style="margin-top:34px;" aria-label="Key product highlights">
-      <div class="pillar-card">
-        <h3>Framed in Warm Wood</h3>
-        <p class="muted" style="font-size:0.88rem;margin:0;">
-          A birch plywood panel in a mitered oak frame with warm taupe hardware and linen paper mount — hangs cleanly above a desk or couch with zero desk footprint.
-        </p>
+    <!-- 2. PROBLEM TO SOLUTION (A2) -->
+    <section class="lp-section reveal" id="problem" aria-labelledby="problem-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="problemKicker">Why hang it on the wall</span>
+          <h2 id="problem-heading" class="heading-3" data-i18n="problemTitle">Big artwork should not swallow your desk</h2>
+          <p class="body-3 muted" data-i18n="problemLead">
+            Flat A2 plotters demand nearly a full square meter of table space, and typical DIY string plotters drift across the sheet when belts sag or sway.
+          </p>
+        </div>
       </div>
-      <div class="pillar-card">
-        <h3>Two Self-Switching Pens</h3>
-        <p class="muted" style="font-size:0.88rem;margin:0;">
-          Both tips converge on the exact bearing pivot axis. A single micro-servo rocks smoothly between charcoal ink and warm sepia or white blueprint ink in one plot.
-        </p>
+
+      <div class="grid-2">
+        <article class="surface-card">
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm-8-80V80a8,8,0,0,1,16,0v56a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,172Z"/></svg>
+          </div>
+          <h3 class="heading-6" data-i18n="problemBeforeTitle">What stops most people from building an A2 plotter</h3>
+          <ul class="problem-list body-6 muted">
+            <li>
+              <span class="mono" aria-hidden="true">01</span>
+              <span data-i18n="problemBefore1">Flat A2 gantries take 900 by 760 mm of permanent desk space and cost far more in rigid rails.</span>
+            </li>
+            <li>
+              <span class="mono" aria-hidden="true">02</span>
+              <span data-i18n="problemBefore2">Naive hanging plotters ignore belt weight and stretch, losing up to 0.26 mm in lower corners alone.</span>
+            </li>
+            <li>
+              <span class="mono" aria-hidden="true">03</span>
+              <span data-i18n="problemBefore3">Swapping colors by hand breaks registration, and slow drying white ink smudges under sliding feet.</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="surface-card surface-card-raised">
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 256 256" fill="currentColor"><path d="M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg>
+          </div>
+          <h3 class="heading-6" data-i18n="problemAfterTitle">How Polargraph A2 solves all three in one board</h3>
+          <ul class="problem-list body-6">
+            <li>
+              <span class="mono" aria-hidden="true">01</span>
+              <span data-i18n="problemAfter1">Hangs at an 8° lean on a 1080 by 890 mm wall board with zero cutouts and zero desk space used.</span>
+            </li>
+            <li>
+              <span class="mono" aria-hidden="true">02</span>
+              <span data-i18n="problemAfter2">Python kinematics correct pulley tangents, belt sag, stretch, and 12 ruler measurements from your wall.</span>
+            </li>
+            <li>
+              <span class="mono" aria-hidden="true">03</span>
+              <span data-i18n="problemAfter3">One servo rocks smoothly between two coaxial pens while wet ink scheduling keeps PTFE skids clear.</span>
+            </li>
+          </ul>
+        </article>
       </div>
-      <div class="pillar-card">
-        <h3>Physics-Corrected Precision</h3>
-        <p class="muted" style="font-size:0.88rem;margin:0;">
-          Two 0.9° direct-drive motors with counterweights. <span class="inline-code">plot.py</span> corrects pulley tangents, belt sag, stretch, and your real measured wall geometry.
+    </section>
+
+    <!-- 3. BENEFITS (A2, A5: four outcome driven cards) -->
+    <section class="lp-section reveal" id="benefits" aria-labelledby="benefits-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="benefitsKicker">Built for real living spaces</span>
+          <h2 id="benefits-heading" class="heading-3" data-i18n="benefitsTitle">Four reasons makers pick the wall version</h2>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="surface-card surface-card-raised">
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 256 256" fill="currentColor"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200ZM184,88V168a8,8,0,0,1-8,8H80a8,8,0,0,1-8-8V88a8,8,0,0,1,8-8h96A8,8,0,0,1,184,88Zm-16,8H88v64h80Z"/></svg>
+          </div>
+          <h3 class="heading-6" data-i18n="ben1Title">Zero desk footprint with optional gallery frame</h3>
+          <p class="body-6 muted" data-i18n="ben1Body">
+            Every motor, weight channel, and circuit sits cleanly on the front face. Add wooden slats and printed motor caps purely for looks without changing any geometry.
+          </p>
+        </article>
+
+        <article class="surface-card surface-card-raised">
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 256 256" fill="currentColor"><path d="M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.32,96A16,16,0,0,0,227.32,73.37ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.69,147.32,64l24-24L216,84.69Z"/></svg>
+          </div>
+          <h3 class="heading-6" data-i18n="ben2Title">Two pens switched automatically in one plot</h3>
+          <p class="body-6 muted" data-i18n="ben2Body">
+            Both zero play sleeves converge on the exact 6808 bearing pivot axis. One SG90 servo tilts a rocker so charcoal, gold, or white ink alternate cleanly with no manual pause.
+          </p>
+        </article>
+
+        <article class="surface-card surface-card-raised">
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 256 256" fill="currentColor"><path d="M235.33,104,152,20.69a16,16,0,0,0-22.63,0L20.69,129.37a16,16,0,0,0,0,22.63L104,235.33a16,16,0,0,0,22.63,0L235.33,126.63A16,16,0,0,0,235.33,104ZM115.32,224,32,140.69,62.69,110,82.34,129.66a8,8,0,0,0,11.32-11.32L74,98.69,96,76.69l19.66,19.65a8,8,0,0,0,11.32-11.31L107.31,65.37,140.69,32,224,115.32Z"/></svg>
+          </div>
+          <h3 class="heading-6" data-i18n="ben3Title">Measured wall accuracy cut from 2.12 mm to 0.36 mm</h3>
+          <p class="body-6 muted" data-i18n="ben3Body">
+            Direct drive 0.9° steppers with 17× torque reserve deliver 0.00625 mm steps, while 12 ruler readings calibrate your exact motor span and paper tilt.
+          </p>
+        </article>
+
+        <article class="surface-card surface-card-raised">
+          <div class="card-icon-wrap" aria-hidden="true">
+            <svg class="icon-lg" viewBox="0 0 256 256" fill="currentColor"><path d="M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>
+          </div>
+          <h3 class="heading-6" data-i18n="ben4Title">Two Bambu Lab A1 plates with zero supports</h3>
+          <p class="body-6 muted" data-i18n="ben4Body">
+            All 17 printed parts fit on two prepacked plates using 327 g of PETG in 19 h 40 min. Print once from a single spool and bolt straight onto your board.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. MANDATORY TAGLINE REVEAL SECTION (B11) -->
+    <section class="tagline-section" id="tagline-reveal" aria-label="Core engineering philosophy">
+      <div class="tagline-inner">
+        <span class="kicker caption-3" data-i18n="taglineKicker">Engineering behind the artwork</span>
+        <p class="heading-2 tagline-statement" id="tagline-text" data-i18n="taglineText">
+          Real belt physics, 12 ruler measurements, and two automatic pens turn one flat wall panel into a quiet A2 studio plotter.
         </p>
       </div>
     </section>
 
-    <!-- RENDERED BUILD MOVIE ON FRONT PAGE -->
-    <section class="section" id="film">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="filmKicker">Rendered in Blender · Warm Wood Edition · EN / PL</span>
-          <h2><span class="film-en">Build film: every part and cable, step by step</span></h2>
+    <!-- 5. HOW IT WORKS (A2: 3 clear steps) -->
+    <section class="lp-section reveal" id="how-it-works" aria-labelledby="how-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="howKicker">From empty wall to first A2 drawing</span>
+          <h2 id="how-heading" class="heading-3" data-i18n="howTitle">How it works in three steps</h2>
+        </div>
+        <a class="btn button-sm" href="instructions.html" data-i18n="howOpenChecklist">View all 10 checklist steps</a>
+      </div>
+
+      <div class="grid-3">
+        <article class="step-card">
+          <span class="step-num caption-3">01</span>
+          <h3 class="heading-6" data-i18n="howStep1Title">Print two plates and order 17 parts</h3>
+          <p class="body-6 muted" data-i18n="howStep1Body">
+            Slice the prepacked Bambu Lab A1 3MF file in PETG (327 g, zero supports) and order the 510.70 PLN hardware list using ready Polish search queries.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num caption-3">02</span>
+          <h3 class="heading-6" data-i18n="howStep2Title">Mount and wire everything on the front</h3>
+          <p class="body-6 muted" data-i18n="howStep2Body">
+            Screw the motors, 40 by 40 mm PVC counterweight channels, and Arduino Uno tray onto one uncut 1080 by 890 mm board while ticking off all 19 wires in the 3D cable guide.
+          </p>
+        </article>
+
+        <article class="step-card">
+          <span class="step-num caption-3">03</span>
+          <h3 class="heading-6" data-i18n="howStep3Title">Measure 12 distances and plot SVGs</h3>
+          <p class="body-6 muted" data-i18n="howStep3Body">
+            Plot the calibration grid, enter 12 steel ruler readings into calibrate.py, and let plot.py stream wet ink safe dual pen G code straight from any SVG.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. PROOF: BUILD FILM, LIVE KINEMATICS, VERIFIED NUMBERS & GALLERY -->
+    <section class="lp-section reveal" id="proof" aria-labelledby="proof-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="filmKicker">Rendered in Blender · Warm Wood Edition · EN / PL</span>
+          <h2 id="proof-heading" class="heading-3" data-i18n="filmTitle">Build film: every part and cable, step by step</h2>
         </div>
         <div class="btn-row">
-          <a class="btn btn-sm" href="assets/polargraph3d/index.html#cables" data-i18n="ctaCables3d">Follow cables in 3D</a>
-          <a class="btn btn-sm" href="instructions.html" data-i18n="ctaOpenChecklist">Checklist →</a>
+          <a class="btn button-sm" href="assets/polargraph3d/index.html#cables" data-i18n="ctaCables3d">Follow cables in 3D</a>
+          <a class="btn button-sm" href="instructions.html" data-i18n="ctaOpenChecklist">Checklist</a>
         </div>
       </div>
-      <div class="wood-film-frame">
+
+      <div class="film-frame">
         <video id="build-film" controls preload="metadata" playsinline poster="docs/images/polargraph_a2/wall.jpg"></video>
       </div>
-      <script>
-        (function () {
-          const heroVid = document.getElementById("hero-video");
-          const heroBtn = document.getElementById("hero-video-toggle");
-          if (heroVid && heroBtn) {
-            heroBtn.addEventListener("click", () => {
-              if (heroVid.paused) {
-                heroVid.play();
-                heroBtn.textContent = "Pause";
-              } else {
-                heroVid.pause();
-                heroBtn.textContent = "Play";
-              }
-            });
-          }
-          const film = document.getElementById("build-film");
-          const title = document.querySelector("#film .film-en");
-          function pick() {
-            const pl = document.documentElement.lang === "pl";
-            const base = "docs/images/polargraph_a2/build_" + (pl ? "pl" : "en");
-            title.textContent = pl
-              ? "Film z montażu: każda część i każdy kabel, krok po kroku"
-              : "Build film: every part and cable, step by step";
-            if (film.dataset.base === base) return;
-            film.dataset.base = base;
-            film.poster = "docs/images/polargraph_a2/wall.jpg";
-            film.src = base + ".mp4";
-          }
-          pick();
-          new MutationObserver(pick).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
-        })();
-      </script>
     </section>
 
-    <!-- GALLERY -->
-    <section class="section" id="gallery">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="galleryKicker">Blender renders · Warm Birch &amp; Oak</span>
-          <h2 data-i18n="galleryTitle">How it looks and how it is wired</h2>
+    <!-- INTERACTIVE KINEMATICS PROOF -->
+    <section class="lp-section reveal" id="kinematics" aria-labelledby="kinematics-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="kinKicker">Interactive simulation · Live belt tension and torque</span>
+          <h2 id="kinematics-heading" class="heading-3" data-i18n="kinTitle">Test the kinematics across the full A2 sheet</h2>
         </div>
-        <span class="muted" style="font-size:0.82rem;" data-i18n="galleryHint">Click any image to zoom</span>
       </div>
-      <div class="gallery-grid" id="gallery-grid"></div>
-    </section>
 
-    <!-- INTERACTIVE KINEMATICS PLAYGROUND -->
-    <section class="section" id="kinematics">
-      <div class="section-header">
-        <div>
-          <span class="kicker">Interactive Preview · Live Belt Tension &amp; Torque</span>
-          <h2>Try the kinematics across the full A2 sheet</h2>
-        </div>
-      </div>
       <div class="viewer-frame">
         <div class="viewer-toolbar">
           <div class="btn-row">
             <button id="pg-play" class="btn btn-sm active" type="button">Pause</button>
-            <button id="pg-reset" class="btn btn-sm" type="button">Reset Ink</button>
-            <button id="pg-feet" class="btn btn-sm active" type="button">PTFE Feet</button>
+            <button id="pg-reset" class="btn btn-sm" type="button" data-i18n="kinReset">Reset ink</button>
+            <button id="pg-feet" class="btn btn-sm active" type="button" data-i18n="kinFeet">PTFE feet</button>
           </div>
           <div class="btn-row">
-            <button class="btn btn-sm" type="button" data-pg-jump="0,0">Top-L</button>
-            <button class="btn btn-sm" type="button" data-pg-jump="297,210">Centre</button>
-            <button class="btn btn-sm" type="button" data-pg-jump="594,420">Bot-R</button>
+            <button class="btn btn-sm" type="button" data-pg-jump="0,0" data-i18n="kinTopL">Top left</button>
+            <button class="btn btn-sm" type="button" data-pg-jump="297,210" data-i18n="kinCenter">Centre</button>
+            <button class="btn btn-sm" type="button" data-pg-jump="594,420" data-i18n="kinBotR">Bottom right</button>
           </div>
         </div>
         <div class="viewer-canvas-wrap">
@@ -208,232 +451,223 @@
             <span id="v3d-hud-coords">X:297.0 Y:210.0</span>
           </div>
         </div>
-        <div class="viewer-legend">
-          <span><span class="dot" style="background:#fcf8f0;border:1px solid #c9b597"></span>A2 Cotton Sheet</span>
-          <span><span class="dot" style="background:#9c8469"></span>Taupe Mounts &amp; Gondola</span>
-          <span><span class="dot" style="background:#8c6239"></span>135 g Counterweights</span>
-          <span><span class="dot" style="background:#b8884e"></span>Coaxial Swivels</span>
-          <span style="margin-left:auto;">Click / Drag on sheet</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ENGINEERING SPECS -->
-    <section class="section" id="specs">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="specsKicker">Verified Physics &amp; Kinematics · tests/verify_polargraph.py</span>
-          <h2 data-i18n="specsTitle">What decides accuracy on A2</h2>
+        <div class="viewer-legend caption-4">
+          <span><span class="dot" style="background:#fcf8f0;border:1px solid #c9b597"></span><span data-i18n="legSheet">A2 cotton sheet</span></span>
+          <span><span class="dot" style="background:#9c8469"></span><span data-i18n="legGondola">Mounts and gondola</span></span>
+          <span><span class="dot" style="background:#8c6239"></span><span data-i18n="legWeights">135 g counterweights</span></span>
+          <span><span class="dot" style="background:#b8884e"></span><span data-i18n="legSwivels">Coaxial swivels</span></span>
+          <span class="mono" style="margin-left:auto;" data-i18n="legDrag">Click or drag on sheet</span>
         </div>
       </div>
 
-      <div class="grid-3">
-        <div class="arch-block">
-          <h3>Belt sag and stretch</h3>
-          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">
-            At A2 size about 1 m of belt hangs free. Ignoring its weight and stretch costs up to 0.26 mm at the lower corners. <code>plot.py</code> now computes both for every point.
+      <!-- Verified automated test metrics -->
+      <div class="grid-3" style="margin-top: var(--sp-300);">
+        <article class="arch-block">
+          <h3 data-i18n="specCard1Title">Belt sag and stretch</h3>
+          <p class="body-6 muted" data-i18n="specCard1Body">
+            At A2 scale about 1 m of belt hangs free. Ignoring its weight and stretch costs up to 0.26 mm at the lower corners. plot.py computes both for every point.
           </p>
-        </div>
-        <div class="arch-block">
-          <h3>Your wall, measured</h3>
-          <p class="muted" style="font-size:0.86rem;margin:8px 0 0;">
-            Plot one sheet, measure 12 distances with a steel rule and run <code>calibrate.py</code>. In 120 simulated builds the largest error fell from 2.12 mm to 0.36 mm (median).
+        </article>
+        <article class="arch-block">
+          <h3 data-i18n="specCard2Title">Your wall, measured</h3>
+          <p class="body-6 muted" data-i18n="specCard2Body">
+            Plot one grid, measure 12 distances with a steel rule, and run calibrate.py. Across 120 simulated builds the median worst error fell from 2.12 mm to 0.36 mm.
           </p>
-        </div>
-        <div class="arch-block">
-          <h3>Checked values</h3>
+        </article>
+        <article class="arch-block">
+          <h3 data-i18n="specCard3Title">Checked by verify_polargraph.py</h3>
           <ul class="file-group-list">
-            <li><span>Motor torque reserve, with counterweights</span><strong>17×</strong></li>
-            <li><span>Step size, 160 steps/mm</span><strong>0.00625 mm</strong></li>
-            <li><span>Error of a line between two computed points</span><strong>0.002 mm</strong></li>
-            <li><span>Feet on ink younger than 25 s in 04_detail</span><strong>0</strong></li>
+            <li><span data-i18n="metricTorque">Motor torque reserve with counterweights</span><strong class="mono">17×</strong></li>
+            <li><span data-i18n="metricStep">Step size at 160 steps per mm</span><strong class="mono">0.00625 mm</strong></li>
+            <li><span data-i18n="metricChord">Chord error between computed points</span><strong class="mono">0.002 mm</strong></li>
+            <li><span data-i18n="metricWet">Skid contacts on ink under 25 s</span><strong class="mono">0</strong></li>
           </ul>
-        </div>
+        </article>
       </div>
     </section>
 
-    <!-- BAMBU .3MF PREVIEW + STLs -->
-    <section class="section" id="stls">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="stlsKicker">2 plates · 17 parts · 267 g PETG · no supports</span>
-          <h2 data-i18n="stlsTitle">Bambu Lab A1 plates</h2>
+    <!-- GALLERY -->
+    <section class="lp-section reveal" id="gallery" aria-labelledby="gallery-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="galleryKicker">Blender renders · Warm birch and oak</span>
+          <h2 id="gallery-heading" class="heading-3" data-i18n="galleryTitle">How it looks and how it is wired</h2>
         </div>
-        <span class="badge badge-core" id="stl-count">0/12 printed</span>
+        <span class="caption-2 subtle" data-i18n="galleryHint">Click any image to zoom</span>
       </div>
-
-      <div id="overview-3mf-preview" style="margin-bottom:24px;"></div>
-
-      <div class="filter-bar">
-        <strong style="font-size:0.88rem;" data-i18n="stlTableTitle">12 STL files, 17 printed parts</strong>
-        <input class="search-input" id="stl-search" type="search" data-i18n-ph="searchStl" placeholder="Search STL..." style="min-width:210px;">
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:48px;" data-i18n="colDone">Done</th>
-              <th data-i18n="colItem">Part / Description</th>
-              <th data-i18n="colPlate">Plate</th>
-              <th class="num" data-i18n="colSize">Size (mm)</th>
-              <th class="num" data-i18n="colVol">Vol</th>
-              <th data-i18n="colFiles">Files</th>
-            </tr>
-          </thead>
-          <tbody id="stl-table-body"></tbody>
-        </table>
+      <div class="gallery-grid" id="gallery-grid" aria-busy="true">
+        <div class="skeleton-block" aria-hidden="true"></div>
+        <div class="skeleton-block" aria-hidden="true"></div>
+        <div class="skeleton-block" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- POLISH BOM -->
-    <section class="section" id="bom">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="bomKicker">Estimated Polish prices, December 2026</span>
-          <h2 data-i18n="bomTitle">Parts list (507.40 PLN)</h2>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-sm" href="bom/polargraph_a2/bom.csv" download>↓ bom.csv</a>
-          <a class="btn btn-sm" href="bom/polargraph_a2/BOM_Poland.md">BOM_Poland.md</a>
-        </div>
-      </div>
-
-      <div class="callout" style="margin-bottom:14px;" data-i18n="bomTip"></div>
-
-      <div class="filter-bar">
-        <div class="btn-row">
-          <button class="chip active" type="button" data-bom-filter="ALL" data-i18n="filterAll">All (17)</button>
-          <button class="chip" type="button" data-bom-filter="CORE_UNCHANGING" data-i18n="filterCore">Hardware &amp; Board</button>
-          <button class="chip" type="button" data-bom-filter="PRINTED_BAMBU_A1" data-i18n="filterPrint">PETG Filament</button>
-        </div>
-        <input class="search-input" id="bom-search" type="search" data-i18n-ph="searchBom" placeholder="Search part or Polish query..." style="min-width:220px;">
-      </div>
-
-      <div id="bom-summary-bar" style="display:flex;flex-wrap:wrap;gap:14px 24px;padding:10px 14px;margin-bottom:12px;border-radius:var(--radius-sm);background:var(--surface);font-size:0.82rem;"></div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:48px;" data-i18n="colDone">Done</th>
-              <th data-i18n="colId">ID</th>
-              <th data-i18n="colItem">Item &amp; Specification</th>
-              <th data-i18n="colTag">Group</th>
-              <th class="num" data-i18n="colQty">Qty</th>
-              <th class="num" data-i18n="colTotal">PLN</th>
-              <th data-i18n="colSearch">Search</th>
-            </tr>
-          </thead>
-          <tbody id="bom-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- ELECTRONICS -->
-    <section class="section" id="electronics">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="elecKicker">12 V 2.5 A → Uno + CNC Shield V3 + 2× TMC2209 + 5 V converter</span>
-          <h2 data-i18n="elecTitle">Wiring</h2>
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-sm" href="electronics/polargraph_a2.svg" download>↓ SVG</a>
-          <a class="btn btn-sm" href="electronics/polargraph_a2_pinout_reference.md">polargraph_a2_pinout_reference.md</a>
-        </div>
-      </div>
-
-      <div class="schematic-box" style="margin-bottom:18px;">
-        <img src="electronics/polargraph_a2.svg" alt="Polargraph A2 Arduino Uno + CNC Shield V3 Wiring Schematic" data-zoomable>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Function</th>
-              <th>Arduino Pin</th>
-              <th>Header</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody id="pinout-table-body"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- FIRMWARE & G-CODE -->
-    <section class="section" id="firmware">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="fwKicker">GRBL 1.1 on the Uno, Python on the computer</span>
-          <h2 data-i18n="fwTitle">Firmware, calibration and test plots</h2>
-        </div>
-        <span class="badge badge-ok">160 steps/mm</span>
-      </div>
-
-      <div class="tabs" id="fw-tabs"></div>
-      <div class="filter-bar" style="margin-bottom:8px;">
-        <span id="fw-desc" class="muted" style="font-size:0.84rem;"></span>
-        <div class="btn-row">
-          <button class="btn btn-sm" type="button" id="fw-copy" data-i18n="copyBtn">Copy</button>
-          <a class="btn btn-primary btn-sm" id="fw-download" href="firmware/polargraph_a2/grbl_settings_polargraph_a2.gcode" download>↓ Download</a>
-        </div>
-      </div>
-      <pre><code id="fw-code"></code></pre>
-    </section>
-
-    <!-- COMPARISON & FLAT SUBPAGES -->
-    <section class="section" id="upgrades">
-      <div class="section-header">
-        <div>
-          <span class="kicker" data-i18n="v2Kicker">What changed for the A2 size</span>
-          <h2 data-i18n="v2Title">Accuracy and cost</h2>
+    <!-- ACCURACY & COST COMPARISON + DESKTOP ALTERNATIVES -->
+    <section class="lp-section reveal" id="upgrades" aria-labelledby="v2-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="v2Kicker">What changed for full A2 scale</span>
+          <h2 id="v2-heading" class="heading-3" data-i18n="v2Title">Accuracy and cost comparison</h2>
         </div>
       </div>
 
       <div id="overview-v2-section"></div>
 
-      <div style="margin-top:34px;">
-        <span class="kicker">Desktop Alternatives · Flat Plotter Subpages</span>
-        <h2 style="margin-bottom:16px;">Looking for a flat desk plotter instead?</h2>
-        <div class="subpage-grid">
-          <a class="subpage-card" href="corexy-gantry.html">
-            <span class="subpage-meta">Subpage · Flat Closed-Frame</span>
-            <h3>CoreXY Gantry (A3 → A2)</h3>
-            <p class="muted" style="font-size:0.88rem;margin:0;">
-              Rigid 2020 V-Slot desktop frame with dual-plane CoreXY belts, MKS DLC32 Wi-Fi controller, 440×320 mm travel (upgradeable to A2), and 2 Bambu Lab A1 plates.
+      <div style="margin-top: var(--sp-500);">
+        <span class="kicker caption-3" data-i18n="altKicker">Desktop alternatives · Flat plotter subpages</span>
+        <h3 class="heading-4" style="margin: var(--sp-75) 0 var(--sp-300);" data-i18n="altTitle">Prefer a flat desk plotter instead?</h3>
+        <div class="grid-2">
+          <a class="alt-card" href="corexy-gantry.html">
+            <span class="caption-3 mono kicker" data-i18n="alt1Meta">Flat closed frame</span>
+            <h4 class="heading-6">CoreXY Gantry (A3 to A2)</h4>
+            <p class="body-6 muted" data-i18n="alt1Body">
+              Rigid 2020 V Slot desktop frame with dual plane CoreXY belts, MKS DLC32 WiFi controller, 440 by 320 mm travel upgradeable to A2, and 2 Bambu Lab A1 plates.
             </p>
-            <span style="font-weight:700;color:var(--accent);font-size:0.86rem;">Open CoreXY Gantry page →</span>
+            <span class="button-sm" style="color: var(--accent);" data-i18n="alt1Link">Open CoreXY Gantry page</span>
           </a>
-          <a class="subpage-card" href="axidraw-a2.html">
-            <span class="subpage-meta">Subpage · Flat Cantilever Arm</span>
-            <h3>AxiDraw A2 Arm (610 × 440 mm)</h3>
-            <p class="muted" style="font-size:0.88rem;margin:0;">
-              Open-front cantilever desk arm with twin MGN12H linear rails, single-plane zero-crossing CoreXY belt, and full ISO A2 landscape reach.
+          <a class="alt-card" href="axidraw-a2.html">
+            <span class="caption-3 mono kicker" data-i18n="alt2Meta">Flat cantilever arm</span>
+            <h4 class="heading-6">AxiDraw A2 Arm (610 × 440 mm)</h4>
+            <p class="body-6 muted" data-i18n="alt2Body">
+              Open front cantilever desk arm with twin MGN12H linear rails, single plane zero crossing CoreXY belt, and full ISO A2 landscape reach.
             </p>
-            <span style="font-weight:700;color:var(--accent);font-size:0.86rem;">Open AxiDraw A2 page →</span>
+            <span class="button-sm" style="color: var(--accent);" data-i18n="alt2Link">Open AxiDraw A2 page</span>
           </a>
         </div>
       </div>
+    </section>
 
-      <div class="cta-strip" style="margin-top:28px;">
-        <div>
-          <h2 data-i18n="ctaBannerTitle">Ready to build? Open the checklist</h2>
-          <p class="muted" style="margin:6px 0 0;font-size:0.9rem;max-width:66ch;" data-i18n="ctaBannerSub"></p>
+    <!-- FAQ SECTION (A2, A7 AEO, Native <details> accordion) -->
+    <section class="lp-section reveal" id="faq" aria-labelledby="faq-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <span class="kicker caption-3" data-i18n="faqKicker">Common questions before you start</span>
+          <h2 id="faq-heading" class="heading-3" data-i18n="faqTitle">Frequently asked questions</h2>
         </div>
-        <a class="btn btn-primary" href="instructions.html" data-i18n="ctaStart">Build checklist, 10 steps →</a>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq1Q">How much does the complete Polargraph A2 cost to build?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq1A">
+            The full Polish parts list totals 510.70 PLN for all 17 off the shelf hardware items, electronics, and PETG filament consumed across two Bambu Lab A1 plates, excluding shipping.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq2Q">Do I need a Bambu Lab A1, or will another 3D printer work?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq2A">
+            Any FDM printer with a 240 by 240 mm bed can print the 12 standalone STL files in PETG without supports. Bambu Lab A1 owners get prepacked 3MF plates ready to slice immediately.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq3Q">Is the wooden outer frame required for the plotter to work?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq3A">
+            No. Both the outer wooden frame and the ornamented motor caps are optional visual additions. Nothing touches a moving part, so the plotter and its calibration math stay identical without them.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq4Q">How hard is the wiring, and do I have to touch mains electricity?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq4A">
+            You never touch 230 V mains wiring. A sealed 12 V 2.5 A power brick feeds an Arduino Uno with CNC Shield V3 and a 5 V buck converter through two WAGO connectors, guided wire by wire in the 3D cable viewer.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq5Q">What pens fit in the dual pen carriage?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq5A">
+            The default printed sleeves clamp 10 mm barrels with zero play using a V seat and sprung tongue, and parts.py supports custom barrel diameters. Both tips converge on the central bearing pivot axis.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq6Q">How accurate is a hanging belt plotter on full A2 paper?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq6A">
+            Step resolution is 0.00625 mm using 0.9° motors at 160 steps per mm. Python planning corrects pulley tangents, belt sag, and elastic stretch, and 12 steel ruler readings cut median worst error from 2.12 mm to 0.36 mm across 120 simulated builds.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq7Q">Does it smudge slow drying white gel ink on dark paper?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq7A">
+            No. The three PTFE skids sit away from the cardinal X and Y axes and plot.py tracks ink drying time, verifying zero foot contacts on ink younger than 25 seconds on the 04_detail test sheet.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-summary title-3">
+            <svg class="faq-chevron" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></svg>
+            <span data-i18n="faq8Q">What software do I need on my computer to draw an SVG?</span>
+          </summary>
+          <div class="faq-answer body-6" data-i18n="faq8A">
+            Flash the ready GRBL 1.1 servo hex onto the Arduino Uno, then run the included zero dependency Python script plot.py to convert any SVG into belt G code and stream it over USB.
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- FINAL CTA HANDOFF TO DEDICATED INSTRUCTIONS & BUILD FILES PAGE -->
+    <section class="lp-section reveal" aria-labelledby="final-cta-heading">
+      <div class="final-cta-card">
+        <div class="section-head-copy">
+          <h2 id="final-cta-heading" class="heading-4" style="color: var(--bg);" data-i18n="ctaBannerTitle">Ready to hang your own A2 drawing robot?</h2>
+          <p class="body-3 muted" data-i18n="ctaBannerSub">
+            Open the dedicated build guide for the 10 step checklist, Bambu Lab A1 plates, 510.70 PLN parts list, wiring schematic, and firmware.
+          </p>
+        </div>
+        <a class="btn btn-primary button-md" href="instructions.html">
+          <span data-i18n="heroPrimaryCta">Start the 10 step build checklist</span>
+          <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg>
+        </a>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <span><strong>Polargraph A2</strong> · framed wall-mounted A2 drawing robot</span>
-    <span><a href="cad/polargraph_a2/bambu_a1/Polargraph_A2_A1_PETG.3mf" download>.3mf</a> · <a href="cad/polargraph_a2/parts.py">parts.py</a> · <a href="firmware/polargraph_a2/plot.py">plot.py</a> · <a href="corexy-gantry.html">Flat CoreXY</a> · <a href="axidraw-a2.html">Flat AxiDraw A2</a></span>
+  <!-- FOOTER (B10: Privacy, Terms, direct handoff to instructions & alternatives) -->
+  <footer class="site-footer caption-2">
+    <div>
+      <strong class="body-4">Polargraph A2</strong>
+      <span data-i18n="footerTagline"> · Open hardware wall mounted A2 drawing robot</span>
+    </div>
+    <div class="footer-links">
+      <a href="instructions.html" data-i18n="navInstructions">Instructions</a>
+      <a href="instructions.html#stls" data-i18n="nav3mf">3MF</a>
+      <a href="instructions.html#bom" data-i18n="navBom">BOM</a>
+      <a href="instructions.html#electronics" data-i18n="navWiring">Wiring</a>
+      <a href="instructions.html#firmware" data-i18n="navFirmware">Firmware</a>
+      <a href="assets/polargraph3d/index.html" data-i18n="nav3dGuide">3D guide</a>
+      <a href="privacy.html" data-i18n="footerPrivacy">Privacy policy</a>
+      <a href="terms.html" data-i18n="footerTerms">Terms of use</a>
+    </div>
   </footer>
 
-  <script src="assets/polargraph-a2-data.js?v=7"></script>
+  <script src="assets/polargraph-a2-data.js?v=10"></script>
   <script src="assets/step-animations.js?v=7"></script>
-  <script src="assets/polargraph-viewer.js?v=7"></script>
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/polargraph-viewer.js?v=8"></script>
+  <script src="assets/app.js?v=9"></script>
+  <script src="assets/landing.js?v=2"></script>
 </body>
 </html>

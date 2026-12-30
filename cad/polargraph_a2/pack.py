@@ -28,6 +28,8 @@ PARTS = [
     ("spacer", 1, "6808 inner-race bearing spacer", "Dystans bieżni wewnętrznych 6808"),
 ]
 
+# Slicer settings for single parts: the motor brackets get solid walls and a denser core.
+SETTINGS = {"mount": {"wall_loops": "6", "sparse_infill_density": "40%"}}
 BRACKETS = {"uno_tray", "mount", "mast"}  # plate 2; everything on the carriage stays on plate 1
 
 
@@ -59,7 +61,8 @@ def pack():
         for i in range(qty):
             groups[key in BRACKETS].append(dict(
                 id=key, stl=path.name, file=path.relative_to(ROOT).as_posix(), name=f"{key}_{i+1}",
-                desc_en=en, desc_pl=pl, size=raw["size"], raw=raw, vol_cm3=raw["vol_cm3"]))
+                desc_en=en, desc_pl=pl, size=raw["size"], raw=raw, vol_cm3=raw["vol_cm3"],
+                settings=SETTINGS.get(key, {})))
     bins = []
     for items in groups:
         items.sort(key=lambda p: -p["size"][0] * p["size"][1])
@@ -83,7 +86,7 @@ def pack():
     for n, (path, one, info) in enumerate(zip(files, bins, stats), 1):
         parts = one["placed"]
         for p in parts:
-            del p["raw"], p["size"]
+            del p["raw"], p["size"], p["settings"]
         vol = sum(p["vol_cm3"] for p in parts)
         area = sum(p["w"] * p["h"] for p in parts)
         plates.append(dict(plate=n, parts=parts, parts_count=len(parts), file=path.relative_to(ROOT).as_posix(),

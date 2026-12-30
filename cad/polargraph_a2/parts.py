@@ -24,9 +24,15 @@ post_top = skid + deck_t + post_h
 pen_channel = 14.6  # two tilted channels through deck and post
 
 # Motor bracket: NEMA 17 in front of the board, shaft toward the board, 31 mm M3 square, 22 mm pilot.
-motor_pitch, pilot, plate_t, motor_bolt = 31.0, 22.6, 4.0, 3.5
-motor_face = belt_z + 16.5  # leaves 2.5 mm between plate and pulley hub
-mount_leg, mount_col, mount_wall, mount_half = 31.0, 11.0, 5.0, 23.0
+# Motor drawing 17HM15-0904S: face 42.3 max, holes 31 +/-0.1 (M3, 4.5 deep min), boss 22 0/-0.05 x 2 high.
+motor_pitch, motor_boss, motor_bolt = 31.0, 22.0, 3.4
+pilot, pilot_rib = motor_boss + 0.3, motor_boss - 0.1  # six ribs give way by up to 0.05 mm and centre the boss
+hole_comp = 0.0             # added to pilot, ribs and bolt holes; set it with motor_fit_gauge.stl
+plate_t, bolt_seat = 5.0, 4.0  # screw heads sit 1 mm deep, so M3 x 8 goes 4 mm into the motor
+motor_face = belt_z + 16.5  # leaves 1.5 mm between plate and pulley hub
+mount_leg, mount_col, mount_wall = 31.0, 14.0, 6.0
+mount_rim, mount_cham = 10.0, 4.0  # closed rim around the plate, 3.5 mm above the belt edge
+wing = 13.0                 # half walls start here: 6 mm beside the hanging belt end, on both sides of the mirrored part
 
 # SG90 / MG90S on its side, shaft pointing at the pens (+Y), axis at Z = rocker_z.
 rocker_z, servo_front = 60.5, -31.0
@@ -92,6 +98,7 @@ wago_x, wago_y = (-52.0, -20.0), -32.0
 
 eps = 0.05
 OUT = Path(__file__).parent / "stl"
+GAUGE = Path(__file__).parent / "gauge"
 
 
 # HELPERS
@@ -138,26 +145,51 @@ def ears(side):
 
 
 # PARTS
+def motor_seat(part, height):
+    """Everything that touches the motor: centring bore with six crush ribs, four bolt holes, bed-side chamfer."""
+    bore, tip = (pilot + hole_comp) / 2, (pilot_rib + hole_comp) / 2
+    part = holes(part, [(0, 0)], 2 * bore, height)
+    part = part.cut(cq.Workplane(cq.Solid.makeCone(bore + 0.5 + eps, bore, 0.5 + eps, cq.Vector(0, 0, -eps))))
+    for k in range(6):
+        rib = cq.Workplane("XZ").polyline([(bore + 1.0, 0.6), (bore, 0.6), (tip, 1.0), (tip, height), (bore + 1.0, height)]
+                                          ).close().extrude(0.6, both=True)
+        part = part.union(rib.rotate((0, 0, 0), (0, 0, 1), 60 * k + 30))
+    m_pts = [(i * motor_pitch / 2, j * motor_pitch / 2) for i in (-1, 1) for j in (-1, 1)]
+    return part, m_pts
+
+
 def mount():
     """Front motor bracket, used left and right (turn it 90 deg). Printed with the motor face on the bed."""
-    h, c, q = motor_face, mount_leg, mount_half
-    edge = c + mount_col / 2
-    plate = cq.Workplane("XY").polyline([(-q, -edge), (edge, -edge), (edge, edge), (-edge, edge), (-edge, -q + 10),
-                                         (-q, -q + 10)]).close().extrude(plate_t)
-    plate = plate.union(pad(2 * q, 2 * q, plate_t))
-    cols = [(c, c), (-c, c), (c, -c)]
-    part = plate
+    h, c = motor_face, mount_leg
+    edge, inner = c + mount_col / 2, c - mount_wall / 2
+    cols = [(c, c), (-c, c), (c, -c)]  # the belt leaves through the fourth corner
+    part = pad(2 * edge, 2 * edge, mount_rim, mount_col / 2 - 0.01).cut(pad(2 * inner, 2 * inner, h, z=plate_t))
     for x, y in cols:
         part = part.union(disk(mount_col, h).translate((x, y, 0)))
     part = part.union(pad(2 * c, mount_wall, h, xy=(0, c))).union(pad(mount_wall, 2 * c, h, xy=(c, 0)))
-    m_pts = [(i * motor_pitch / 2, j * motor_pitch / 2) for i in (-1, 1) for j in (-1, 1)]
-    part = countersink_top(part.cut(pad(2 * 24.0, 2 * 24.0, h, xy=(0, 0), z=plate_t)), m_pts, motor_bolt, 6.4, plate_t)
-    part = holes(part, [(0, 0)], pilot, plate_t)
+    part = part.union(pad(mount_wall, c - wing, h, xy=(-c, (c + wing) / 2)))
+    part = part.union(pad(c - wing, mount_wall, h, xy=((c + wing) / 2, -c)))
+    # 45 deg strip where the plate meets the walls
+    base = cq.Workplane("XY", origin=(0, 0, plate_t))
+    part = part.union(base.rect(2 * inner, 2 * inner).extrude(mount_cham).cut(
+        base.rect(2 * (inner - mount_cham), 2 * (inner - mount_cham)).workplane(offset=mount_cham).rect(2 * inner, 2 * inner).loft()))
+    part, m_pts = motor_seat(part, plate_t)
+    part = countersink_top(part, m_pts, motor_bolt + hole_comp, 6.4, bolt_seat)
+    part = part.cut(cq.Workplane("XY", origin=(0, 0, bolt_seat)).pushPoints(m_pts).circle(3.3).extrude(plate_t))
+    # Slot for the 1.5 mm hex key: the pulley grub screw sits 9.5 mm from the motor face.
+    part = part.cut(pad(20.0, 6.0, mount_rim, xy=(edge * math.sqrt(2) - 10.0, 0), z=6.5).rotate((0, 0, 0), (0, 0, 1), 225))
     # Screwdriver wells: 4 mm wood screws sit 6 mm above the board, reached from the front.
     for x, y in cols:
         well = disk(8.6, h - 8.0).union(cq.Workplane(cq.Solid.makeCone(4.3, 2.2, 2.1, (x * 0, 0, h - 8.0))))
         part = part.cut(well.translate((x, y, -eps))).cut(disk(4.4, h + 1).translate((x, y, 0)))
     return part
+
+
+def motor_fit_gauge():
+    """The motor seat of the bracket as a 3 mm plate with the outline of the motor. Print it first."""
+    part = pad(42.3, 42.3, 3.0, 3.0)
+    part, m_pts = motor_seat(part, 3.0)
+    return holes(part, m_pts, motor_bolt + hole_comp, 3.0)
 
 
 def chassis():
@@ -336,7 +368,7 @@ def sled():
 
 
 def uno_tray():
-    """Tray for Arduino Uno R3 + CNC Shield V3 + 5 V converter, on the board front at the top centre."""
+    """Tray for Arduino Uno R3 + CNC Shield V3 + 5 V converter, on the board front at the upper right."""
     base = pad(tray_w, tray_h, tray_t, 4.0)
     # Four corner wood screws.
     mount_ears = [(-tray_w / 2 + 6, -tray_h / 2 + 6), (tray_w / 2 - 6, -tray_h / 2 + 6),
@@ -377,10 +409,11 @@ def export_all(barrel_d=barrel):
         ("dock", dock),
         ("mast", mast),
     ]
-    for name, fn in builders:
+    GAUGE.mkdir(exist_ok=True)
+    for name, fn in [*builders, ("motor_fit_gauge", motor_fit_gauge)]:
         model = fn()
         assert len(model.solids().vals()) == 1 and model.val().isValid(), name
-        target = OUT / (name + ".stl")
+        target = (GAUGE if name == "motor_fit_gauge" else OUT) / (name + ".stl")
         cq.exporters.export(model, str(target), tolerance=0.01, angularTolerance=0.1)
         mesh = trimesh.load(str(target), force="mesh")
         assert mesh.is_volume and mesh.body_count == 1 and abs(mesh.bounds[0, 2]) < 0.01, target
@@ -390,5 +423,7 @@ def export_all(barrel_d=barrel):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--barrel", type=float, default=barrel, help="Pen barrel OD in mm (default 10.0)")
+    ap.add_argument("--hole-comp", type=float, default=hole_comp, help="mm added to the motor seat holes, found with motor_fit_gauge.stl")
     args = ap.parse_args()
+    hole_comp = args.hole_comp
     export_all(args.barrel)

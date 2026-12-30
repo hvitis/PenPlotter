@@ -1,6 +1,6 @@
 # Bill of materials: v3 Polargraph A2
 
-Machine-readable list: [bom.csv](bom.csv). Total about **507.40 PLN** new.
+Machine-readable list: [bom.csv](bom.csv). Total about **510.70 PLN** new.
 
 Prices are estimates for planning, not quotes. Shop prices were checked in December 2026 for the drivers, the converter, the 12 V supply, the WAGO connectors and the M10 washers (OBI, 24.99 PLN per kg). I found no Polish price for the 6808 ZZ bearing, so 18 PLN each is a guess. Everything else is a typical retail price. Postage is not included.
 
@@ -17,8 +17,8 @@ Prices are estimates for planning, not quotes. Shop prices were checked in Decem
 | 12 V supply and 5 V converter | `PG12–PG13` | 56.00 | Sealed 30 W supply, LM2596S with display |
 | Cables and connectors | `PG17` | 36.00 | Everything the five cables need |
 | Fasteners, ballast, skids | `PG14–PG15` | 47.00 | M10 wide washers as weights |
-| Printed parts | `PG16` | 15.40 | 267 g PETG, two A1 plates |
-| **Total** | `PG01–PG17` | **507.40 PLN** | |
+| Printed parts | `PG16` | 18.70 | 327 g PETG, two A1 plates |
+| **Total** | `PG01–PG17` | **510.70 PLN** | |
 
 ## Full list
 
@@ -37,19 +37,19 @@ Prices are estimates for planning, not quotes. Shop prices were checked in Decem
 | `PG11` | Pen switching micro servo | SG90 9 g • 1.8 kg·cm • 5 V PWM • double-ended horn (MG90S also fits) | 1 pc | 9.00 | 9.00 | `serwo mikro SG90 9g 180 stopni` |
 | `PG12` | Sealed 12 V 2.5 A supply | CE 230 V → 12 V DC 2.5 A (30 W) • 5.5×2.1 mm plug • centre (+) | 1 pc | 34.00 | 34.00 | `zasilacz justPi 12V 2.5A wtyk DC 5.5/2.1` |
 | `PG13` | 5 V converter and DC jack | LM2596S step-down module with voltage display + DC 5.5/2.1 jack with screw terminals | 1 set | 22.00 | 22.00 | `przetwornica step down LM2596S z wyświetlaczem gniazdo DC 5.5/2.1 zaciski śrubowe` |
-| `PG14` | Fasteners & steel ballast | 30 M10 wide washers 10.5×30×2.5 mm, DIN 9021 (12 carriage + 18 counterweights, 370 g) • 8 M3×8 countersunk (motors) • 4 M3×8 + 4 wide M3 washers (ballast) • 6 M3×12 (sleeves + holder) • 4 M3×16 + nuts (belts + collars) • 2 M4×30 and 2 M6×35 countersunk + nuts • 11 wood screws 4×16 • 12 wood screws 3.5×12 | 1 set | 32.00 | 32.00 | `podkładki poszerzane M10 10.5x30 DIN 9021 śruby stożkowe M3 M4 M6` |
+| `PG14` | Fasteners & steel ballast | 30 M10 wide washers 10.5×30×2.5 mm, DIN 9021 (12 carriage + 18 counterweights, 370 g) • 8 M3×8 countersunk ISO 10642 / DIN 7991 (motors, not longer) • 4 M3×8 + 4 wide M3 washers (ballast) • 6 M3×12 (sleeves + holder) • 4 M3×16 + nuts (belts + collars) • 2 M4×30 and 2 M6×35 countersunk + nuts • 11 wood screws 4×16 • 12 wood screws 3.5×12 | 1 set | 32.00 | 32.00 | `podkładki poszerzane M10 10.5x30 DIN 9021 śruby stożkowe M3 M4 M6` |
 | `PG15` | PTFE skids & surround | 3× Ø10×1 mm PTFE pads + thin elastic + ties + low-tack tape + surround card | 1 set | 15.00 | 15.00 | `ślizgi PTFE 1 mm taśma malarska low tack gumka kapeluszowa` |
-| `PG16` | PETG filament (2 A1 plates) | 267.46 g sliced across 17 parts (allow 280 g @ 55 PLN/kg) | 0.28 kg | 55.00 | 15.40 | `filament PETG 1.75 mm` |
-| `PG17` | Cable and connector kit | 2 × WAGO 221-413 • 1 m of 4-core 0.22–0.5 mm² • 1 m of 2×0.75 mm² red/black • 3 × 1.3 m thin silicone wire AWG28 (free servo loop) • 60 cm servo extension • 4-pin and 1-pin Dupont housings • heat-shrink • 10 cable clips + ties | 1 set | 36.00 | 36.00 | `WAGO 221-413 przewód 4x0.22 linka przewód silikonowy 28AWG przedłużacz serwa 60 cm dupont` |
+| `PG16` | PETG filament (2 A1 plates) | 327.49 g sliced across 17 parts (allow 340 g @ 55 PLN/kg) | 0.34 kg | 55.00 | 18.70 | `filament PETG 1.75 mm` |
+| `PG17` | Cable and connector kit | 2 × WAGO 221-413 • 1 m of 4-core 0.22–0.5 mm² • 1 m of 2×0.75 mm² red/black • 3 × 1.3 m thin silicone wire AWG28 (free servo loop) • 100 cm servo extension • 4-pin and 1-pin Dupont housings • heat-shrink • 10 cable clips + ties | 1 set | 36.00 | 36.00 | `WAGO 221-413 przewód 4x0.22 linka przewód silikonowy 28AWG przedłużacz serwa 100 cm dupont` |
 
 ## Cable lengths
 
 | Cable | Length needed | What to buy |
 | --- | --- | --- |
-| Left motor to X | about 600 mm | The motor has about 300 mm of lead. Extend by 350 mm of 4-core. |
-| Right motor to Y | about 690 mm | Extend by 450 mm of 4-core. |
+| Left motor to X | about 800 mm | The motor has about 300 mm of lead. Extend by 550 mm of 4-core. |
+| Right motor to Y | about 490 mm | Extend by 250 mm of 4-core. |
 | Servo, free loop | 1060 mm + 60 mm on the carriage | 3 × 1.3 m of AWG28 silicone wire. It is light and soft, so it does not pull the carriage. |
-| Servo, along the board | about 720 mm | 60 cm servo extension + the rest of the silicone wire. |
+| Servo, along the board | about 920 mm | 100 cm servo extension. |
 | 12 V on the tray | about 1 m in total | 2 × 0.75 mm², red and black. |
 | USB and the 12 V supply | 1.1 m down to the bottom of the board | If the supply lead does not reach your socket, buy a 5.5/2.1 mm extension. |
 

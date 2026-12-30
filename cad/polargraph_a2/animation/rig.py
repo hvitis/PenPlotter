@@ -18,12 +18,16 @@ BELT_Z, MOTOR_FACE = 21.5, 38.0       # heights above the board front (parts.py:
 MOTOR_X, MOTOR_Y = 500.0, 400.0
 LANE_X = MOTOR_X + RADIUS + 5.0
 LOW_Z, UP_Z = 12.5, 30.5              # lower arm underside, upper arm top (the upper arm is turned over)
-TRAY_Y = 380.0
+TRAY_X, TRAY_Y = 200.0, 380.0         # upper right; further right the right belt would sweep across the tray
 GAP_TOP = 20.0                        # board back to wall at the top edge
 LOOP_LEN = 1060.0                     # free servo lead between carriage post and mast tip
 DUCT_Y, DUCT_L = -41.0, 800.0
 # Two pens, tips on the pivot axis; one rocker (parts.py: pen_tilt, rocker_*, collar_low)
 TILT = 18.0
+# Decorative frame: looks only. Nothing in plot.py, parts.py or the BOM depends on it, and it touches no working part.
+# Four 60 x 18 mm slats around the board with an open gap; back flush with the board back, slot in the top slat for USB and 12 V.
+TRIM = dict(gap=6.0, w=60.0, t=18.0, slot=(23.0, 82.0), slot_d=12.0,
+            plates=((-330, 1, 0), (330, 1, 0), (-330, -1, 0), (330, -1, 0), (-1, 250, 1), (-1, -250, 1), (1, 250, 1), (1, -250, 1)))
 ROCKER = dict(y=-23.5, z=60.5, r=26.0, pin=2.5, collar=60.0, swing=24.3)
 
 
@@ -38,7 +42,7 @@ def paper(x, y, z=0.0):
 
 def tray(x, y, z=0.0):
     """Tray coordinates (tray centre, front of the board) -> world."""
-    return (x, TRAY_Y + y, z)
+    return (TRAY_X + x, TRAY_Y + y, z)
 
 
 def shield(sx, sy, z):
@@ -169,8 +173,8 @@ def build_wires():
         off = (i - 1.5) * 2.3
         y = shield(0, 39 + 3.81 - 2.54 * i, 0)[1]
         for key, side, sx in (("l", -1, 15.5), ("r", 1, 37.5)):
-            hx, x = shield(sx, 0, 0)[0], side * (455 + off)
-            add(f"{key}{i + 1}", colour, [(side * 477, 20 + off, 73), (x, 20 + off, 73), (x, 32, 5), (x, 54 + off, 5), (hx - off, 54 + off, 5),
+            hx, x = shield(sx, 0, 0)[0], side * (455 + off) - TRAY_X
+            add(f"{key}{i + 1}", colour, [(side * 477 - TRAY_X, 20 + off, 73), (x, 20 + off, 73), (x, 32, 5), (x, 54 + off, 5), (hx - off, 54 + off, 5),
                                           (hx - off, 51, 50), (hx - off * 0.6, y + 7, 54), (hx, y, 54), (hx, y, HDR_Z - 3)], 0.95)
     # USB and 12 V supply lead: over the top edge, then down behind the board
     add("usb", GREY, [(-96, 23, 14), (-130, 23, 14), (-130, 48, 17), (-130, 72, 13), (-130, 72, -21), (-130, 40, -22),
@@ -187,7 +191,7 @@ def build_wires():
         o = (i - 1) * 1.4
         x, y, z = MAST_TIP
         up = 60.0 - o
-        end[0] = (end[0][0], up, 5)
+        end[0] = (end[0][0], up, 5)  # tray coordinates, like the rest of this end
         w[key] = dict(color=colour, r=0.7, pts=rounded(
             [(x + o, y, z), (x + o, y, 12), (-440 + o, y, 5), (-440 + o, TRAY_Y + up, 5)] + [tray(*p) for p in end], 7.0))
     return w
@@ -229,7 +233,9 @@ PARTS = {
     "belt_screws": (9, 3.6, 4.3, (0, 0, 50)), "lid_l": (9, 4.6, 5.6, (0, 0, 120)), "lid_r": (9, 4.6, 5.6, (0, 0, 120)),
     "plug_s": (10, 7.0, 7.8, (0, 0, 40)), "mast_ties": (10, 3.2, 3.7, (0, 0, 0)),
     "usb_plug": (11, 0.8, 1.7, (-55, 0, 0)),
-    "cleats": (12, 0.6, 1.8, (0, 0, -160)), "wall": (12, 0.9, 2.2, (0, 0, -260)),
+    "frame": (12, 0.9, 2.3, (0, 0, 320)), "frame_plates": (12, 2.4, 3.2, (0, 0, -90)),
+    "cap_l": (12, 6.4, 7.5, (0, 0, 120)), "cap_r": (12, 6.4, 7.5, (0, 0, 120)),
+    "cleats": (13, 0.6, 1.8, (0, 0, -160)), "wall": (13, 0.9, 2.2, (0, 0, -260)),
 }
 # wire: (step, start s, end s)
 WIRE_TIMES = {
@@ -272,9 +278,9 @@ STEPS = [
          cams=[cam(0, (-395, 300, 520), (-500, 398, 205), 50), cam(3.5, (-400, 305, 500), (-500, 398, 215), 50),
                cam(4.6, (-420, 330, 440), (-500, 400, 228), 50), cam(6.8, (-420, 330, 440), (-500, 400, 228), 50),
                cam(8.6, (-340, 260, 360), (-498, 395, 30), 45), cam(12, (-330, 250, 330), (-498, 395, 30), 45)],
-         labels=[(0.4, 1.6, (-500, 400, 228), "17HM15-0904S", "17HM15-0904S"), (2.6, 3.8, (-484.5, 415.5, 225), "4 × M3 × 8", "4 × M3 × 8"),
+         labels=[(0.4, 1.6, (-500, 400, 228), "17HM15-0904S", "17HM15-0904S"), (2.6, 3.8, (-484.5, 415.5, 225), "4 × M3×8 countersunk (ISO 10642)", "4 × M3×8 stożkowa (ISO 10642)"),
                  (5.0, 6.9, (-500, 406, 228), "GT2 20T, hub toward the motor", "GT2 20T, piasta do silnika"),
-                 (9.6, 12.0, (-469, 431, 38), "3 × wood screw 4 × 16, through the wells", "3 × wkręt 4 × 16, przez otwory"),
+                 (9.6, 12.0, (-469, 431, 38), "3 × wood screw 4×16, through the wells", "3 × wkręt 4×16, przez otwory"),
                  (10.2, 12.0, (-500, 400, 78), "Shafts exactly 1000 mm apart", "Wały dokładnie co 1000 mm")]),
     dict(id="front", dur=8.0, title=("Channels, sheet, dock and mast", "Kanały, arkusz, dok i maszt"),
          note=("The dock gives the same start point every time. The mast at the upper left keeps the servo lead away from the pens.",
@@ -284,10 +290,10 @@ STEPS = [
                cam(6.6, (-150, 130, 520), (-430, 370, 50), 45), cam(8, (-160, 140, 510), (-430, 370, 50), 45)],
          labels=[(4.4, 5.8, (0, -429, 8), "Index dock", "Dok bazowania"),
                  (6.8, 8.0, (-430, 396, 160), "Servo lead mast, 166 mm", "Maszt przewodu serwa, 166 mm")]),
-    dict(id="electronics", dur=11.0, title=("Electronics at the top centre", "Elektronika na górze, pośrodku"),
-         note=("The belts never reach this area. Jumpers M0 and M1 on, M2 off (1/16 step). Driver EN pin matches EN on the shield.",
-               "Paski nigdy tu nie sięgają. Zworki M0 i M1 założone, M2 pusta (1/16 kroku). Pin EN sterownika przy EN na shieldzie."),
-         cams=[cam(0, (-420, 480, 900), (0, 360, 0), 50), cam(1.4, tray(-70, -85, 370), tray(0, -3, 8), 45),
+    dict(id="electronics", dur=11.0, title=("Electronics at the upper right", "Elektronika w prawym górnym rogu"),
+         note=("The belts pass just below and never reach this area. Jumpers M0 and M1 on, M2 off (1/16 step). Driver EN pin matches EN on the shield.",
+               "Paski przechodzą tuż pod spodem i nigdy tu nie sięgają. Zworki M0 i M1 założone, M2 pusta (1/16 kroku). Pin EN sterownika przy EN na shieldzie."),
+         cams=[cam(0, (-220, 480, 900), (200, 360, 0), 50), cam(1.4, tray(-70, -85, 370), tray(0, -3, 8), 45),
                cam(3.8, tray(-60, -75, 350), tray(-10, 0, 8), 45), cam(4.6, tray(-62, -40, 180), tray(-34, 13, 24), 50),
                cam(7.0, tray(-52, -45, 190), tray(-34, 13, 24), 50), cam(8.2, tray(-30, -150, 390), tray(-10, -12, 3), 45), cam(11, tray(-20, -150, 390), tray(-10, -12, 3), 45)],
          labels=[(4.6, 5.8, tray(*shield(26, 39, 24)), "M0 + M1 on, M2 empty", "M0 + M1 założone, M2 pusta"),
@@ -325,7 +331,7 @@ STEPS = [
     dict(id="motor_y", dur=7.5, title=("Cable 3: right motor to Y", "Kabel 3: prawy silnik do Y"),
          note=("Same colour order. Never plug or unplug a motor while 12 V is on: it kills the driver.",
                "Ta sama kolejność kolorów. Nigdy nie odpinaj silnika pod napięciem 12 V: to niszczy sterownik."),
-         cams=[cam(0, (280, 290, 440), (440, 405, 20), 45), cam(1.2, (260, 300, 450), (400, 410, 10), 45),
+         cams=[cam(0, (310, 290, 440), (450, 405, 20), 45), cam(1.2, (290, 300, 450), (410, 410, 10), 45),
                cam(2.8, tray(-30, -13, 160), tray(-36, 23, 28), 45), cam(7.5, tray(-24, -9, 150), tray(-36, 23, 28), 45)],
          labels=[(0.6, 2.2, (480, 400, 74), "RIGHT motor", "PRAWY silnik"),
                  (4.0, 7.5, tray(*shield(37.5, 42.81, 52)), "1 black", "1 czarny"),
@@ -366,6 +372,15 @@ STEPS = [
                "USB zasila Uno i przesyła G-code. Musi być podłączony podczas rysowania."),
          cams=[cam(0, tray(-190, -75, 290), tray(-70, 10, 3), 45), cam(3.0, tray(-230, -105, 410), tray(-80, -5, 0), 45), cam(5.5, tray(-140, -135, 610), tray(-30, -15, 0), 45)],
          labels=[(1.8, 5.5, tray(-95, 23, 18), "USB-B to the computer", "USB-B do komputera")]),
+    dict(id="frame", dur=10.0, title=("Optional: frame and motor caps", "Opcjonalnie: ramka i osłony silników"),
+         note=("For looks only. The frame keeps a 6 mm gap, the caps slide over the motors. Nothing touches a moving part.",
+               "Tylko dla wyglądu. Ramka ma 6 mm luzu, osłony nasuwa się na silniki. Nic nie dotyka ruchomych części."),
+         cams=[cam(0, (-520, 160, 2650), (0, -10, 0), 45), cam(2.5, (-420, 200, 2550), (0, -10, 0), 45),
+               cam(3.9, (-60, 760, 520), (100, 425, 0), 45), cam(5.6, (-50, 750, 530), (110, 425, 0), 45),
+               cam(6.9, (300, 270, 400), (478, 398, 55), 45), cam(10, (330, 290, 370), (480, 400, 60), 45)],
+         labels=[(3.7, 5.7, (52.5, 458, 6), "Slot for USB and 12 V", "Wycięcie na USB i 12 V"),
+                 (4.0, 5.7, (-40, 448, 0), "6 mm open gap", "6 mm luzu"),
+                 (7.7, 10.0, (490, 392, 85), "Printed cap, openings let heat out", "Drukowana osłona, otwory odprowadzają ciepło")]),
     dict(id="wall", dur=6.5, title=("Hang it and seat the carriage", "Zawieś i posadź wózek w doku"),
          note=("8° lean keeps the pens on the paper. Seat the carriage, 12 V on, reset the Uno: that point is X0 Y0.",
                "Pochylenie 8° dociska pisaki do papieru. Posadź wózek, włącz 12 V, zresetuj Uno: to punkt X0 Y0."),

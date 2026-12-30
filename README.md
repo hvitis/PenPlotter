@@ -19,8 +19,8 @@ Built around an **Immutable Core Hardware / Iteratable Printed Modules** archite
 | **Accuracy / Anti-Smudge** | **`0.0125 mm/step`** (`80 steps/mm`) | Same (`80 steps/mm`, `0.0125 mm/step`) | **`0.00625 mm/step`** (`160 steps/mm`), belt sag and stretch corrected, calibration from 12 ruler readings, index dock, wet-ink guard |
 | **Pen Holder** | MG90S cam + `LM6UU` + `90°/55°` magnetic | 100% shared v1 Z-head | Two zero-play `10 mm` sleeves in a V (`--barrel` for others) + `SG90` rocker + PTFE feet |
 | **Controller & Power (PL)** | MKS DLC32 v2.1 + `2× TMC2209` + `12V 5A` | Shared DLC32 or Arduino Uno CNC V3 | Arduino Uno + CNC Shield V3 + `2× TMC2209` + LM2596S `5 V` + `12 V 2.5 A` |
-| **Bambu Lab A1 Print Load** | **2 Plates (`653.4 g` PETG, `21` parts)** | **3 Plates (`682.2 g` PETG, `22` parts)** | **2 Plates (`267.5 g` PETG, `17` parts)** |
-| **Estimated Cost (Poland)** | **653.25 PLN** A3 (`+70.80 PLN` A2) | **779.30 PLN** (765.40 PLN Arduino) | **507.40 PLN** (estimate) |
+| **Bambu Lab A1 Print Load** | **2 Plates (`653.4 g` PETG, `21` parts)** | **3 Plates (`682.2 g` PETG, `22` parts)** | **2 Plates (`327.5 g` PETG, `17` parts)** |
+| **Estimated Cost (Poland)** | **653.25 PLN** A3 (`+70.80 PLN` A2) | **779.30 PLN** (765.40 PLN Arduino) | **510.70 PLN** (estimate) |
 | **Interactive Site & Docs** | [index.html](index.html) · [instructions.html](instructions.html) · [USER_MANUAL.md](docs/USER_MANUAL.md) | [axidraw-a2.html](axidraw-a2.html) · [axidraw-a2-instructions.html](axidraw-a2-instructions.html) · [AXIDRAW_A2_MANUAL.md](docs/AXIDRAW_A2_MANUAL.md) | [polargraph-a2.html](polargraph-a2.html) · [3D build guide](assets/polargraph3d/index.html) · [polargraph-a2-instructions.html](polargraph-a2-instructions.html) · [POLARGRAPH_A2_MANUAL.md](docs/POLARGRAPH_A2_MANUAL.md) |
 
 ---

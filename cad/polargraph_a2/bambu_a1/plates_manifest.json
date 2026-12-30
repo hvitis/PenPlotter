@@ -1,7 +1,7 @@
 {
   "master_3mf": "cad/polargraph_a2/bambu_a1/Polargraph_A2_A1_PETG.3mf",
   "total_instances": 17,
-  "total_grams_petg": 267.46,
+  "total_grams_petg": 327.49,
   "plates": [
     {
       "plate": 1,
@@ -209,7 +209,7 @@
       "utilization_pct": 60.6,
       "est_grams_petg": 132.3,
       "est_hours": 9.7,
-      "bambu_time": "8h 55m 3s"
+      "bambu_time": "8h 54m 49s"
     },
     {
       "plate": 2,
@@ -236,12 +236,12 @@
           "name": "mount_1",
           "desc_en": "Front NEMA 17 motor bracket (same part left and right)",
           "desc_pl": "Przedni uchwyt silnika NEMA 17 (ten sam lewy i prawy)",
-          "vol_cm3": 39.69,
+          "vol_cm3": 68.08,
           "x0": 170.0,
           "y0": 16.0,
           "rot": 0,
-          "w": 73.0,
-          "h": 73.0,
+          "w": 76.0,
+          "h": 76.0,
           "z": 38.0
         },
         {
@@ -251,12 +251,12 @@
           "name": "mount_2",
           "desc_en": "Front NEMA 17 motor bracket (same part left and right)",
           "desc_pl": "Przedni uchwyt silnika NEMA 17 (ten sam lewy i prawy)",
-          "vol_cm3": 39.69,
+          "vol_cm3": 68.08,
           "x0": 170.0,
-          "y0": 93.0,
+          "y0": 96.0,
           "rot": 0,
-          "w": 73.0,
-          "h": 73.0,
+          "w": 76.0,
+          "h": 76.0,
           "z": 38.0
         },
         {
@@ -268,7 +268,7 @@
           "desc_pl": "Maszt przewodu serwa w lewym górnym rogu (kabel nad tuszem)",
           "vol_cm3": 31.18,
           "x0": 6.0,
-          "y0": 170.0,
+          "y0": 176.0,
           "rot": 90,
           "w": 166.0,
           "h": 60.0,
@@ -278,11 +278,11 @@
       "parts_count": 4,
       "file": "cad/polargraph_a2/bambu_a1/Polargraph_A2_Plate_2_A1_PETG.3mf",
       "filename": "Polargraph_A2_Plate_2_A1_PETG.3mf",
-      "size_kb": 282.0,
-      "utilization_pct": 53.4,
-      "est_grams_petg": 135.16,
-      "est_hours": 9.6,
-      "bambu_time": "8h 15m 14s"
+      "size_kb": 340.9,
+      "utilization_pct": 54.8,
+      "est_grams_petg": 195.19,
+      "est_hours": 13.2,
+      "bambu_time": "10h 43m 9s"
     }
   ]
 }

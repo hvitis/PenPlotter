@@ -30,7 +30,7 @@ MATS = {
     "frame_wood_h": ("#b07f4b", .46, 0), "frame_wood_v": ("#b07f4b", .46, 0),
     "wall": ("#f2ece1", .94, 0), "tape": ("#f3ecde", .84, 0), "brass": ("#b89558", .36, .65),
     "petg_blue": ("#9c8469", .48, 0), "petg_teal": ("#6b5745", .46, 0), "petg_gold": ("#b89262", .40, 0), "petg_white": ("#efe9de", .46, 0),
-    "petg_ink": ("#2e2620", .48, 0), "steel": ("#c4c8cb", .36, .75), "alu": ("#d3d5d7", .38, .7), "dark": ("#221d1a", .48, 0),
+    "petg_ink": ("#2e2620", .48, 0), "cap": ("#7a4a26", .42, 0), "steel": ("#c4c8cb", .36, .75), "alu": ("#d3d5d7", .38, .7), "dark": ("#221d1a", .48, 0),
     "black": ("#171412", .52, 0), "rubber": ("#2b2420", .65, 0), "ptfe": ("#f5f1e9", .52, 0), "pcb_uno": ("#1b5c63", .42, 0),
     "pcb_red": ("#962d2f", .42, 0), "pcb_black": ("#221f22", .38, 0), "pcb_blue": ("#243d6e", .42, 0), "gold": ("#cfa149", .32, 1),
     "chip": ("#1c1918", .52, 0), "usb": ("#c1c4c7", .32, 1), "term_blue": ("#2a5896", .42, 0), "term_green": ("#2d7a4c", .42, 0),
@@ -255,7 +255,7 @@ class Part:
 
 T = lambda x, y, z=0: Matrix.Translation((x, y, z))  # noqa: E731
 RX, RY, RZ = (lambda d, ax=ax: Matrix.Rotation(math.radians(d), 4, ax) for ax in "XYZ")
-TRAY = T(0, rig.TRAY_Y)
+TRAY = T(rig.TRAY_X, rig.TRAY_Y)
 OB = {}
 
 
@@ -277,30 +277,48 @@ def screw(p, x, y, z, d=3.0, head=5.8, length=8.0):
 def build_static():
     add("board", lambda p: p.box((rig.BOARD_W, rig.BOARD_H, rig.BOARD_T), (0, 0, -rig.BOARD_T), "mdf", .6))
 
-    # Solid oak mitered gallery frame wrapping the plywood board (keeps clear of all motors, belts & ducts)
+    # Decorative frame, separate from the plotter: four mitred slats around the board, see rig.TRIM.
     def b_frame(p):
-        iw, ih = rig.BOARD_W / 2 + 1.0, rig.BOARD_H / 2 + 1.0
-        mw, d, z0 = 58.0, 56.0, -rig.BOARD_T
-        ow, oh = iw + mw, ih + mw
-        # Four true 45-degree mitered bars with grain running along each rail
-        bars = [
-            ([(-iw, ih), (iw, ih), (ow, oh), (-ow, oh)], "frame_wood_h"),       # top
-            ([(iw, -ih), (-iw, -ih), (-ow, -oh), (ow, -oh)], "frame_wood_h"),   # bottom
-            ([(-iw, -ih), (-iw, ih), (-ow, oh), (-ow, -oh)], "frame_wood_v"),   # left
-            ([(iw, ih), (iw, -ih), (ow, -oh), (ow, oh)], "frame_wood_v"),       # right
-        ]
-        for poly, wood_mat in bars:
-            p.prism(poly, d, (0, 0, z0), wood_mat)
-        # Subtle inner shadow bead trim for gallery depth
-        bead = 4.0
-        for sz, at in (
-            ((iw * 2, bead, 3.0), (0, ih - bead / 2, 0)),
-            ((iw * 2, bead, 3.0), (0, -ih + bead / 2, 0)),
-            ((bead, ih * 2, 3.0), (-iw + bead / 2, 0, 0)),
-            ((bead, ih * 2, 3.0), (iw - bead / 2, 0, 0)),
-        ):
-            p.box(sz, at, "mdf_edge", .6)
+        k, z0 = rig.TRIM, -rig.BOARD_T
+        w, z1 = k["w"], z0 + k["t"]
+        iw, ih = rig.BOARD_W / 2 + k["gap"], rig.BOARD_H / 2 + k["gap"]
+        # Slat section: distance outward from the opening, height. The front edges are eased.
+        section = [(0, z0), (0, z1 - 2), (2, z1), (w - 4, z1), (w, z1 - 4), (w, z0)]
+        corners = [(-1, 1), (1, 1), (1, -1), (-1, -1)]
+        n = len(section)
+        rings = [[p.bm.verts.new((sx * (iw + u), sy * (ih + u), z)) for u, z in section] for sx, sy in corners]
+        for i, a in enumerate(rings):
+            b = rings[(i + 1) % 4]
+            for j in range(n):
+                f = p.bm.faces.new((a[j], b[j], b[(j + 1) % n], a[(j + 1) % n]))
+                f.material_index = p._slot("frame_wood_v" if i % 2 else "frame_wood_h")
+        bmesh.ops.recalc_face_normals(p.bm, faces=p.bm.faces)
     add("frame", b_frame)
+
+    def b_slot(p):
+        x0, x1 = rig.TRIM["slot"]
+        y0, d = rig.BOARD_H / 2 + rig.TRIM["gap"], rig.TRIM["slot_d"]
+        r = 5.0
+        arc = [(r * math.sin(t * math.pi / 12), r * math.cos(t * math.pi / 12)) for t in range(7)]
+        top = y0 + d
+        p.prism([(x0, y0 - 5), (x1, y0 - 5)] + [(x1 - r + u, top - r + v) for u, v in arc[::-1]]
+                + [(x0 + r - u, top - r + v) for u, v in arc], 60, (0, 0, -40), "frame_wood_h")
+    add("slot", b_slot)
+    ob, cutter = OB["frame"], OB.pop("slot")
+    mod = ob.modifiers.new("slot", "BOOLEAN")
+    mod.operation, mod.object, mod.solver = "DIFFERENCE", cutter, "EXACT"
+    bpy.context.view_layer.update()
+    cut = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    ob.modifiers.clear()
+    ob.data = cut
+    bpy.data.objects.remove(cutter)
+
+    # Flat steel plates behind the slats: one screw in the slat, one short screw in the back of the board.
+    def b_plates(p):
+        for a, b, upright in rig.TRIM["plates"]:
+            x, y = (a * (rig.BOARD_W / 2 + 10), b) if upright else (a, b * (rig.BOARD_H / 2 + 10))
+            p.box((60, 16, 2) if upright else (16, 60, 2), (x, y, -rig.BOARD_T - 2), "steel", 0)
+    add("frame_plates", b_plates)
 
     for side, s in (("l", -1), ("r", 1)):
         x, y = s * rig.MOTOR_X, rig.MOTOR_Y
@@ -318,6 +336,10 @@ def build_static():
             p.box((5, 12, 5), (s * 22, 0, -38.5), "black", .4)
             p.box((26, .2, 13), (0, -21.0, -27), "silk", 0)
         add(f"motor_{side}", b_motor, face)
+
+        # Ornamented cap, looks only: rests on the bracket plate, cable notch toward the board centre.
+        flip = Matrix.Rotation(math.pi, 4, "X") @ T(0, 0, -47)  # the STL lies face down as printed
+        add(f"cap_{side}", lambda p: p.stl("../decor/motor_cap", "cap"), T(x, y, rig.MOTOR_FACE) @ RZ(0 if s < 0 else 180) @ flip)
 
         def b_mscrews(p):
             for i in (-1, 1):
@@ -419,7 +441,7 @@ def build_static():
         for t in (80, 840):
             y = rig.BOARD_H / 2 - t
             # The gap leaves room for the USB and 12 V leads behind the board.
-            for x0, x1 in ((-400, -190), (-110, 400)):
+            for x0, x1 in ((-400, 10), (90, 400)):
                 far = [-(rig.BOARD_T + rig.GAP_TOP + (t + d) * math.tan(lean)) for d in (-22.5, 22.5)]
                 pts = [(y + 22.5, -12), (y - 22.5, -12), (y - 22.5, far[1]), (y + 22.5, far[0])]
                 rot = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
@@ -591,7 +613,7 @@ def build_electronics():
     add("plug_s", lambda p: b_hdr(p, 60.7, 1, 33.8), TRAY)
 
     def b_clips(p):
-        for x in (-420, -320, -215, 110, 230, 350, 430):
+        for x in (-620, -520, -415, -310, -210, 120, 230):  # tray coordinates
             p.box((9, 21, 1.4), (x, 54, 0), "ptfe", .3)
             for e in (-1, 1):
                 p.box((9, 1.6, 9), (x, 54 + e * 9.5, 0), "ptfe", .4)
@@ -601,7 +623,7 @@ def build_electronics():
     def b_splice(p, side):
         for i in range(4):
             off = (i - 1.5) * 2.3
-            p.cyl(2.7, 22, (side * 290 - 11, 54 + off, 5), "black", axis="X", seg=14, bevel=.4)
+            p.cyl(2.7, 22, (side * 290 - 11 - rig.TRAY_X, 54 + off, 5), "black", axis="X", seg=14, bevel=.4)
     add("splice_l", lambda p: b_splice(p, -1), TRAY)
     add("splice_r", lambda p: b_splice(p, 1), TRAY)
 
@@ -1220,6 +1242,12 @@ def export(folder):
         ob.hide_viewport = ob.hide_render = False
         ob.parent, ob.matrix_world = None, Matrix.Identity(4)
         ob.select_set(True)
+    # glTF knows no procedural wood: export the plain base colour instead of white.
+    for name, m in _mats.items():
+        links = m.node_tree.links
+        for sock in ("Base Color", "Roughness", "Normal"):
+            for link in list(m.node_tree.nodes["Principled BSDF"].inputs[sock].links):
+                links.remove(link)
     bpy.ops.export_scene.gltf(filepath=str(folder / "scene.glb"), export_format="GLB", use_selection=True,
                               export_yup=False, export_apply=True, export_texcoords=False, export_animations=False)
     r2 = lambda pts: [[round(v, 2) for v in p] for p in pts]  # noqa: E731

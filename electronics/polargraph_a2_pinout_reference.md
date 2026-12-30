@@ -44,10 +44,12 @@ Everything is on the front of the board, so left and right are simply what you s
 
 1. Plug in 12 V. Motors, servo and USB stay disconnected.
 2. Turn the LM2596S trimmer until the output reads **5.00 V** (4.95–5.10 V). Check with a multimeter, and make sure the display shows OUT and not IN.
-3. Measure from the trimmer on each TMC2209 to GND and set **Vref = 1.05 V**, which gives 0.75 A RMS. The motor is rated 0.9 A, so it stays cool.
+3. Measure from the trimmer on each TMC2209 to GND and set **Vref = 1.05 V**, which gives 0.75 A RMS. The motor is rated 0.9 A. Check its temperature after the first hour, see below.
 4. Unplug 12 V, wait a few seconds, then connect cables 2, 3 and 4.
 
-Current formula for this driver (sense resistor 0.11 Ω): `I_rms = Vref × 0.71`. If the motors get too hot to hold, go down to 0.9 V.
+Current formula for this driver (sense resistor 0.11 Ω): `I_rms = Vref × 0.71`. 
+
+**Motor temperature.** The motors hold the carriage all the time, so they stay warm. The motor drawing allows up to 80 °C above the room at 0.9 A. Heat falls with the square of the current: at most about 56 °C above the room at 0.75 A (Vref 1.05 V), and about 25 °C at 0.5 A (Vref 0.70 V). PETG softens near 75–80 °C. If a motor case is above 50 °C after an hour (too hot to keep a finger on), set Vref to 0.70 V. The motors then still have more than 7 times the torque the worst point needs (calculated).
 
 ## 4. Jumpers and pins
 
@@ -74,7 +76,7 @@ The servo values need the GRBL build in [`firmware/polargraph_a2/grbl_servo`](..
 
 ## 6. Routing
 
-- Motor leads run along the top edge of the board in cable clips, about 600 mm for the left motor and 690 mm for the right. The belts never reach the electronics or this edge.
+- Motor leads run along the top edge of the board in cable clips, about 800 mm for the left motor and 490 mm for the right. The belts never reach the electronics or this edge.
 - The servo lead leaves the carriage at its lower left post, hangs in a free loop of 1060 mm and climbs to the mast in the upper left corner. From there it follows the top edge to the tray. Calculated over the whole sheet: it stays at least 26 mm above the paper and at least 30 mm away from both pens.
 - Fix the lead with ties at the carriage post and at the mast tip, so it never pulls on the servo plug.
 - The USB cable and the 12 V lead go over the top edge and down behind the board, through the gap between the wall battens.

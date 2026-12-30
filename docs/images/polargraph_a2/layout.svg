@@ -27,7 +27,7 @@
       <use href="#motor" transform="translate(40 45) scale(-1 1)"/><use href="#motor" x="1040" y="45"/>
       <path stroke="#244cb3" stroke-width="2" d="M40 142H470M610 142H1040M40 80V152M1040 80V152"/>
       <text x="540" y="151" fill="#244cb3">1 000</text>
-      <text x="196" y="96" text-anchor="start">(40, 45)</text><text x="940" y="96" text-anchor="end">(1040, 45)</text>
+      <text x="196" y="96" text-anchor="start">(40, 45)</text><text x="950" y="118" text-anchor="end">(1040, 45)</text>
       <rect x="163" y="265" width="754" height="580" fill="#e3ebf5" stroke="#8ba1b7" stroke-width="2" stroke-dasharray="6 6"/>
       <rect x="235" y="337" width="610" height="436" fill="none" stroke="#c16b12" stroke-width="3"/>
       <rect x="243" y="345" width="594" height="420" fill="#154257"/>
@@ -37,7 +37,7 @@
       <path d="M489 576C400 760 180 800 110 53" fill="none" stroke="#f07f13" stroke-width="3" stroke-dasharray="9 6"/>
       <g fill="white"><text x="540" y="658">(540, 555)</text><text x="540" y="714" font-size="32">A2  /  594 × 420</text></g>
       <text x="372" y="322">(243, 345)</text><text x="180" y="833" text-anchor="start" font-size="21">754 × 580 surround</text>
-      <rect x="460" y="20" width="160" height="90" rx="4" fill="#1a9484"/><text x="540" y="58" fill="#fff" font-size="21">Uno, 5 V</text><text x="540" y="84" fill="#fff" font-size="21">160 × 90</text>
+      <rect x="660" y="20" width="160" height="90" rx="4" fill="#1a9484"/><text x="740" y="58" fill="#fff" font-size="21">Uno, 5 V</text><text x="740" y="84" fill="#fff" font-size="21">160 × 90</text>
       <text x="540" y="238">300</text>
       <path stroke="#56718b" stroke-width="2" d="M540 170V206M540 254V345M528 345H552"/>
       <path stroke="#b65e0b" stroke-width="3" fill="none" d="M845 392H953V464"/>

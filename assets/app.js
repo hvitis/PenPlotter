@@ -189,7 +189,7 @@
       const pc = (DATA.bambu3mf && DATA.bambu3mf.plates && DATA.bambu3mf.plates.length) || 2;
       hp.textContent = isPl()
         ? `${pc} ${pc === 1 ? "płyta" : "płyty"} · ${Math.round(DATA.meta.totalSlicedGrams)} g`
-        : `${pc} ${pc === 1 ? "Plate" : "Plates"} · ${Math.round(DATA.meta.totalSlicedGrams)} g`;
+        : `${pc} ${pc === 1 ? "plate" : "plates"} · ${Math.round(DATA.meta.totalSlicedGrams)} g`;
     }
     const hc = document.getElementById("hero-core-stat");
     if (hc && DATA.meta.totalCorePln) {
@@ -303,7 +303,7 @@
     const root = document.getElementById("overview-root");
     if (!root) return;
     if (polargraph) {
-      window.initPolargraph(DATA.geometry);
+      if (typeof window.initPolargraph === "function") window.initPolargraph(DATA.geometry);
     } else if (DATA.meta && DATA.meta.variant === "axidraw_a2" && window.PlotterVisuals.initHeroAxiDrawA2) {
       window.PlotterVisuals.initHeroAxiDrawA2(() => state.lang, () => state.controller);
     } else {
@@ -322,6 +322,7 @@
       // Gallery
       const gal = document.getElementById("gallery-grid");
       if (gal) {
+        gal.setAttribute("aria-busy", "false");
         gal.innerHTML = DATA.gallery.map((g) => `
           <figure class="gallery-item">
             <img src="${esc(g.img)}" alt="${esc(pl ? g.titlePl : g.title)}" data-zoomable loading="lazy">
@@ -337,6 +338,7 @@
           saveState();
           updateNavProgress();
           renderStls();
+          if (instructionsRerender) instructionsRerender();
         });
       }
 
@@ -354,6 +356,10 @@
           return !q || s.filename.toLowerCase().includes(q) || d.toLowerCase().includes(q) || s.plate.toLowerCase().includes(q);
         });
         if (stlCount) stlCount.textContent = `${done}/${DATA.stls.length} ${pl ? "wydrukowane" : "printed"}`;
+        if (!rows.length) {
+          stlBody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><p class="body-5">${pl ? "Brak pasujących plików STL." : "No matching STL files found."}</p><button class="btn btn-sm" type="button" data-clear-search="stl-search">${pl ? "Wyczyść wyszukiwanie" : "Clear search"}</button></div></td></tr>`;
+          return;
+        }
         stlBody.innerHTML = rows.map((s) => {
           const cid = stlCheckId(s.id), chk = !!state.checked[cid];
           return `
@@ -391,6 +397,10 @@
           const nm = (pl ? r.namePl : r.name).toLowerCase();
           return !q || nm.includes(q) || r.query.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
         });
+        if (!rows.length) {
+          bomBody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><p class="body-5">${pl ? "Brak pasujących pozycji na liście zakupów." : "No matching parts found in the list."}</p><button class="btn btn-sm" type="button" data-clear-search="bom-search">${pl ? "Wyczyść filtr" : "Clear search"}</button></div></td></tr>`;
+          return;
+        }
         bomBody.innerHTML = rows.map((r) => {
           const cid = bomCheckId(r.id), chk = !!state.checked[cid];
           const bCls = r.tag === "CORE_UNCHANGING" ? "badge-core" : r.tag === "PRINTED_BAMBU_A1" ? "badge-print" : "badge-v2";
@@ -447,6 +457,7 @@
       if (e.target && e.target.dataset && e.target.dataset.checkId && !e.target.closest("#overview-3mf-preview")) {
         state.checked[e.target.dataset.checkId] = e.target.checked;
         saveState(); updateNavProgress(); renderAll();
+        if (instructionsRerender) instructionsRerender();
       }
     });
     root.addEventListener("input", (e) => {
@@ -461,7 +472,18 @@
       const ft = e.target.closest("[data-fw-id]");
       if (ft) { const found = DATA.firmware.find((f) => f.id === ft.getAttribute("data-fw-id")); if (found) { activeFw = found; renderAll(); } return; }
       const cp = e.target.closest("[data-copy]");
-      if (cp) { copyText(cp.getAttribute("data-copy"), isPl() ? "Skopiowano frazę PL!" : "Copied Polish query!"); return; }
+      if (cp) { copyText(cp.getAttribute("data-copy"), isPl() ? "Skopiowano frazę PL." : "Copied Polish query."); return; }
+      const clr = e.target.closest("[data-clear-search]");
+      if (clr) {
+        const inp = document.getElementById(clr.getAttribute("data-clear-search"));
+        if (inp) { inp.value = ""; inp.focus(); }
+        if (clr.getAttribute("data-clear-search") === "bom-search") {
+          bomFilter = "ALL";
+          root.querySelectorAll("[data-bom-filter]").forEach((x) => x.classList.toggle("active", x.getAttribute("data-bom-filter") === "ALL"));
+        }
+        renderAll();
+        return;
+      }
       if (e.target.id === "fw-copy") copyText(activeFw.content, `Copied ${activeFw.label}`);
     });
 
@@ -739,10 +761,12 @@
       if (sl.plate3mf) {
         window.PlotterVisuals.initPlate3mfPreview(document.getElementById("step4-3mf-preview"), state, DATA, (cid, val) => {
           state.checked[cid] = val; saveState(); renderDots();
+          if (overviewRerender) overviewRerender();
         });
       }
       if (!sl.diagramOnly) window.PlotterVisuals.initStep3DPlan(sl, state, DATA, (cid, val) => {
         state.checked[cid] = val; saveState(); renderDots();
+        if (overviewRerender) overviewRerender();
       });
     }
 
@@ -778,8 +802,10 @@
             });
           }
           renderDots();
+          if (overviewRerender) overviewRerender();
         } else {
           renderSlide();
+          if (overviewRerender) overviewRerender();
         }
       }
     });

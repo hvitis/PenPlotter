@@ -237,6 +237,32 @@ class PolargraphTests(unittest.TestCase):
             f"17HM15 net SF={sf_net:.1f}x (gross {sf_gross:.1f}x), jaw to screw heads >= {min_jaw_gap:.1f} mm"
         )
 
+    def test_02c_motor_bracket(self):
+        # Motor drawing: M3 threads at least 4.5 mm deep, boss 21.95..22.00 mm, holes 31 +/-0.1 mm. M3 x 8 countersunk screws.
+        src = (CAD / "parts.py").read_text(encoding="utf-8")
+        val = lambda name: float(re.search(rf"(?m)^{name} = ([0-9.]+)", src).group(1))  # noqa: E731
+        plate, seat = map(float, re.search(r"(?m)^plate_t, bolt_seat = ([0-9.]+), ([0-9.]+)", src).groups())
+        rim = float(re.search(r"(?m)^mount_rim, mount_cham = ([0-9.]+)", src).group(1))
+        leg, _, wall = map(float, re.search(r"(?m)^mount_leg, mount_col, mount_wall = ([0-9.]+), ([0-9.]+), ([0-9.]+)", src).groups())
+        self.assertTrue(3.0 <= 8.0 - seat <= 4.5 - 0.3)       # enough thread, never touching the bottom
+        self.assertGreaterEqual(rig.MOTOR_FACE - rim - (rig.BELT_Z + 3.0), 3.0)  # rim above the belt edge
+        self.assertGreaterEqual(6.5 - plate, 1.0)             # pulley hub starts 6.5 mm from the motor face
+        # The same bracket is mirrored for the right side: both half walls must miss both belt runs on both sides.
+        start, half, reach = val("wing"), wall / 2, 1e9
+        for x in range(-8, 603, 10):
+            for y in (*range(-8, 429, 12), rig.DOCK[1]):
+                for side, s in ((0, -1), (1, 1)):
+                    path = [((px - s * rig.MOTOR_X) * s, py - rig.MOTOR_Y) for px, py in rig.belt_path(side, (x, y))]
+                    (ax, ay), (bx, by) = path[-2:]        # +x points outward, -x toward the sheet
+                    reach = min(reach, start - (ay + (by - ay) * (-leg + half - ax) / (bx - ax)))
+                    reach = min(reach, start - rig.RADIUS)
+        self.assertGreater(reach, 5.0)
+        mn, mx, _ = load_stl_bounds_vol(CAD / "stl/mount.stl")
+        self.assertLess(mx[0] - mn[0], 2 * (rig.BOARD_W / 2 - rig.MOTOR_X))  # stays on the board
+        self.assertAlmostEqual(mx[2] - mn[2], rig.MOTOR_FACE, places=2)
+        self.assertTrue((CAD / "gauge/motor_fit_gauge.stl").is_file())
+        print(f"  Motor bracket: M3x8 goes {8.0 - seat:.0f} mm into the motor, half walls miss the belts by {reach:.1f} mm on both sides")
+
     def test_02a_rocker_and_two_pens(self):
         # The servo timer counts in 64 us ticks: 15..31 for S0..S255 (see polargraph_a2_servo.patch).
         ticks = {k: 15 + 16 * v / 255 for k, v in {0: plot.PEN_UP_S, **plot.PEN_DOWN_S}.items()}
@@ -428,6 +454,44 @@ class PolargraphTests(unittest.TestCase):
         cfg = (FW / "config.yaml").read_text(encoding="utf-8")
         self.assertIn("Cartesian:", cfg)
 
+    def test_04b_decorative_frame_stays_clear(self):
+        # The frame is an add-on: the plotter's own sources must not know about it, and it must miss every part.
+        for src in (FW / "plot.py", FW / "calibrate.py", CAD / "parts.py", BOM / "bom.csv"):
+            self.assertNotRegex(src.read_text(encoding="utf-8"), r"\bTRIM\b|[Dd]ecorative frame", src.name)
+        k, half_w, half_h = rig.TRIM, rig.BOARD_W / 2, rig.BOARD_H / 2
+        inner_x, inner_y, front = half_w + k["gap"], half_h + k["gap"], k["t"] - rig.BOARD_T
+        self.assertGreaterEqual(k["gap"], 5.0)
+        gap = 1e9
+        for x in range(0, 595, 27):
+            for y in (*range(0, 421, 20), rig.DOCK[1]):
+                for px, py, pz in rig.servo_loop((x, y)):
+                    if abs(px) > inner_x - 5 or abs(py) > inner_y - 5:
+                        gap = min(gap, pz - front)
+        self.assertGreater(gap, 20.0)  # the free servo lead swings in front of the bottom slat
+        for name, wire in rig.WIRES.items():
+            for x, y, z in wire["pts"]:
+                if y > inner_y - wire["r"] and -rig.BOARD_T <= z <= front:
+                    self.assertIn(name, ("usb", "psu"))
+                    self.assertTrue(k["slot"][0] + 5 < x - wire["r"] and x + wire["r"] < k["slot"][1] - 5, name)
+                    self.assertLess(y + wire["r"], inner_y + k["slot_d"] - 3)
+        # Motor caps rest on the bracket plate, on the far side from the belt, and clear the channels below.
+        mn, mx, _ = load_stl_bounds_vol(CAD / "decor/motor_cap.stl")
+        self.assertGreater(rig.MOTOR_FACE, rig.BELT_Z + 3.0 + 10.0)
+        self.assertGreater(mx[2] - mn[2], 40.0 + 3.0)  # motor body plus an air gap
+        self.assertGreater(rig.MOTOR_Y - (mx[0] - mn[0]) / 2, rig.DUCT_Y + rig.DUCT_L / 2 + 5.0)
+        # Electronics tray (160 x 90 mm): the right belt must pass below it at every carriage position.
+        left, right, low = rig.TRAY_X - 80, rig.TRAY_X + 80, rig.TRAY_Y - 45
+        belt = 1e9
+        for x in range(-8, 603, 10):
+            for y in (*range(-8, 429, 12), rig.DOCK[1]):
+                (x0, y0), (x1, y1) = rig.belt_path(1, (x, y))[-2:]
+                for px in (left, right):
+                    if min(x0, x1) <= px <= max(x0, x1):
+                        belt = min(belt, low - (y0 + (y1 - y0) * (px - x0) / (x1 - x0)))
+        self.assertGreater(belt, 8.0)
+        print(f"  Electronics at the upper right: belts pass at least {belt:.0f} mm below the tray")
+        print(f"  Decorative frame: {k['gap']:.0f} mm gap, servo lead passes {gap:.0f} mm in front, USB and 12 V inside the slot")
+
     def test_05_bom_svgs_and_site_links(self):
         # BOM CSV arithmetic == BOM_Poland.md == polargraph-a2-data.js
         total = 0.0
@@ -439,9 +503,9 @@ class PolargraphTests(unittest.TestCase):
             self.assertAlmostEqual(calc, float(r["est_total_pln"]), places=2, msg=r["part_id"])
             total += float(r["est_total_pln"])
         total = round(total, 2)
-        self.assertAlmostEqual(total, 507.40, places=2)
+        self.assertAlmostEqual(total, 510.70, places=2)
         bom_md = (BOM / "BOM_Poland.md").read_text(encoding="utf-8")
-        self.assertIn("507.40 PLN", bom_md)
+        self.assertIn("510.70 PLN", bom_md)
 
         # Valid XML for all Polargraph SVGs
         for svg_path in [

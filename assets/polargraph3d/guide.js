@@ -11,11 +11,11 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('polargrap
   set(k, v) { try { localStorage.setItem('polargraph3d-' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
 
 const TEXT = {
-  en: { guide: 'build guide', follow: 'Back to guided view', build: 'Build steps', cables: 'Cables', hold: 'Stop after each step',
+  en: { guide: 'build guide', follow: 'Back to guided view', build: 'Build steps', cables: 'Cables', hold: 'Stop after each step', trim: 'Show the optional frame and motor caps',
     pick: 'Pick a wire to follow it. Tick it when it is connected.', vstart: 'Start', vall: 'Whole wire', vend: 'End', done: (a, b) => `${a} of ${b} connected`,
     ftitle: 'What was costing accuracy at A2 size', flead: 'Largest error on the sheet from each cause, before and after this update. These figures are calculated and simulated, not measured on a built machine.',
     tick: 'connected', before: 'before', after: 'now' },
-  pl: { guide: 'instrukcja budowy', follow: 'Wróć do widoku prowadzonego', build: 'Kroki budowy', cables: 'Kable', hold: 'Zatrzymaj po każdym kroku',
+  pl: { guide: 'instrukcja budowy', follow: 'Wróć do widoku prowadzonego', build: 'Kroki budowy', cables: 'Kable', hold: 'Zatrzymaj po każdym kroku', trim: 'Pokaż opcjonalną ramkę i osłony silników',
     pick: 'Wybierz przewód, żeby go prześledzić. Odhacz, gdy jest podłączony.', vstart: 'Początek', vall: 'Cały przewód', vend: 'Koniec', done: (a, b) => `podłączone: ${a} z ${b}`,
     ftitle: 'Co psuło dokładność na formacie A2', flead: 'Największy błąd na arkuszu z każdej przyczyny, przed zmianą i po niej. To wartości obliczone i symulowane, a nie zmierzone na gotowej maszynie.',
     tick: 'podłączony', before: 'przed', after: 'teraz' },
@@ -241,6 +241,7 @@ function pose(i, t, all, hideWall) {
       place(name, k, e[3], px + s * up[n] * Math.sin(tilt), py, z0 + up[n] * Math.cos(tilt), 0, 0, s * tilt);
     } else if (carriage.has(name)) place(name, k, e[3], px, py, z0);
     else if (name.startsWith('sled_')) { const s = name.endsWith('l') ? 0 : 1; place(name, k, e[3], (s ? 1 : -1) * C.laneX, C.motorY - tail(s, x, y) - 15, 2); }
+    else if (/^(frame|cap_)/.test(name)) place(name, hideWall || !$('trim').checked && id !== 'frame' ? -1 : k, e[3]);  // looks only
     else place(name, hideWall && (name === 'wall' || name === 'cleats') ? -1 : k, e[3]);
   }
   const bk = prog(D.beltTime, i, t, all);
@@ -399,6 +400,8 @@ $('next').onclick = () => { const i = stepAt(time); seek(i + 1 < starts.length ?
 $('scrub').oninput = e => { setPlay(false); seek(+e.target.value); };
 $('hold').checked = !!store.get('hold');
 $('hold').onchange = e => store.set('hold', e.target.checked);
+$('trim').checked = store.get('trim') !== false;
+$('trim').onchange = e => { store.set('trim', e.target.checked); dirty = true; };
 $('follow').onclick = () => { if (mode === 'cables') pick(picked, spot); else { const i = stepAt(time); free = false; $('follow').hidden = true; fly(filmCam(i, time - starts[i])); } };
 document.querySelectorAll('#ends button').forEach(b => { b.onclick = () => pick(picked, b.dataset.v); });
 addEventListener('hashchange', () => { const m = location.hash === '#cables' ? 'cables' : 'build'; if (D && m !== mode) setMode(m); });

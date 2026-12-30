@@ -3,28 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Step-by-Step Build Checklist — Polargraph A2 (Wall-Mounted)</title>
-  <meta name="description" content="Ten-step build checklist (EN/PL) for the framed wall-mounted Polargraph A2 pen plotter: wood board, wiring, voltages, carriage, calibration and first plot.">
-  <link rel="stylesheet" href="assets/styles.css?v=7">
+  <title>Build Instructions, Plates, BOM &amp; Details | Polargraph A2</title>
+  <meta name="description" content="Complete Polargraph A2 build guide: 10 step interactive checklist, Bambu Lab A1 3MF plates, 12 STLs, 510.70 PLN Polish parts list, wiring schematic, firmware, calibration, and FAQ.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/styles.css?v=8">
 </head>
 <body>
   <header class="navbar">
     <div class="nav-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark">PG</span>
-        <span>Polargraph A2<span class="brand-sub" data-i18n="brandSub">Wall A2 · Framed Wood · 507 PLN</span></span>
+        <span>Polargraph A2<span class="brand-sub" data-i18n="brandSub">Wall A2 · Two Pens · 511 PLN</span></span>
       </a>
 
       <nav class="nav-pages" aria-label="Primary navigation">
         <a class="nav-tab" href="index.html" data-i18n="navOverview">Overview</a>
-        <a class="nav-tab active" href="instructions.html" data-i18n="navInstructions">Instructions ▸</a>
-        <a class="nav-tab" href="assets/polargraph3d/index.html" data-i18n="nav3dGuide">3D Guide</a>
+        <a class="nav-tab active" href="instructions.html" aria-current="page" data-i18n="navInstructions">Instructions</a>
+        <a class="nav-tab" href="assets/polargraph3d/index.html" data-i18n="nav3dGuide">3D guide</a>
+      </nav>
+
+      <nav class="nav-jumps" aria-label="Build details sections">
+        <a href="#checklist" data-i18n="ctaOpenChecklist">Checklist</a>
+        <a href="#stls" data-i18n="nav3mf">3MF</a>
+        <a href="#bom" data-i18n="navBom">BOM</a>
+        <a href="#electronics" data-i18n="navWiring">Wiring</a>
+        <a href="#firmware" data-i18n="navFirmware">Firmware</a>
       </nav>
 
       <div class="version-switch" role="group" aria-label="Plotter models">
-        <a class="ver-pill active" href="instructions.html" data-i18n="verPolargraph">Wall · Polargraph A2</a>
-        <a class="ver-pill" href="corexy-gantry-instructions.html" data-i18n="verGantry">Flat · CoreXY Gantry</a>
-        <a class="ver-pill" href="axidraw-a2-instructions.html" data-i18n="verAxiDraw">Flat · AxiDraw A2</a>
+        <a class="ver-pill active" href="instructions.html" data-i18n="verPolargraph">Wall Polargraph A2</a>
+        <a class="ver-pill" href="corexy-gantry-instructions.html" data-i18n="verGantry">Flat CoreXY gantry</a>
+        <a class="ver-pill" href="axidraw-a2-instructions.html" data-i18n="verAxiDraw">Flat AxiDraw A2</a>
       </div>
 
       <div class="nav-right">
@@ -32,7 +41,7 @@
           <button type="button" class="lang-btn" data-lang="pl">PL</button>
           <button type="button" class="lang-btn active" data-lang="en">EN</button>
         </div>
-        <a class="progress-pill" href="index.html#bom" title="Synced with Polargraph A2 Overview BOM &amp; .3mf checklist via localStorage">
+        <a class="progress-pill" href="#bom" title="Synced across checklist, BOM, and 3MF prints in browser storage">
           <span id="nav-progress-text">0/0 (0%)</span>
           <span class="progress-mini-bar"><span class="progress-mini-fill" id="nav-progress-fill"></span></span>
         </a>
@@ -40,43 +49,251 @@
     </div>
   </header>
 
-  <main class="container" id="instructions-root">
-    <section class="stepper-shell" aria-label="Build progress stepper">
-      <div class="stepper-top">
-        <div>
-          <span class="kicker" style="margin-bottom:2px;">localStorage Auto-Save · Polargraph A2</span>
-          <h1 style="font-size:1.55rem;" id="overall-progress-text">0 / 0 (0%)</h1>
+  <main class="container">
+    <!-- 10 STEP INTERACTIVE BUILD CHECKLIST -->
+    <div id="instructions-root">
+      <section class="stepper-shell" id="checklist" aria-label="Build progress stepper">
+        <div class="stepper-top">
+          <div>
+            <span class="kicker" style="margin-bottom:2px;">localStorage Auto Save · Polargraph A2</span>
+            <h1 style="font-size:1.55rem;" id="overall-progress-text">0 / 0 (0%)</h1>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-next-incomplete" data-i18n="nextIncomplete">Next incomplete step</button>
+            <button type="button" class="btn btn-sm" id="btn-export-progress" data-i18n="exportJson">Export JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-import-progress" data-i18n="importJson">Import JSON</button>
+            <input type="file" id="input-import-progress" accept="application/json" style="display:none;">
+            <button type="button" class="btn btn-sm btn-danger" id="btn-reset-progress" data-i18n="resetBtn">Reset</button>
+          </div>
         </div>
-        <div class="btn-row">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-next-incomplete" data-i18n="nextIncomplete">Next Incomplete Step</button>
-          <button type="button" class="btn btn-sm" id="btn-export-progress" data-i18n="exportJson">Export JSON</button>
-          <button type="button" class="btn btn-sm" id="btn-import-progress" data-i18n="importJson">Import JSON</button>
-          <input type="file" id="input-import-progress" accept="application/json" style="display:none;">
-          <button type="button" class="btn btn-sm btn-danger" id="btn-reset-progress" data-i18n="resetBtn">Reset</button>
+
+        <div class="overall-bar" role="progressbar" aria-label="Overall build completion">
+          <div class="overall-bar-fill" id="overall-bar-fill"></div>
         </div>
-      </div>
 
-      <div class="overall-bar" role="progressbar" aria-label="Overall build completion">
-        <div class="overall-bar-fill" id="overall-bar-fill"></div>
-      </div>
+        <div class="stepper-dots" id="stepper-dots"></div>
+      </section>
 
-      <div class="stepper-dots" id="stepper-dots"></div>
-    </section>
+      <section class="carousel-shell" aria-label="Step by step instruction carousel">
+        <button type="button" class="carousel-arrow-side" id="carousel-prev" aria-label="Previous instruction page">‹</button>
+        <div id="carousel-stage"></div>
+        <button type="button" class="carousel-arrow-side" id="carousel-next" aria-label="Next instruction page">›</button>
+      </section>
+    </div>
 
-    <section class="carousel-shell" aria-label="Step-by-step instruction carousel">
-      <button type="button" class="carousel-arrow-side" id="carousel-prev" aria-label="Previous instruction page">‹</button>
-      <div id="carousel-stage"></div>
-      <button type="button" class="carousel-arrow-side" id="carousel-next" aria-label="Next instruction page">›</button>
-    </section>
+    <!-- TECHNICAL DETAILS & BUILD FILES (MOVED FROM LANDING PAGE) -->
+    <div id="overview-root">
+      <!-- BAMBU LAB A1 PLATES & 12 STLs -->
+      <section class="section" id="stls" aria-labelledby="stls-heading">
+        <div class="section-header">
+          <div>
+            <span class="kicker" data-i18n="stlsKicker">2 plates · 17 parts · 327 g PETG · no supports</span>
+            <h2 id="stls-heading" data-i18n="stlsTitle">Bambu Lab A1 plates</h2>
+          </div>
+          <span class="badge badge-core" id="stl-count">0/12 printed</span>
+        </div>
+
+        <div id="overview-3mf-preview" style="margin-bottom:24px;"></div>
+
+        <div class="filter-bar">
+          <strong style="font-size:0.88rem;" data-i18n="stlTableTitle">12 STL files, 17 printed parts</strong>
+          <input class="search-input" id="stl-search" type="search" data-i18n-ph="searchStl" placeholder="Search STL..." style="min-width:210px;">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px;" data-i18n="colDone">Done</th>
+                <th data-i18n="colItem">Part / Description</th>
+                <th data-i18n="colPlate">Plate</th>
+                <th class="num" data-i18n="colSize">Size (mm)</th>
+                <th class="num" data-i18n="colVol">Vol</th>
+                <th data-i18n="colFiles">Files</th>
+              </tr>
+            </thead>
+            <tbody id="stl-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- POLISH BOM (510.70 PLN) -->
+      <section class="section" id="bom" aria-labelledby="bom-heading">
+        <div class="section-header">
+          <div>
+            <span class="kicker" data-i18n="bomKicker">Estimated Polish prices, December 2026</span>
+            <h2 id="bom-heading" data-i18n="bomTitle">Parts list (510.70 PLN)</h2>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-sm" href="bom/polargraph_a2/bom.csv" download>Download bom.csv</a>
+            <a class="btn btn-sm" href="bom/polargraph_a2/BOM_Poland.md">BOM_Poland.md</a>
+          </div>
+        </div>
+
+        <div class="callout" style="margin-bottom:14px;" data-i18n="bomTip"></div>
+
+        <div class="filter-bar">
+          <div class="btn-row">
+            <button class="chip active" type="button" data-bom-filter="ALL" data-i18n="filterAll">All (17)</button>
+            <button class="chip" type="button" data-bom-filter="CORE_UNCHANGING" data-i18n="filterCore">Hardware and board</button>
+            <button class="chip" type="button" data-bom-filter="PRINTED_BAMBU_A1" data-i18n="filterPrint">PETG filament</button>
+          </div>
+          <input class="search-input" id="bom-search" type="search" data-i18n-ph="searchBom" placeholder="Search part or Polish query..." style="min-width:220px;">
+        </div>
+
+        <div id="bom-summary-bar" style="display:flex;flex-wrap:wrap;gap:14px 24px;padding:10px 14px;margin-bottom:12px;border-radius:var(--radius-sm);background:var(--surface);font-size:0.82rem;"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:48px;" data-i18n="colDone">Done</th>
+                <th data-i18n="colId">ID</th>
+                <th data-i18n="colItem">Item and specification</th>
+                <th data-i18n="colTag">Group</th>
+                <th class="num" data-i18n="colQty">Qty</th>
+                <th class="num" data-i18n="colTotal">PLN</th>
+                <th data-i18n="colSearch">Search</th>
+              </tr>
+            </thead>
+            <tbody id="bom-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- WIRING & PINOUT -->
+      <section class="section" id="electronics" aria-labelledby="elec-heading">
+        <div class="section-header">
+          <div>
+            <span class="kicker" data-i18n="elecKicker">12 V 2.5 A · Uno + CNC Shield V3 + 2× TMC2209 + 5 V converter</span>
+            <h2 id="elec-heading" data-i18n="elecTitle">Wiring and pinout</h2>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-sm" href="electronics/polargraph_a2.svg" download>Download SVG</a>
+            <a class="btn btn-sm" href="electronics/polargraph_a2_pinout_reference.md">Pinout reference</a>
+          </div>
+        </div>
+
+        <div class="schematic-box" style="margin-bottom:18px;">
+          <img src="electronics/polargraph_a2.svg" alt="Polargraph A2 Arduino Uno and CNC Shield V3 wiring schematic" data-zoomable loading="lazy">
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="pinColFunc">Function</th>
+                <th data-i18n="pinColPin">Arduino pin</th>
+                <th data-i18n="pinColHeader">Header</th>
+                <th data-i18n="pinColNotes">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="pinout-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- FIRMWARE & G-CODE -->
+      <section class="section" id="firmware" aria-labelledby="fw-heading">
+        <div class="section-header">
+          <div>
+            <span class="kicker" data-i18n="fwKicker">GRBL 1.1 on the Uno, Python on your computer</span>
+            <h2 id="fw-heading" data-i18n="fwTitle">Firmware, calibration, and test plots</h2>
+          </div>
+          <span class="badge badge-ok">160 steps/mm</span>
+        </div>
+
+        <div class="tabs" id="fw-tabs"></div>
+        <div class="filter-bar" style="margin-bottom:8px;">
+          <span id="fw-desc" class="muted" style="font-size:0.84rem;"></span>
+          <div class="btn-row">
+            <button class="btn btn-sm" type="button" id="fw-copy" data-i18n="copyBtn">Copy</button>
+            <a class="btn btn-primary btn-sm" id="fw-download" href="firmware/polargraph_a2/grbl_settings_polargraph_a2.gcode" download data-i18n="downloadBtn">Download</a>
+          </div>
+        </div>
+        <pre><code id="fw-code"></code></pre>
+      </section>
+
+      <!-- RISK REVERSAL & LOCAL BUILD SUMMARY EXPORT -->
+      <section class="section" id="risk-reversal" aria-labelledby="risk-heading">
+        <div class="section-header">
+          <div>
+            <span class="kicker" data-i18n="riskKicker">Zero paywalls, zero mains risk</span>
+            <h2 id="risk-heading" data-i18n="riskTitle">Inspect everything before buying a single screw</h2>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:24px;">
+          <article class="arch-block">
+            <h3 data-i18n="risk1Title">100% open hardware files</h3>
+            <p class="muted" style="font-size:0.86rem;margin:8px 0 0;" data-i18n="risk1Body">
+              Every STL, 3MF plate, CAD script, wiring diagram, and Python planner is included free in this repository with no account or paywall.
+            </p>
+          </article>
+          <article class="arch-block">
+            <h3 data-i18n="risk2Title">Safe 12 V power only</h3>
+            <p class="muted" style="font-size:0.86rem;margin:8px 0 0;" data-i18n="risk2Body">
+              Powered by a sealed 12 V 2.5 A desktop adapter and WAGO lever connectors so you never splice or strip live 230 V wires.
+            </p>
+          </article>
+          <article class="arch-block">
+            <h3 data-i18n="risk3Title">Progress saved in your browser</h3>
+            <p class="muted" style="font-size:0.86rem;margin:8px 0 0;" data-i18n="risk3Body">
+              Tick off printed parts, BOM orders, and all 10 build steps locally with JSON export and import whenever you switch devices.
+            </p>
+          </article>
+        </div>
+
+        <aside class="form-card" aria-labelledby="prep-form-heading">
+          <div>
+            <span class="kicker" data-i18n="formKicker">Save your build profile locally</span>
+            <h3 id="prep-form-heading" style="margin:4px 0 6px;font-size:1.2rem;" data-i18n="formTitle">Prepare a printable build summary card</h3>
+            <p class="muted" style="font-size:0.86rem;margin:0;" data-i18n="formLead">
+              Enter your name and email to save a local JSON build sheet with your progress, parts total, and printer notes. Nothing is sent to external servers.
+            </p>
+          </div>
+
+          <form id="build-prep-form" novalidate>
+            <div class="form-grid">
+              <div class="field-group">
+                <label for="builder-name" data-i18n="formNameLabel">Builder name</label>
+                <input id="builder-name" name="name" type="text" class="field-input" autocomplete="name" required data-i18n-ph="formNamePh" placeholder="Anna Kowalska">
+                <span class="field-error" id="builder-name-error" aria-live="polite"></span>
+              </div>
+
+              <div class="field-group">
+                <label for="builder-email" data-i18n="formEmailLabel">Email for your build sheet header</label>
+                <input id="builder-email" name="email" type="email" class="field-input" autocomplete="email" required data-i18n-ph="formEmailPh" placeholder="anna@studio.pl">
+                <span class="field-error" id="builder-email-error" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top:14px;">
+              <button type="submit" class="btn btn-primary" data-i18n="formSubmitBtn">Download build summary JSON</button>
+              <span class="muted" style="font-size:0.8rem;" data-i18n="formPrivacyHint">Stored only on your device.</span>
+            </div>
+
+            <div id="build-prep-status" class="form-status" style="margin-top:12px;display:none;" role="status" aria-live="polite"></div>
+          </form>
+        </aside>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <span><strong>Polargraph A2</strong> · PL/EN · localStorage auto-save</span>
-    <span><a href="assets/polargraph3d/index.html">3D build guide</a> · <a href="index.html">← Overview</a> · <a href="cad/polargraph_a2/bambu_a1/Polargraph_A2_A1_PETG.3mf" download>.3mf</a> · <a href="docs/POLARGRAPH_A2_MANUAL.md">POLARGRAPH_A2_MANUAL.md</a></span>
+    <span><strong>Polargraph A2</strong> · PL/EN · localStorage auto save</span>
+    <span>
+      <a href="index.html">Overview</a> ·
+      <a href="assets/polargraph3d/index.html">3D build guide</a> ·
+      <a href="cad/polargraph_a2/bambu_a1/Polargraph_A2_A1_PETG.3mf" download>.3mf</a> ·
+      <a href="docs/POLARGRAPH_A2_MANUAL.md">POLARGRAPH_A2_MANUAL.md</a> ·
+      <a href="privacy.html" data-i18n="footerPrivacy">Privacy policy</a> ·
+      <a href="terms.html" data-i18n="footerTerms">Terms of use</a>
+    </span>
   </footer>
 
-  <script src="assets/polargraph-a2-data.js?v=7"></script>
+  <script src="assets/polargraph-a2-data.js?v=10"></script>
   <script src="assets/step-animations.js?v=7"></script>
-  <script src="assets/app.js?v=7"></script>
+  <script src="assets/app.js?v=9"></script>
+  <script src="assets/landing.js?v=2"></script>
 </body>
 </html>

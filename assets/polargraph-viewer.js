@@ -182,20 +182,27 @@
       ctx.fillStyle = "#efe8dc";
       ctx.fillRect(0, 0, w, h);
 
-      const pad = 32;
+      const pad = 40;
       const scale = Math.min((w - pad * 2) / G.panelW, (h - pad * 2) / G.panelH);
       const ox = (w - G.panelW * scale) / 2;
       const oy = (h - G.panelH * scale) / 2;
       const sx = (bx) => ox + bx * scale;
       const sy = (by) => oy + by * scale;
 
-      // Solid oak outer gallery frame
-      const fw = 54;
+      // Decorative frame (looks only, same sizes as rig.TRIM): 60 mm slats, 6 mm open gap, slot for USB and 12 V
+      const gap = 6, fo = gap + 60;
       ctx.fillStyle = "#a87744";
       ctx.strokeStyle = "#6d4423";
-      ctx.lineWidth = 2;
-      ctx.fillRect(sx(-fw), sy(-fw), (G.panelW + fw * 2) * scale, (G.panelH + fw * 2) * scale);
-      ctx.strokeRect(sx(-fw), sy(-fw), (G.panelW + fw * 2) * scale, (G.panelH + fw * 2) * scale);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.rect(sx(-fo), sy(-fo), (G.panelW + fo * 2) * scale, (G.panelH + fo * 2) * scale);
+      ctx.moveTo(sx(-gap), sy(-gap));
+      ctx.lineTo(sx(563), sy(-gap)); ctx.lineTo(sx(563), sy(-gap - 12));
+      ctx.lineTo(sx(622), sy(-gap - 12)); ctx.lineTo(sx(622), sy(-gap));
+      ctx.lineTo(sx(G.panelW + gap), sy(-gap)); ctx.lineTo(sx(G.panelW + gap), sy(G.panelH + gap));
+      ctx.lineTo(sx(-gap), sy(G.panelH + gap)); ctx.closePath();
+      ctx.fill("evenodd");
+      ctx.stroke();
 
       // Backing birch plywood panel (1080 x 890)
       ctx.fillStyle = "#d9ba8e";
@@ -270,9 +277,9 @@
       ctx.fillRect(sx(90), sy(866), 360 * scale, 12 * scale);
       ctx.fillRect(sx(630), sy(866), 360 * scale, 12 * scale);
 
-      // Electronics tray at the top centre and the servo-lead mast at the upper left
+      // Electronics tray at the upper right and the servo-lead mast at the upper left
       ctx.fillStyle = "#5f4c3a";
-      ctx.fillRect(sx(460), sy(20), 160 * scale, 90 * scale);
+      ctx.fillRect(sx(660), sy(20), 160 * scale, 90 * scale);
       ctx.fillRect(sx(106), sy(41), 60 * scale, 16 * scale);
 
       // Motors & GT2 20T pulleys

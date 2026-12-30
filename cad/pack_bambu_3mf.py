@@ -357,7 +357,8 @@ def make_3mf(out_path: Path, plate_bins: list[dict], title: str, plate_pngs: lis
                 f'  <object id="{comp_id}">\n'
                 f'    <metadata key="name" value="{part["name"]}"/>\n'
                 f'    <metadata key="extruder" value="1"/>\n'
-                f'    <metadata face_count="{face_count}"/>\n'
+                + "".join(f'    <metadata key="{k}" value="{v}"/>\n' for k, v in part.get("settings", {}).items())
+                + f'    <metadata face_count="{face_count}"/>\n'
                 f'    <part id="{sub_id}" subtype="normal_part" uuid="{uuid.uuid4()}">\n'
                 f'      <metadata key="name" value="{part["name"]}.stl"/>\n'
                 f'      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
